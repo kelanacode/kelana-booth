@@ -3,7 +3,8 @@ import type { BoothBackground, BoothCopywriting, BoothTheme } from '@photo-booth
 import { withAlpha } from '../../../lib/appearance';
 import { KelanaLogo } from '../../brand/KelanaLogo';
 import { SetupGearButton } from './StartScreenParts';
-import { Barrel, CowboyHat, LassoLoop, RopeRing } from './CowboyOrnaments';
+import { Barrel, CowboyHat, Grain, LassoLoop, RopeRing } from './CowboyOrnaments';
+import CowboyCouple from './CowboyCouple';
 
 /**
  * "Last Rodeo" start screen: an American-western wedding attract loop in the
@@ -65,16 +66,6 @@ const Cactus: React.FC<{ color: string; className?: string; style?: React.CSSPro
   </svg>
 );
 
-/** A reproducible spread of numbers in [0, 1) so decor never jumps between renders. */
-const seq = (n: number, seed: number): number[] => {
-  let s = seed;
-  return Array.from({ length: n }, () => {
-    s = (s * 9301 + 49297) % 233280;
-    return s / 233280;
-  });
-};
-const R = seq(40, 11);
-
 export const CowboyView: React.FC<CowboyViewProps> = ({
   variant,
   copy,
@@ -118,11 +109,14 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
     background?.type === 'image' && background.imageUrl ? background.imageUrl : `${import.meta.env.BASE_URL}photos/western-1.jpg`;
 
   // Text colour sits on paper (poster/photo card) or on the pale desert sky.
-  const ink = brown;
+  const clay = theme.tertiary; // #C97B4A
+  const apricot = theme.accent; // #E3A56A
+  // On the pale-peach desert sky the darker brown keeps the lettering at 6:1.
+  const ink = variant === 'desert' ? leather : brown;
 
   const windowShape: React.CSSProperties =
     variant === 'desert'
-      ? { borderRadius: '50% 50% 1.4cqmin 1.4cqmin / 34% 34% 1.4cqmin 1.4cqmin' }
+      ? { borderRadius: '50%' }
       : { borderRadius: variant === 'poster' ? '0.6cqmin' : '0.4cqmin' };
 
   // ---- camera / photo window ----
@@ -142,6 +136,11 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
             style={{ opacity: i === slide ? 1 : 0, filter: 'sepia(0.35) saturate(0.85) contrast(1.02)' }}
           />
         ))}
+      {/* glass: a soft diagonal sheen over the live view */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: 'linear-gradient(115deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 30%, rgba(255,255,255,0) 42%)' }}
+      />
       {/* warm leather grade so any guest photo sits inside the palette */}
       <div
         className="absolute inset-0"
@@ -150,7 +149,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
     </div>
   );
 
-  const orn = { brown, leather, sand };
+  const orn = { brown, leather, sand: apricot };
 
   const windowFrame =
     variant === 'poster' ? (
@@ -158,14 +157,15 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       <div className="relative h-full w-full" style={{ filter: `drop-shadow(0 1.6cqmin 2.2cqmin ${withAlpha(deep, 0.35)})` }}>
         <div
           className="absolute inset-0 flex flex-col items-center"
-          style={{ backgroundColor: paper, border: `0.7cqmin solid ${ink}`, padding: '1.6cqmin 1.8cqmin 1.4cqmin' }}
+          style={{ backgroundColor: '#F8EBCB', border: `0.7cqmin solid ${ink}`, padding: '1.6cqmin 1.8cqmin 1.4cqmin', boxShadow: `inset 0 0 4cqmin ${withAlpha('#9A6B3E', 0.35)}` }}
         >
+          <Grain kind="paper" opacity={0.35} />
           <div className="flex items-center gap-[1.4cqmin]">
-            <Star size="2cqmin" color={ink} />
+            <Star size="2cqmin" color={clay} />
             <span className="text-[1.9cqmin] uppercase" style={{ fontFamily: TYPE_FONT, letterSpacing: '0.4em', color: ink }}>
               dead or alive
             </span>
-            <Star size="2cqmin" color={ink} />
+            <Star size="2cqmin" color={clay} />
           </div>
           <span className="mt-[0.4cqmin] text-[9.4cqmin] uppercase leading-none" style={{ fontFamily: HEAD_FONT, color: ink, letterSpacing: '0.06em' }}>
             Wanted
@@ -183,44 +183,124 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
         <CowboyHat {...orn} width="21cqmin" className="absolute" style={{ left: '-5cqmin', top: '-9.5cqmin', transform: 'rotate(-13deg)' }} />
       </div>
     ) : variant === 'desert' ? (
-      <div className="relative h-full w-full" style={{ filter: `drop-shadow(0 1.8cqmin 2.4cqmin ${withAlpha(deep, 0.35)})` }}>
+      // A rodeo belt buckle on its leather strap: brass ring, engraved rim, rivets, the camera in the oval.
+      <div className="relative h-full w-full" style={{ filter: `drop-shadow(0 1.8cqmin 2.4cqmin ${withAlpha(deep, 0.4)})` }}>
+        <div
+          className="absolute"
+          style={{
+            left: '-14%',
+            right: '-14%',
+            top: '30%',
+            bottom: '30%',
+            borderRadius: '1cqmin',
+            background: 'linear-gradient(180deg, #8A5438 0%, #6B4129 55%, #5A3626 100%)',
+            boxShadow: `inset 0 0.5cqmin 0.4cqmin ${withAlpha('#FFFFFF', 0.22)}, inset 0 -0.9cqmin 0.9cqmin ${withAlpha('#000000', 0.4)}`,
+            overflow: 'hidden',
+          }}
+        >
+          <Grain kind="leather" opacity={0.7} />
+          {['top-[14%]', 'bottom-[14%]'].map((pos) => (
+            <span key={pos} className={`absolute inset-x-[2%] ${pos}`} style={{ borderTop: `0.4cqmin dashed ${withAlpha(apricot, 0.75)}` }} />
+          ))}
+        </div>
         <div
           className="absolute inset-0"
           style={{
-            borderRadius: '50% 50% 2cqmin 2cqmin / 36% 36% 2cqmin 2cqmin',
-            backgroundColor: ink,
-            padding: '1.6cqmin',
+            borderRadius: '50%',
+            padding: '2.4cqmin',
+            background: `conic-gradient(from 210deg, #F6D898, #C98A3E, #F1C57A, #B77A33, #F6D898)`,
+            boxShadow: `0 0 0 0.5cqmin ${leather}, inset 0 0.5cqmin 0.6cqmin rgba(255,255,255,0.55), inset 0 -0.7cqmin 0.8cqmin rgba(90,50,10,0.55)`,
           }}
         >
-          <div className="relative h-full w-full" style={{ ...windowShape, boxShadow: `0 0 0 0.4cqmin ${cream}` }}>
-            {windowInner}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{ borderRadius: '50%', background: 'radial-gradient(ellipse at 26% 16%, rgba(255,255,255,0.7), rgba(255,255,255,0) 38%)' }}
+          />
+          <div className="relative h-full w-full" style={{ borderRadius: '50%', padding: '1cqmin', background: leather, boxShadow: 'inset 0 0.5cqmin 0.8cqmin rgba(0,0,0,0.55)' }}>
+            <div className="relative h-full w-full overflow-hidden" style={{ borderRadius: '50%' }}>
+              {windowInner}
+            </div>
           </div>
         </div>
-        <RopeRing {...orn} radius="50% 50% 2.4cqmin 2.4cqmin / 36% 36% 2.4cqmin 2.4cqmin" inset="-1.9cqmin" thickness="1.3cqmin" />
-        <CowboyHat {...orn} width="22cqmin" className="absolute left-1/2" style={{ top: '-9cqmin', transform: 'translateX(-50%) rotate(4deg)' }} />
-        <LassoLoop {...orn} width="15cqmin" className="absolute" style={{ left: '-5cqmin', bottom: '-5cqmin', transform: 'scaleX(-1) rotate(-6deg)' }} />
+        {/* rivets around the brass rim */}
+        {Array.from({ length: 12 }, (_, i) => {
+          const angle = (i / 12) * Math.PI * 2;
+          return (
+            <span
+              key={i}
+              className="absolute rounded-full"
+              style={{
+                left: `${50 + 48.2 * Math.cos(angle)}%`,
+                top: `${50 + 48.2 * Math.sin(angle)}%`,
+                width: '1.3cqmin',
+                height: '1.3cqmin',
+                transform: 'translate(-50%, -50%)',
+                background: 'radial-gradient(circle at 35% 30%, #FFF4D6, #B77A33)',
+              }}
+            />
+          );
+        })}
+        <CowboyHat {...orn} width="22cqmin" className="absolute left-1/2" style={{ top: '-8cqmin', transform: 'translateX(-50%) rotate(4deg)' }} />
+        <LassoLoop {...orn} width="15cqmin" className="absolute" style={{ left: '-8%', bottom: '-6cqmin', transform: 'scaleX(-1) rotate(-6deg)' }} />
       </div>
     ) : (
-      // photo: a polaroid, slightly tilted, tied up with a lasso
-      <div className="relative h-full w-full" style={{ transform: 'rotate(-2.2deg)', filter: `drop-shadow(0 2cqmin 2.6cqmin ${withAlpha(deep, 0.5)})` }}>
-        <div className="absolute inset-0" style={{ backgroundColor: paper, padding: '1.8cqmin 1.8cqmin 6cqmin' }}>
-          <div className="relative h-full w-full">{windowInner}</div>
-          <p
-            className="absolute inset-x-0 bottom-[1.6cqmin] text-center text-[2.4cqmin] uppercase"
-            style={{ fontFamily: TYPE_FONT, letterSpacing: '0.22em', color: ink }}
-          >
-            {copy.bumperCaption2}
-          </p>
+      // photo: a saloon signboard hanging from two ropes, the camera on the board, the names on a plate
+      <div className="relative h-full w-full" style={{ transform: 'rotate(-1.4deg)', filter: `drop-shadow(0 2cqmin 2.6cqmin ${withAlpha(deep, 0.5)})` }}>
+        <svg className="absolute left-0 w-full" style={{ top: '-11cqmin', height: '11cqmin' }} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {[
+            [14, 100, 50, 6],
+            [86, 100, 50, 6],
+          ].map(([x1, y1, x2, y2], i) => (
+            <g key={i}>
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={brown} strokeWidth="6" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={apricot} strokeWidth="6" strokeDasharray="1.5 5" vectorEffect="non-scaling-stroke" />
+            </g>
+          ))}
+        </svg>
+        <div
+          className="absolute inset-0 flex flex-col"
+          style={{
+            padding: '2.4cqmin',
+            border: `0.9cqmin solid #3B2A1B`,
+            borderRadius: '0.8cqmin',
+            background: 'repeating-linear-gradient(180deg, #96744F 0 32.5%, #3B2A1B 32.5% 33.2%, #84663F 33.2% 65.8%, #3B2A1B 65.8% 66.5%, #8F6D49 66.5% 100%)',
+            boxShadow: 'inset 0 0.6cqmin 0.5cqmin rgba(255,230,190,0.28), inset 0 -0.9cqmin 1cqmin rgba(0,0,0,0.45)',
+          }}
+        >
+          <Grain kind="wood" opacity={0.6} />
+          <div className="relative w-full flex-1" style={{ boxShadow: `0 0 0 1cqmin ${paper}, 0 0 0 1.4cqmin #3B2A1B` }}>
+            {windowInner}
+          </div>
+          <div className="mt-[2.8cqmin] self-center px-[3cqmin] py-[0.9cqmin]" style={{ backgroundColor: '#3B2A1B', borderRadius: '0.5cqmin' }}>
+            <span className="text-[2.8cqmin] uppercase" style={{ fontFamily: TYPE_FONT, letterSpacing: '0.3em', color: apricot }}>
+              {copy.bumperCaption2}
+            </span>
+          </div>
+          {['left-[0.8cqmin] top-[0.8cqmin]', 'right-[0.8cqmin] top-[0.8cqmin]', 'left-[0.8cqmin] bottom-[0.8cqmin]', 'right-[0.8cqmin] bottom-[0.8cqmin]'].map((pos) => (
+            <span key={pos} className={`absolute ${pos} h-[1cqmin] w-[1cqmin] rounded-full`} style={{ background: 'radial-gradient(circle at 35% 30%, #FFF4D6, #8A7048)', boxShadow: '0.2cqmin 0.3cqmin 0.3cqmin rgba(0,0,0,0.5)' }} />
+          ))}
         </div>
-        <RopeRing {...orn} radius="0.6cqmin" inset="-1.3cqmin" thickness="1.2cqmin" />
-        <CowboyHat {...orn} width="20cqmin" className="absolute" style={{ right: '-4cqmin', top: '-9cqmin', transform: 'rotate(11deg)' }} />
-        <LassoLoop {...orn} width="17cqmin" className="absolute" style={{ left: '-6cqmin', bottom: '-6cqmin', transform: 'scaleX(-1) rotate(-6deg)' }} />
+        <CowboyHat {...orn} width="21cqmin" className="absolute left-1/2" style={{ top: '-17.5cqmin', transform: 'translateX(-50%) rotate(-3deg)' }} />
       </div>
     );
 
+  const couple = (
+    <div
+      className={`pointer-events-none absolute ${portrait ? "z-[25]" : "z-[15]"}`}
+      style={portrait ? { left: '1cqw', bottom: '1.5cqh' } : { left: '35cqw', bottom: '2.5cqh' }}
+    >
+      <CowboyCouple
+        width={portrait ? '28cqmin' : '36cqmin'}
+        brown={brown}
+        leather={leather}
+        style={{ filter: `drop-shadow(0.6cqmin 0.9cqmin 1cqmin ${withAlpha(deep, 0.35)})` }}
+      />
+    </div>
+  );
+
   /** Barrels stacked in a corner of the screen (two below, one on top). */
   const barrels = (
-    <div className="pointer-events-none absolute z-10" style={portrait ? { right: '4cqw', bottom: '3cqh' } : { left: '45cqw', bottom: '4cqh' }}>
+    <div className="pointer-events-none absolute z-10" style={portrait ? { right: '4cqw', bottom: '3cqh' } : { right: '2.5cqw', bottom: '4cqh' }}>
       <div className="relative" style={{ width: '19cqmin', height: '19cqmin' }}>
         <Barrel {...orn} width="9.5cqmin" className="absolute bottom-0 left-0" />
         <Barrel {...orn} width="9.5cqmin" className="absolute bottom-0 right-0" />
@@ -234,9 +314,9 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
     <div className={`relative z-20 flex flex-col ${portrait ? 'items-center text-center' : 'items-start text-left'}`}>
       {variant === 'poster' && (
         <div className="mb-[1.6cqmin] flex items-center gap-[1.6cqmin]">
-          <Star size="2.6cqmin" color={ink} />
-          <Star size="3.4cqmin" color={ink} />
-          <Star size="2.6cqmin" color={ink} />
+          <Star size="2.6cqmin" color={clay} />
+          <Star size="3.4cqmin" color={clay} />
+          <Star size="2.6cqmin" color={clay} />
         </div>
       )}
       <h1
@@ -292,10 +372,10 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
 
   const vendorMark = (
     <div className="relative z-20 flex items-center gap-[1.2cqmin] opacity-70">
-      <span className="text-[1.8cqmin] uppercase" style={{ fontFamily: TYPE_FONT, letterSpacing: '0.3em', color: isPhoto ? cream : ink }}>
+      <span className="text-[1.8cqmin] uppercase" style={{ fontFamily: TYPE_FONT, letterSpacing: '0.3em', color: isPhoto || variant === 'desert' ? cream : ink }}>
         photobooth by
       </span>
-      <KelanaLogo className="h-[3.2cqmin] w-auto" ink={isPhoto ? cream : ink} light={isPhoto ? deep : cream} />
+      <KelanaLogo className="h-[3.2cqmin] w-auto" ink={isPhoto || variant === 'desert' ? cream : ink} light={isPhoto || variant === 'desert' ? deep : cream} />
     </div>
   );
 
@@ -315,7 +395,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       <>
         <div
           className="absolute inset-0"
-          style={{ background: `radial-gradient(120% 90% at 50% 35%, ${paper} 0%, ${cream} 55%, ${sand} 100%)` }}
+          style={{ background: `radial-gradient(120% 90% at 50% 30%, ${paper} 0%, ${cream} 50%, ${withAlpha(apricot, 0.45)} 100%)` }}
         />
         {paperGrain}
         {/* rope border: a twisted-stripe band inside a double rule */}
@@ -333,35 +413,53 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       </>
     ) : variant === 'desert' ? (
       <>
-        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${cream} 0%, ${sand} 62%, #DCCFAE 100%)` }} />
+        {/* sunset sky: cream → peach → apricot, like a screen-printed rodeo poster */}
+        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, #F6E3BF 0%, #F3CF98 34%, ${apricot} 68%, ${clay} 100%)` }} />
         {paperGrain}
         {/* sun */}
         <div
           className="absolute rounded-full"
           style={{
-            left: portrait ? '50%' : '28%',
-            top: portrait ? '30%' : '42%',
-            width: portrait ? '78cqw' : '56cqh',
-            height: portrait ? '78cqw' : '56cqh',
+            left: portrait ? '50%' : '30%',
+            top: portrait ? '32%' : '44%',
+            width: portrait ? '80cqw' : '60cqh',
+            height: portrait ? '80cqw' : '60cqh',
             transform: 'translate(-50%, -50%)',
-            background: `radial-gradient(circle, ${withAlpha(theme.accent, 0.9)} 0 62%, ${withAlpha(theme.accent, 0.45)} 63% 80%, transparent 81%)`,
+            background: `radial-gradient(circle, #FFF1CF 0 38%, ${withAlpha('#FFE2A6', 0.8)} 39% 62%, ${withAlpha('#FFE2A6', 0.35)} 63% 80%, transparent 81%)`,
           }}
         />
-        {/* stars */}
-        {R.slice(0, 9).map((r, i) => (
-          <span key={i} className="absolute" style={{ left: `${(r * 100) % 100}%`, top: `${(R[i + 10] * 34) % 34}%`, opacity: 0.5 }}>
-            <Star size={`${1.4 + R[i + 20] * 1.4}cqmin`} color={ink} />
-          </span>
+        {/* birds */}
+        {[[62, 16, 3.2], [70, 11, 2.4], [38, 9, 2.6]].map(([x, y, sz], i) => (
+          <svg key={i} viewBox="0 0 24 10" className="absolute" style={{ left: `${x}%`, top: `${y}%`, width: `${sz}cqmin`, opacity: 0.7 }} aria-hidden="true">
+            <path d="M1 8 C6 0 10 1 12 6 C14 1 18 0 23 8 C18 4 14 5 12 9 C10 5 6 4 1 8Z" fill={leather} />
+          </svg>
         ))}
-        {/* mesas + dunes in three leather tones */}
-        <svg className="absolute inset-x-0 bottom-0 h-[40%] w-full" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 250 L120 250 L150 180 L320 180 L350 250 L600 250 L640 200 L760 200 L790 250 L1100 250 L1140 160 L1330 160 L1360 250 L1600 250 V400 H0Z" fill={withAlpha(theme.tertiary, 0.75)} />
-          <path d="M0 310 C200 280 380 330 600 305 S1000 280 1200 310 S1500 290 1600 300 V400 H0Z" fill={theme.muted} />
-          <path d="M0 360 C260 335 480 375 760 352 S1260 330 1600 355 V400 H0Z" fill={brown} />
+        {/* layered mesas and spires, light to dark */}
+        {/* sun rays */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: `repeating-conic-gradient(from 0deg at ${portrait ? '50% 32%' : '30% 44%'}, rgba(255,244,210,0.16) 0 5deg, rgba(255,244,210,0) 5deg 13deg)`,
+            WebkitMaskImage: `radial-gradient(circle at ${portrait ? '50% 32%' : '30% 44%'}, #000 0%, transparent 72%)`,
+            maskImage: `radial-gradient(circle at ${portrait ? '50% 32%' : '30% 44%'}, #000 0%, transparent 72%)`,
+          }}
+        />
+        <svg className="absolute inset-x-0 bottom-0 h-[52%] w-full" viewBox="0 0 1600 520" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="cw-m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F0C79A" /><stop offset="1" stopColor="#DDA070" /></linearGradient>
+            <linearGradient id="cw-m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D9935F" /><stop offset="1" stopColor="#B96E47" /></linearGradient>
+            <linearGradient id="cw-m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#A9644A" /><stop offset="1" stopColor="#7E4630" /></linearGradient>
+            <linearGradient id="cw-m4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5A3A2A" /><stop offset="1" stopColor="#32201A" /></linearGradient>
+            <linearGradient id="cw-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFE9C4" stopOpacity="0" /><stop offset="1" stopColor="#FFE9C4" stopOpacity=".5" /></linearGradient>
+          </defs>
+          <path d="M0 300 L60 300 L90 190 L130 150 L170 200 L200 300 L420 300 L470 210 L500 130 L540 220 L590 300 L860 300 L900 220 L940 170 L990 230 L1030 300 L1300 300 L1340 200 L1380 110 L1430 210 L1470 300 L1600 300 V520 H0Z" fill="url(#cw-m1)" />
+          <rect y="120" width="1600" height="190" fill="url(#cw-haze)" />
+          <path d="M0 360 L230 360 L270 270 L520 270 L560 360 L800 360 L850 300 L1010 300 L1060 360 L1290 360 L1330 250 L1520 250 L1560 360 L1600 360 V520 H0Z" fill="url(#cw-m2)" />
+          <rect y="230" width="1600" height="140" fill="url(#cw-haze)" opacity=".6" />
+          <path d="M0 420 C260 380 520 440 820 410 S1340 380 1600 420 V520 H0Z" fill="url(#cw-m3)" />
+          <path d="M0 470 C300 445 560 490 860 465 S1360 440 1600 475 V520 H0Z" fill="url(#cw-m4)" />
         </svg>
-        <Cactus color={leather} className="absolute bottom-[4%] left-[1%] h-[18%]" />
-        {!portrait && <Cactus color={leather} className="absolute bottom-[2%] right-[6%] h-[34%]" style={{ transform: 'scaleX(-1)' }} />}
-        {!portrait && <Cactus color={withAlpha(leather, 0.8)} className="absolute bottom-[3%] right-[20%] h-[16%]" />}
+        {!portrait && <Cactus color="#4A2F22" className="absolute bottom-[4%] left-[1%] h-[22%]" />}
       </>
     ) : (
       <>
@@ -373,7 +471,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
           className="pb-kenburns absolute inset-0 h-full w-full object-cover"
           style={{ filter: 'sepia(0.55) saturate(0.7) contrast(1.05) brightness(1)' }}
         />
-        <div className="absolute inset-0" style={{ backgroundColor: withAlpha(brown, 0.12), mixBlendMode: 'multiply' }} />
+        <div className="absolute inset-0" style={{ backgroundColor: withAlpha(apricot, 0.35), mixBlendMode: 'multiply' }} />
         <div
           className="absolute inset-0"
           style={{
@@ -410,7 +508,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-[4cqh] px-[8cqw] py-[7cqh]">
           <div
             className="relative shrink-0"
-            style={{ width: variant === 'poster' ? 'min(76cqw,44cqh)' : 'min(78cqw,50cqh)', aspectRatio: variant === 'poster' ? '1 / 1.05' : '4 / 3' }}
+            style={{ width: variant === 'poster' ? 'min(76cqw,44cqh)' : 'min(78cqw,50cqh)', aspectRatio: variant === 'poster' ? '1 / 1.05' : variant === 'photo' ? '4 / 3.4' : '4 / 3' }}
           >
             {windowFrame}
           </div>
@@ -421,16 +519,19 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
         <>
           <div className="absolute left-[7cqw] top-1/2 w-[40cqw] -translate-y-1/2">{textBlock}</div>
           <div
-            className="absolute right-[7cqw] top-1/2 -translate-y-1/2"
-            style={{ width: variant === 'poster' ? 'min(40cqw,66cqh)' : 'min(46cqw,76cqh)', aspectRatio: variant === 'poster' ? '1 / 1.05' : '4 / 3' }}
+            className={`absolute right-[7cqw] -translate-y-1/2 ${variant === 'photo' ? 'top-[56%]' : 'top-1/2'}`}
+            style={{ width: variant === 'poster' ? 'min(40cqw,66cqh)' : 'min(46cqw,76cqh)', aspectRatio: variant === 'poster' ? '1 / 1.05' : variant === 'photo' ? '4 / 3.4' : '4 / 3' }}
           >
-            {windowFrame}
+            <div style={{ perspective: '1800px', height: '100%' }}>
+              <div style={{ height: '100%', transform: 'rotateY(-7deg) rotateX(1.5deg)' }}>{windowFrame}</div>
+            </div>
           </div>
           <div className="absolute bottom-[5cqh] left-[8cqw] z-20">{vendorMark}</div>
         </>
       )}
 
       {barrels}
+      {couple}
 
       <SetupGearButton onOpenPin={onOpenPin} color={isPhoto ? cream : ink} border={withAlpha(isPhoto ? cream : ink, 0.4)} />
     </div>

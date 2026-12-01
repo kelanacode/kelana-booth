@@ -1209,7 +1209,7 @@ export const BOOTH_THEME_PRESETS: BoothThemePreset[] = [
       id: `last-rodeo-${variant}`,
       label: `Last Rodeo · ${variant[0].toUpperCase()}${variant.slice(1)}`,
       // Moodboard: cream, khaki brown #64563C (client's colour), darker leather, sand.
-      swatches: ['#F5EFE0', '#64563C', '#4A3F2C', '#EDE4CF', '#2B2418'],
+      swatches: ['#F5EFE0', '#64563C', '#4A3F2C', '#E3A56A', '#C97B4A'],
       backgroundColor: '#F5EFE0',
       // The start screen paints its own backdrop; the photo look uses the
       // background image an operator sets (placeholder until the real photo).
@@ -1228,9 +1228,10 @@ export const BOOTH_THEME_PRESETS: BoothThemePreset[] = [
         primaryForeground: '#F5EFE0',
         secondary: '#4A3F2C',
         secondaryForeground: '#F5EFE0',
-        tertiary: '#A39573',
+        // Warm sunset tones (apricot + clay) keep the palette from going flat; the brown stays the anchor.
+        tertiary: '#C97B4A',
         tertiaryForeground: '#2B2418',
-        accent: '#C2B38D',
+        accent: '#E3A56A',
         accentForeground: '#2B2418',
         action: '#64563C',
         actionForeground: '#F5EFE0',
@@ -1245,10 +1246,10 @@ export const BOOTH_THEME_PRESETS: BoothThemePreset[] = [
         destructive: '#9B3B2E',
         destructiveForeground: '#F5EFE0',
         deep: '#2B2418',
-        bumperInner: '#A39573',
+        bumperInner: '#E3A56A',
         bumperMid: '#64563C',
         bumperOuter: '#2B2418',
-        bumperAltInner: '#EDE4CF',
+        bumperAltInner: '#C97B4A',
         bumperAltMid: '#64563C',
         bumperAltOuter: '#2B2418',
       },
