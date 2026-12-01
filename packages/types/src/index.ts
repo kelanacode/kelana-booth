@@ -460,7 +460,7 @@ export const BOOTH_START_SCREEN_PRESETS: BoothStartScreenPreset[] = [
   {
     id: 'cowboy-dark',
     label: 'Cowboy · Dark',
-    description: 'Espresso ground, gold-foil lettering and candle bokeh; the live camera in a gold cameo oval with a cowboy hat and roses, a couple silhouette behind the lettering.',
+    description: 'Espresso ground and gold-foil lettering; the live camera in a gold arch with a cowboy hat and watercolour bouquets, a couple silhouette behind the lettering.',
   },
   {
     id: 'cowboy-neutral',

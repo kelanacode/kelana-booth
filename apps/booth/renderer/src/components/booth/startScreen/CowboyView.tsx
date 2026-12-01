@@ -12,7 +12,7 @@ import { BeamHat } from './CowboyDecor';
  * hairline border, and the live camera as the hero in a simple gold frame with a
  * cowboy hat and a single rose posy. Three tones share one layout:
  *  - light:   ivory paper, brown lettering, the camera in an arch
- *  - dark:    espresso, gold-foil lettering and candle bokeh, the camera in a cameo oval
+ *  - dark:    espresso, gold-foil lettering, the camera in the same arch
  *  - neutral: white gallery look, thin brown rules, the camera matted like a print
  *
  * Copy mapping:
@@ -143,11 +143,9 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
 
   // ---- the camera window ----
   const shape: React.CSSProperties =
-    variant === 'light'
+    variant !== 'neutral'
       ? { borderRadius: '50% 50% 0.6cqmin 0.6cqmin / 30% 30% 0.6cqmin 0.6cqmin' }
-      : variant === 'dark'
-        ? { borderRadius: '50%' }
-        : { borderRadius: '0.3cqmin' };
+      : { borderRadius: '0.3cqmin' };
 
   const windowInner = (
     <div className="relative h-full w-full overflow-hidden" style={{ ...shape, backgroundColor: espresso }}>
@@ -173,10 +171,10 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
   );
 
   const frameRadius =
-    variant === 'light' ? '50% 50% 1.2cqmin 1.2cqmin / 30% 30% 1.2cqmin 1.2cqmin' : variant === 'dark' ? '50%' : '0.6cqmin';
+    variant !== 'neutral' ? '50% 50% 1.2cqmin 1.2cqmin / 30% 30% 1.2cqmin 1.2cqmin' : '0.6cqmin';
   const matColor = dark ? '#241B14' : variant === 'neutral' ? '#FFFFFF' : ivory;
   /** Where the hat sits, as a share of the frame's height (the frames differ in proportion). */
-  const hatTop = variant === 'neutral' ? '-22%' : variant === 'dark' ? '-16.5%' : '-14.5%';
+  const hatTop = variant === 'neutral' ? '-22%' : '-14.5%';
 
   // A simple frame: one gold-foil band, a thin mat, a hairline set off from it, a hat on top and two posies.
   const frame = (
@@ -186,7 +184,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
         style={{
           inset: '-1.7cqmin',
           border: `0.18cqmin solid ${withAlpha(rule, 0.75)}`,
-          borderRadius: variant === 'neutral' ? '0.8cqmin' : variant === 'dark' ? '50%' : '50% 50% 1.8cqmin 1.8cqmin / 31% 31% 1.8cqmin 1.8cqmin',
+          borderRadius: variant === 'neutral' ? '0.8cqmin' : '50% 50% 1.8cqmin 1.8cqmin / 31% 31% 1.8cqmin 1.8cqmin',
         }}
       />
       <div
@@ -333,9 +331,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
   const frameSize =
     variant === 'neutral'
       ? { aspect: '4 / 3.4', w: 'min(44cqw,70cqh)', pw: 'min(76cqw,44cqh)' }
-      : variant === 'dark'
-        ? { aspect: '1 / 1.1', w: 'min(34cqw,64cqh)', pw: 'min(54cqw,32cqh)' }
-        : { aspect: '5 / 6', w: 'min(34cqw,64cqh)', pw: 'min(54cqw,32cqh)' };
+      : { aspect: '5 / 6', w: 'min(34cqw,64cqh)', pw: 'min(54cqw,32cqh)' };
 
   return (
     <div
