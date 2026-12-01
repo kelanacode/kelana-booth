@@ -388,8 +388,8 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
     variant === 'neutral'
       ? { aspect: '4 / 3.4', w: 'min(44cqw,70cqh)', pw: 'min(76cqw,44cqh)' }
       : variant === 'dark'
-        ? { aspect: '1 / 1.1', w: 'min(34cqw,64cqh)', pw: 'min(60cqw,36cqh)' }
-        : { aspect: '5 / 6', w: 'min(34cqw,64cqh)', pw: 'min(60cqw,36cqh)' };
+        ? { aspect: '1 / 1.1', w: 'min(34cqw,64cqh)', pw: 'min(56cqw,33cqh)' }
+        : { aspect: '5 / 6', w: 'min(34cqw,64cqh)', pw: 'min(56cqw,33cqh)' };
 
   return (
     <div
@@ -413,12 +413,11 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       />
 
       {portrait ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-[5cqh] px-[8cqw] py-[6cqh]">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-[3.4cqh] px-[8cqw] pb-[5.5cqh] pt-[8cqh]">
           <div className="relative shrink-0" style={{ width: frameSize.pw, aspectRatio: frameSize.aspect, marginTop: '10cqmin' }}>
             {frame}
           </div>
           {lettering}
-          {vendorMark}
         </div>
       ) : (
         <>
@@ -426,9 +425,11 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
           <div className="absolute right-[9cqw] top-[55%] -translate-y-1/2" style={{ width: frameSize.w, aspectRatio: frameSize.aspect }}>
             {frame}
           </div>
-          <div className="absolute bottom-[4.6cqh] left-[58cqw] z-20">{vendorMark}</div>
-        </>
+                  </>
       )}
+
+      {/* the vendor mark, quiet, centred at the top */}
+      <div className="absolute left-1/2 top-[3.6cqh] z-20 -translate-x-1/2">{vendorMark}</div>
 
       <SetupGearButton onOpenPin={onOpenPin} color={dark ? '#F3EAD8' : ink} border={withAlpha(dark ? '#F3EAD8' : ink, 0.4)} />
     </div>
