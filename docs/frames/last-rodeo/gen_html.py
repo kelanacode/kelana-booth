@@ -82,11 +82,11 @@ b += f'<div class="a c cap base" style="top:56px;font-size:24px;letter-spacing:.
 b += f'<div class="a c it base" style="top:98px;font-size:100px;line-height:1;color:{BROWN};font-weight:500">RnY</div>'
 b += rule(236, 170, 430)
 b += ''.join(outline(s, 10, GOLD, 3, True) for s in slots)
-b += rule(1672, 210, 390) + f'<div class="a c cap base" style="top:1692px;font-size:17px;letter-spacing:.3em;padding-left:.3em;color:{BROWN}">Rale &amp; Yodi</div>'
-b += f'<div class="a c it base" style="top:1722px;font-size:22px;color:{BROWN}">6 November 2026</div>'
-b += '<img class="a fg" src="BOUQUET" style="left:-46px;bottom:-24px;width:212px;transform:scaleX(-1)">'
-b += '<img class="a fg" src="BOUQUET" style="right:-46px;bottom:-24px;width:212px">'
-b += '<div class="a base" style="left:0;width:600px;text-align:center;top:1750px;font-family:Cormorant Garamond,serif;font-weight:600;font-size:19px;letter-spacing:.1em;color:#64563C">@kelanacirebon_</div>'
+b += rule(1632, 200, 400) + f'<div class="a c cap base" style="top:1650px;font-size:26px;letter-spacing:.24em;padding-left:.24em;color:{BROWN}">Rale &amp; Yodi</div>'
+b += f'<div class="a c it base" style="top:1694px;font-size:32px;color:{BROWN}">6 November 2026</div>'
+b += '<img class="a fg" src="BOUQUET" style="left:-40px;bottom:-22px;width:186px;transform:scaleX(-1)">'
+b += '<img class="a fg" src="BOUQUET" style="right:-40px;bottom:-22px;width:186px">'
+b += '<div class="a base" style="left:0;width:600px;text-align:center;top:1742px;font-family:Cormorant Garamond,serif;font-weight:600;font-size:24px;letter-spacing:.1em;color:#64563C">@kelanacirebon_</div>'
 frames.append(dict(id=3, name='Arch Trio', html=page(b, 'linear-gradient(180deg,#F3EBDA,#EADFC8)'), slots=slots))
 
 # 4. GALLERY WHITE (numbered, minimal)
