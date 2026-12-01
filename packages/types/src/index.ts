@@ -388,8 +388,20 @@ export interface BoothBackground {
  *  - kliwon:     Indonesian ghosts (Malam Jumat Kliwon): kuntilanak, pocong,
  *                tuyul and kunang-kunang over a village graveyard, the camera
  *                in a carved teak window crowned with a gunungan
+ *  - cowboy-*:   American western ("Last Rodeo"), three looks on one palette:
+ *                poster (rope-bordered paper poster), desert (flat illustrated
+ *                mesas and cacti) and photo (a real photo graded to the palette)
  */
-export type BoothStartScreenStyle = 'gradient3d' | 'flat' | 'camera' | 'wedding' | 'halloween' | 'kliwon';
+export type BoothStartScreenStyle =
+  | 'gradient3d'
+  | 'flat'
+  | 'camera'
+  | 'wedding'
+  | 'halloween'
+  | 'kliwon'
+  | 'cowboy-poster'
+  | 'cowboy-desert'
+  | 'cowboy-photo';
 
 export interface BoothStartScreen {
   style: BoothStartScreenStyle;
@@ -438,6 +450,21 @@ export const BOOTH_START_SCREEN_PRESETS: BoothStartScreenPreset[] = [
     id: 'kliwon',
     label: 'Malam Jumat Kliwon',
     description: 'Indonesian ghosts: a floating kuntilanak, a hopping pocong, a peeking tuyul and kunang-kunang; the live camera in a carved teak window.',
+  },
+  {
+    id: 'cowboy-poster',
+    label: 'Cowboy · Poster',
+    description: 'Western paper poster: rope border, wood-type names and the live camera in a framed window.',
+  },
+  {
+    id: 'cowboy-desert',
+    label: 'Cowboy · Desert',
+    description: 'Flat illustrated desert: sun, mesas and cacti in browns, with the camera in an arched window.',
+  },
+  {
+    id: 'cowboy-photo',
+    label: 'Cowboy · Photo',
+    description: 'A real photo (set as the background) graded to the palette, with a paper card and a polaroid camera window.',
   },
 ];
 
@@ -1177,6 +1204,56 @@ export const BOOTH_THEME_PRESETS: BoothThemePreset[] = [
       bumperAltOuter: '#060C09',
     },
   },
+  ...(['poster', 'desert', 'photo'] as const).map(
+    (variant): BoothThemePreset => ({
+      id: `last-rodeo-${variant}`,
+      label: `Last Rodeo · ${variant[0].toUpperCase()}${variant.slice(1)}`,
+      // Moodboard: cream, khaki brown #64563C (client's colour), darker leather, sand.
+      swatches: ['#F5EFE0', '#64563C', '#4A3F2C', '#EDE4CF', '#2B2418'],
+      backgroundColor: '#F5EFE0',
+      // The start screen paints its own backdrop; the photo look uses the
+      // background image an operator sets (placeholder until the real photo).
+      background: { type: 'color' },
+      copy: {
+        bumperBrand: 'RnY',
+        bumperCaption1: 'Last Rodeo',
+        bumperCaption2: 'RALE & YODI',
+        bumperCaption3: '',
+        bumperTapToStart: 'Sentuh untuk mulai',
+      },
+      startScreen: { style: `cowboy-${variant}` },
+      theme: {
+        // Khaki brown #64563C carries text and fills on the cream (6.2:1); no bright accent.
+        primary: '#64563C',
+        primaryForeground: '#F5EFE0',
+        secondary: '#4A3F2C',
+        secondaryForeground: '#F5EFE0',
+        tertiary: '#A39573',
+        tertiaryForeground: '#2B2418',
+        accent: '#C2B38D',
+        accentForeground: '#2B2418',
+        action: '#64563C',
+        actionForeground: '#F5EFE0',
+        background: '#F5EFE0',
+        foreground: '#64563C',
+        card: '#FBF7EC',
+        cardForeground: '#3F3626',
+        surface: '#EDE4CF',
+        surfaceForeground: '#3F3626',
+        muted: '#B5A98C',
+        mutedForeground: '#3F3626',
+        destructive: '#9B3B2E',
+        destructiveForeground: '#F5EFE0',
+        deep: '#2B2418',
+        bumperInner: '#A39573',
+        bumperMid: '#64563C',
+        bumperOuter: '#2B2418',
+        bumperAltInner: '#EDE4CF',
+        bumperAltMid: '#64563C',
+        bumperAltOuter: '#2B2418',
+      },
+    }),
+  ),
 ];
 
 export const DEFAULT_BOOTH_THEME_PRESET_ID = 'default';
