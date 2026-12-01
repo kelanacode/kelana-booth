@@ -74,8 +74,16 @@ ${RESOLVE_PRINTER}
     $doc.DocumentName = $env:PB_DOCUMENT
     $doc.PrinterSettings.PrinterName = $printerName
     if (-not $doc.PrinterSettings.IsValid) { throw "Printer '$printerName' was not found." }
-    $paper = $doc.PrinterSettings.PaperSizes | Where-Object { $_.PaperName -like "$($env:PB_PAPER)*" } | Select-Object -First 1
-    if (-not $paper) { throw "The printer has no '$($env:PB_PAPER)' paper size." }
+    if ($env:PB_PAPER) {
+      $paper = $doc.PrinterSettings.PaperSizes | Where-Object { $_.PaperName -like "$($env:PB_PAPER)*" } | Select-Object -First 1
+      if (-not $paper) { throw "The printer has no '$($env:PB_PAPER)' paper size." }
+    } else {
+      # No paper name given (e.g. Epson): 100 x 150 mm = 394 x 591 hundredths of an inch; prefer a borderless entry.
+      $sizes = @($doc.PrinterSettings.PaperSizes | Where-Object { [math]::Abs($_.Width - 394) -le 8 -and [math]::Abs($_.Height - 591) -le 8 })
+      $paper = ($sizes | Where-Object { $_.PaperName -match 'borderless|fullbleed|no margin' } | Select-Object -First 1)
+      if (-not $paper) { $paper = $sizes | Select-Object -First 1 }
+      if (-not $paper) { throw "The printer has no 100 x 150 mm (4x6) paper size." }
+    }
     $doc.DefaultPageSettings.PaperSize = $paper
     $doc.DefaultPageSettings.Landscape = $false
     $doc.DefaultPageSettings.Margins = New-Object System.Drawing.Printing.Margins(0, 0, 0, 0)

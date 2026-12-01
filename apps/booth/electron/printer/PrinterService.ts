@@ -150,6 +150,13 @@ const SELPHY_PAGE_SIZES: Record<string, string> = {
   '54x86mm': 'w155h244',
 };
 
+/** The Selphy keeps its Gutenprint-specific options; every other queue (Epson) gets generic CUPS ones. */
+const isSelphyQueue = (queueName?: string): boolean => /selphy|cp\d{3,4}/i.test(queueName ?? '');
+
+/** `100x150mm` → CUPS custom page size `Custom.100x150mm`; known names (a6) pass through. */
+const genericMedia = (paperSize?: string): string =>
+  /^\d+x\d+mm$/i.test(paperSize ?? '') ? `Custom.${paperSize}` : (paperSize ?? 'Custom.100x150mm');
+
 const selphyPageSize = (paperSize?: string): string => SELPHY_PAGE_SIZES[paperSize ?? ''] ?? 'Postcard';
 
 /** The borderless paper names in Canon's SELPHY driver on Windows, keyed the same way. */
@@ -429,7 +436,11 @@ export class PrinterService {
       printOnWindows({
         printer: payload.queueName,
         imagePath: filePath,
-        paper: SELPHY_WINDOWS_PAPERS[payload.paperSize ?? ''] ?? SELPHY_WINDOWS_PAPERS['100x148mm'],
+        // Selphy: Canon's named borderless paper. Anything else (Epson): '' makes
+        // the script pick the 100 x 150 mm paper by size.
+        paper: isSelphyQueue(payload.queueName)
+          ? (SELPHY_WINDOWS_PAPERS[payload.paperSize ?? ''] ?? SELPHY_WINDOWS_PAPERS['100x148mm'])
+          : '',
         copies: payload.copies && payload.copies > 0 ? payload.copies : 1,
         documentName,
       }),
@@ -467,8 +478,15 @@ export class PrinterService {
       //  - print-scaling=fill (`fill` in older cups-filters): the sheet has the
       //    page's shape, so it covers the whole page.
       // Unknown options are ignored by CUPS.
-      args.push('-o', `PageSize=${selphyPageSize(payload.paperSize)}`);
-      args.push('-o', 'StpBorderless=True');
+      if (isSelphyQueue(payload.queueName)) {
+        args.push('-o', `PageSize=${selphyPageSize(payload.paperSize)}`);
+        args.push('-o', 'StpBorderless=True');
+      } else {
+        // Epson (and other inkjets): standard IPP media; the exact borderless
+        // PPD option names are confirmed on the booth with `lpoptions -p <queue> -l`
+        // and can be passed through `cupsOptions`, which replaces this branch.
+        args.push('-o', `media=${genericMedia(payload.paperSize)}`);
+      }
       args.push('-o', 'print-scaling=fill');
       args.push('-o', 'fill');
       args.push('-o', 'position=center');

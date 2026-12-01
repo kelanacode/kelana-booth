@@ -161,11 +161,11 @@ const IS_LINUX_DESKTOP =
 export const DEFAULT_PRINTER_QUEUE = 'EPSON_L8050';
 
 export const DEFAULT_PRINTER: BoothPrinterSettings = {
-  enabled: false,
+  enabled: true,
   queueName: DEFAULT_PRINTER_QUEUE,
   printMode: 'manual',
   copies: 1,
-  paperSize: '100x148mm',
+  paperSize: '100x150mm',
   mediaType: 'photo',
   quality: 5,
   colorMode: 'color',
