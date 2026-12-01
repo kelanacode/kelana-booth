@@ -64,7 +64,7 @@ const LEAF = '#8E9C7C';
 const LEAF_DEEP = '#5F6E52';
 const EUCALYPTUS = '#A3B5A6';
 
-interface RoseTone {
+export interface RoseTone {
   light: string;
   base: string;
   edge: string;
@@ -132,7 +132,7 @@ const Leaf: React.FC<{ x: number; y: number; len: number; rot: number; color: st
 );
 
 /** Rose cluster with greenery and baby's breath, in a 200 x 150 box. */
-const FloralCluster: React.FC<{ tones: RoseTone[]; className?: string; style?: React.CSSProperties; flip?: boolean }> = ({
+export const FloralCluster: React.FC<{ tones: RoseTone[]; className?: string; style?: React.CSSProperties; flip?: boolean }> = ({
   tones,
   className,
   style,
