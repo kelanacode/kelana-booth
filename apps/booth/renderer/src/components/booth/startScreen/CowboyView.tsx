@@ -3,7 +3,8 @@ import type { BoothBackground, BoothCopywriting, BoothTheme } from '@photo-booth
 import { withAlpha } from '../../../lib/appearance';
 import { KelanaLogo } from '../../brand/KelanaLogo';
 import { SetupGearButton } from './StartScreenParts';
-import { RustWindow } from './CowboyWindow';
+import { BeamHat, ROSES } from './CowboyDecor';
+import { FloralCluster } from './WeddingRomanceView';
 
 /**
  * "Last Rodeo" start screen: a quiet-luxury western wedding. Restraint is the
@@ -54,6 +55,7 @@ const useFonts = () => {
 
 /** Antique-gold foil: used for rules, frames and (on the dark tone) the lettering. */
 const FOIL = 'linear-gradient(100deg, #8B6B3A 0%, #E9D3A1 26%, #B08D57 50%, #F3E4BC 74%, #9A7840 100%)';
+const FOIL_DIAG = 'linear-gradient(135deg, #8B6B3A 0%, #E9D3A1 24%, #B08D57 50%, #F3E4BC 76%, #8B6B3A 100%)';
 const GOLD = '#B08D57';
 
 const seq = (n: number, seed: number): number[] => {
@@ -177,7 +179,12 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
   };
 
   // ---- the camera window ----
-  const shape: React.CSSProperties = { borderRadius: '0.3cqmin' };
+  const shape: React.CSSProperties =
+    variant === 'light'
+      ? { borderRadius: '50% 50% 0.6cqmin 0.6cqmin / 30% 30% 0.6cqmin 0.6cqmin' }
+      : variant === 'dark'
+        ? { borderRadius: '50%' }
+        : { borderRadius: '0.3cqmin' };
 
   const windowInner = (
     <div className="relative h-full w-full overflow-hidden" style={{ ...shape, backgroundColor: espresso }}>
@@ -199,7 +206,52 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
     </div>
   );
 
-  const frame = <RustWindow tone={variant}>{windowInner}</RustWindow>;
+  const frameRadius =
+    variant === 'light' ? '50% 50% 1.2cqmin 1.2cqmin / 30% 30% 1.2cqmin 1.2cqmin' : variant === 'dark' ? '50%' : '0.6cqmin';
+  const matColor = dark ? '#241B14' : variant === 'neutral' ? '#FFFFFF' : ivory;
+  /** Where the hat sits, as a share of the frame's height (the frames differ in proportion). */
+  const hatTop = variant === 'neutral' ? '-22%' : variant === 'dark' ? '-16.5%' : '-14.5%';
+
+  // A simple frame: one gold-foil band, a thin mat, a hairline set off from it, a hat on top and two posies.
+  const frame = (
+    <div className="relative h-full w-full" style={{ filter: `drop-shadow(0 2.4cqmin 3cqmin ${withAlpha('#000000', dark ? 0.55 : 0.22)})` }}>
+      <div
+        className="pointer-events-none absolute"
+        style={{
+          inset: '-1.7cqmin',
+          border: `0.18cqmin solid ${withAlpha(rule, 0.75)}`,
+          borderRadius: variant === 'neutral' ? '0.8cqmin' : variant === 'dark' ? '50%' : '50% 50% 1.8cqmin 1.8cqmin / 31% 31% 1.8cqmin 1.8cqmin',
+        }}
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          borderRadius: frameRadius,
+          background: FOIL_DIAG,
+          padding: variant === 'neutral' ? '0.55cqmin' : '1cqmin',
+          boxShadow: 'inset 0 0.25cqmin 0.3cqmin rgba(255,255,255,0.6), inset 0 -0.3cqmin 0.4cqmin rgba(80,50,10,0.5)',
+        }}
+      >
+        <div
+          className="relative h-full w-full"
+          style={{ borderRadius: frameRadius, backgroundColor: matColor, padding: variant === 'neutral' ? '2.4cqmin' : '0.9cqmin', boxShadow: `inset 0 0 0.6cqmin ${withAlpha('#000000', 0.35)}` }}
+        >
+          <div
+            className="relative h-full w-full"
+            style={{ boxShadow: variant === 'neutral' ? `0 0 0 0.16cqmin ${withAlpha(brown, 0.7)}` : 'none', borderRadius: variant === 'neutral' ? '0.3cqmin' : undefined }}
+          >
+            {windowInner}
+          </div>
+        </div>
+      </div>
+      {/* the cowboy hat, resting on the top of the frame */}
+      <BeamHat tone={variant} className="pointer-events-none absolute left-1/2" style={{ top: hatTop, width: '44%', transform: 'translateX(-50%) rotate(-2deg)' }} />
+      {/* roses at two opposite corners */}
+      <FloralCluster tones={ROSES} className="pointer-events-none absolute" style={{ left: '-19%', top: '-4%', width: '46%', transform: 'rotate(-28deg)' }} />
+      <FloralCluster tones={ROSES} flip className="pointer-events-none absolute" style={{ bottom: '-6%', right: '-19%', width: '46%', transform: 'rotate(152deg)' }} />
+    </div>
+  );
+
 
   // ---- lettering ----
   const lettering = (
@@ -332,7 +384,12 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
     </>
   );
 
-  const frameSize = { aspect: '4 / 3.1', w: 'min(44cqw,72cqh)', pw: 'min(74cqw,46cqh)' };
+  const frameSize =
+    variant === 'neutral'
+      ? { aspect: '4 / 3.4', w: 'min(44cqw,70cqh)', pw: 'min(76cqw,44cqh)' }
+      : variant === 'dark'
+        ? { aspect: '1 / 1.1', w: 'min(34cqw,64cqh)', pw: 'min(60cqw,36cqh)' }
+        : { aspect: '5 / 6', w: 'min(34cqw,64cqh)', pw: 'min(60cqw,36cqh)' };
 
   return (
     <div
@@ -357,7 +414,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
 
       {portrait ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-[5cqh] px-[8cqw] py-[6cqh]">
-          <div className="relative shrink-0" style={{ width: frameSize.pw, aspectRatio: frameSize.aspect, marginTop: '14cqmin' }}>
+          <div className="relative shrink-0" style={{ width: frameSize.pw, aspectRatio: frameSize.aspect, marginTop: '10cqmin' }}>
             {frame}
           </div>
           {lettering}
