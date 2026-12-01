@@ -187,9 +187,9 @@
     "slotNumber": 1,
     "sourcePhotoSlot": 1,
     "x": 50,
-    "y": 300,
+    "y": 290,
     "width": 500,
-    "height": 390,
+    "height": 420,
     "borderRadius": 0,
     "zIndex": 10,
     "objectFit": "cover",
@@ -200,9 +200,9 @@
     "slotNumber": 2,
     "sourcePhotoSlot": 2,
     "x": 50,
-    "y": 724,
+    "y": 740,
     "width": 500,
-    "height": 390,
+    "height": 420,
     "borderRadius": 0,
     "zIndex": 10,
     "objectFit": "cover",
@@ -213,9 +213,9 @@
     "slotNumber": 3,
     "sourcePhotoSlot": 3,
     "x": 50,
-    "y": 1148,
+    "y": 1190,
     "width": 500,
-    "height": 390,
+    "height": 420,
     "borderRadius": 0,
     "zIndex": 10,
     "objectFit": "cover",
@@ -226,12 +226,12 @@
   "notches": [
    {
     "cx": 0,
-    "cy": 1672,
+    "cy": 1648,
     "r": 22
    },
    {
     "cx": 600,
-    "cy": 1672,
+    "cy": 1648,
     "r": 22
    }
   ]

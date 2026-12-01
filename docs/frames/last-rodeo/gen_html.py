@@ -59,6 +59,7 @@ b += rule(236) + f'<div class="a c cap base" style="top:258px;font-size:28px;let
 b += ''.join(outline(s) for s in slots)
 b += rule(1660) + f'<div class="a c cap base" style="top:1680px;font-size:21px;letter-spacing:.38em;padding-left:.38em;color:{BROWN}">Rale &amp; Yodi</div>'
 b += f'<div class="a c it base" style="top:1712px;font-size:27px;color:{BROWN}">6 November 2026</div>'
+b += '<div class="a base" style="left:0;width:600px;text-align:center;top:1750px;font-family:Cormorant Garamond,serif;font-weight:600;font-size:19px;letter-spacing:.1em;color:#64563C">@kelanacirebon_</div>'
 frames.append(dict(id=1, name='Ivory Heirloom', html=page(b, f'radial-gradient(110% 90% at 50% 35%,#FBF7EE,{IVORY} 55%,#E9DFC9)'), slots=slots))
 
 # 2. ESPRESSO GOLD
@@ -71,6 +72,7 @@ b += rule(236, 150, 450, G) + '<div class="a c cap base" style="top:258px;font-s
 b += ''.join(outline(s, 10, G) for s in slots)
 b += rule(1660, 150, 450, G) + '<div class="a c cap base" style="top:1680px;font-size:22px;letter-spacing:.38em;padding-left:.38em;color:#F3EAD8">Rale &amp; Yodi</div>'
 b += '<div class="a c it base" style="top:1712px;font-size:28px;color:#E9D3A1">6 November 2026</div>'
+b += '<div class="a base" style="left:0;width:600px;text-align:center;top:1750px;font-family:Cormorant Garamond,serif;font-weight:600;font-size:19px;letter-spacing:.1em;color:#E9D3A1">@kelanacirebon_</div>'
 frames.append(dict(id=2, name='Espresso Gold', html=page(b, 'radial-gradient(120% 70% at 50% 20%,#3A2C20,#241B14 50%,#16100B)'), slots=slots))
 
 # 3. ARCH TRIO (rounded-top windows, watercolour bouquets at the lower corners)
@@ -84,6 +86,7 @@ b += rule(1672, 210, 390) + f'<div class="a c cap base" style="top:1692px;font-s
 b += f'<div class="a c it base" style="top:1722px;font-size:22px;color:{BROWN}">6 November 2026</div>'
 b += '<img class="a fg" src="BOUQUET" style="left:-46px;bottom:-24px;width:212px;transform:scaleX(-1)">'
 b += '<img class="a fg" src="BOUQUET" style="right:-46px;bottom:-24px;width:212px">'
+b += '<div class="a base" style="left:0;width:600px;text-align:center;top:1750px;font-family:Cormorant Garamond,serif;font-weight:600;font-size:19px;letter-spacing:.1em;color:#64563C">@kelanacirebon_</div>'
 frames.append(dict(id=3, name='Arch Trio', html=page(b, 'linear-gradient(180deg,#F3EBDA,#EADFC8)'), slots=slots))
 
 # 4. GALLERY WHITE (numbered, minimal)
@@ -99,18 +102,20 @@ b += f'<div class="a base" style="left:50px;top:1640px;width:500px;height:1px;ba
 b += f'<div class="a cap base" style="left:50px;top:1664px;font-size:24px;letter-spacing:.34em;color:{BROWN}">Rale &amp; Yodi</div>'
 b += f'<div class="a it base" style="left:50px;top:1706px;font-size:28px;color:{BROWN}">Terima kasih sudah hadir</div>'
 b += f'<div class="a base" style="left:50px;top:1752px;width:500px;height:2px;background:{BROWN}"></div>'
+b += '<div class="a base" style="right:50px;text-align:right;top:1712px;font-family:Cormorant Garamond,serif;font-weight:600;font-size:19px;letter-spacing:.1em;color:#64563C">@kelanacirebon_</div>'
 frames.append(dict(id=4, name='Gallery White', html=page(b, '#FCFAF6'), slots=slots))
 
 # 5. RODEO TICKET (admit one, perforated stub)
-slots = sl3(y0=300, h=390, gap=34)
+slots = sl3(y0=290, h=420, gap=30)
 b = GRAIN + border(14, DARK, 4) + border(26, 'rgba(63,54,38,.55)', 2)
 b += f'<div class="a c cap base" style="top:50px;font-size:20px;letter-spacing:.5em;padding-left:.5em;color:{BROWN}">★ &nbsp; Admit One &nbsp; ★</div>'
 b += f'<div class="a c base" style="top:90px;font-family:\'Alfa Slab One\',serif;font-size:76px;line-height:1;color:{DARK}">LAST<br>RODEO</div>'
 b += ''.join(f'<div class="a base" style="left:{s["x"]-8}px;top:{s["y"]-8}px;width:{s["width"]+16}px;height:{s["height"]+16}px;border:3px solid {DARK}"></div>' for s in slots)
-b += f'<div class="a base" style="left:26px;right:26px;top:1672px;border-top:3px dashed {DARK};opacity:.8"></div>'
-b += f'<div class="a c it base" style="top:1690px;font-size:30px;color:{DARK}">Rale &amp; Yodi</div>'
-b += f'<div class="a c cap base" style="top:1730px;font-size:17px;letter-spacing:.3em;padding-left:.3em;color:{BROWN}">6 November 2026</div>'
-notches = [dict(cx=0, cy=1672, r=22), dict(cx=W, cy=1672, r=22)]
+b += f'<div class="a base" style="left:26px;right:26px;top:1648px;border-top:3px dashed {DARK};opacity:.8"></div>'
+b += f'<div class="a c it base" style="top:1662px;font-size:40px;color:{DARK}">Rale &amp; Yodi</div>'
+b += f'<div class="a c cap base" style="top:1710px;font-size:23px;letter-spacing:.26em;padding-left:.26em;color:{BROWN}">6 November 2026</div>'
+b += '<div class="a base" style="left:0;width:600px;text-align:center;top:1742px;font-family:Cormorant Garamond,serif;font-weight:600;font-size:22px;letter-spacing:.1em;color:#64563C">@kelanacirebon_</div>'
+notches = [dict(cx=0, cy=1648, r=22), dict(cx=W, cy=1648, r=22)]
 frames.append(dict(id=5, name='Rodeo Ticket', html=page(b, '#F1E5C6'), slots=slots, notches=notches))
 
 for f in frames:
