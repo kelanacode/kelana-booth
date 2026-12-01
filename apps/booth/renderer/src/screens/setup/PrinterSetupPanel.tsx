@@ -6,7 +6,7 @@ import { GlobalSettingNote, useGlobalSettingsEditor } from './GlobalSettingNote'
 import { composePrintSheet, FRAME_TOP_MAX_MM, printSheetDataUrl } from '../../lib/printSheet';
 
 const PAPER_SIZES = [
-  { value: '4x6in', label: '4R — 4×6 in (101.6×152.4mm)' },
+  { value: '4x6in', label: '4R — 102×152mm (4×6 in)' },
   { value: '100x148mm', label: '4×6 — 100×148mm' },
   { value: '100x150mm', label: '4×6 — 100×150mm' },
   { value: 'a6', label: 'A6' },

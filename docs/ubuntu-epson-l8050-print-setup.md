@@ -1,7 +1,7 @@
 # Epson L8050 on Ubuntu — print setup
 
 The booth's default printer is the Epson L8050 (inkjet, USB or Wi-Fi), printing
-**4R (4 × 6 in = 101.6 × 152.4 mm) borderless, portrait**. This replaces the Canon SELPHY
+**4R (102 × 152 mm, exactly 4 × 6 in) borderless, portrait**. This replaces the Canon SELPHY
 CP1000 guide (`ubuntu-selphy-print-setup.md`), which is still valid if a
 SELPHY is used; the booth picks SELPHY-specific CUPS options only when the queue
 name contains `selphy` or `cp1000`.

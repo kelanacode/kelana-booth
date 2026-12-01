@@ -14,7 +14,7 @@ const DPI = 300;
 const MM_PER_INCH = 25.4;
 const mmToPx = (mm: number) => Math.round((mm / MM_PER_INCH) * DPI);
 
-/** The whole print sheet: 4R, 101.6 × 152.4 mm (4 × 6 in) at 300 dpi (1200 × 1800 px). */
+/** The whole print sheet: 4R, 102 × 152 mm (exactly 4 × 6 in = 101.6 × 152.4) at 300 dpi (1200 × 1800 px). */
 export const PRINT_SHEET = { width: 4 * DPI, height: 6 * DPI };
 
 /**
