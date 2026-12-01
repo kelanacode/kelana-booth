@@ -399,8 +399,7 @@ export const ContextBumperScreen: React.FC = () => {
           variant={startScreen.style.slice('cowboy-'.length) as 'light' | 'dark' | 'neutral'}
           copy={copy}
           theme={theme}
-          photos={PHOTOS}
-          cameraFeed={<StartCameraFeed fallbackSrc={PHOTOS[0]} />}
+          cameraFeed={<StartCameraFeed />}
           background={background}
           onAdvance={requestStart}
           onOpenPin={openPin}

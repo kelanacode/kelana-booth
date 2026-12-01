@@ -4,13 +4,13 @@ import { usePhotoBoothCamera } from '../../../hooks/usePhotoBoothCamera';
 /**
  * Live feed for the "Fullscreen Camera" start screen, in the same priority as
  * the capture screen: Canon live view, else the webcam, else a slow Ken Burns
- * pan over a still so the screen never shows a black hole.
+ * pan over a still (when `fallbackSrc` is given; without one the host shows its own placeholder).
  *
  * Canon live view is only started here when it is idle and is stopped again on
  * unmount, so the DSLR is not left streaming once the guest moves on (the
  * capture screen re-engages it). The preview is mirrored like a selfie screen.
  */
-export const StartCameraFeed: React.FC<{ fallbackSrc: string }> = ({ fallbackSrc }) => {
+export const StartCameraFeed: React.FC<{ fallbackSrc?: string }> = ({ fallbackSrc }) => {
   const canon = usePhotoBoothCamera();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [webcamReady, setWebcamReady] = useState(false);
@@ -68,11 +68,13 @@ export const StartCameraFeed: React.FC<{ fallbackSrc: string }> = ({ fallbackSrc
 
   return (
     <>
-      <img
-        src={fallbackSrc}
-        alt=""
-        className={`pb-kenburns absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${webcamReady ? 'opacity-0' : 'opacity-100'}`}
-      />
+      {fallbackSrc && (
+        <img
+          src={fallbackSrc}
+          alt=""
+          className={`pb-kenburns absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${webcamReady ? 'opacity-0' : 'opacity-100'}`}
+        />
+      )}
       <video
         ref={videoRef}
         autoPlay

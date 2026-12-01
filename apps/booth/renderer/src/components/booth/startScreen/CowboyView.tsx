@@ -28,8 +28,8 @@ export interface CowboyViewProps {
   variant: CowboyVariant;
   copy: BoothCopywriting;
   theme: BoothTheme;
-  /** Sample photos for the window when there is no live camera (admin preview). */
-  photos: string[];
+  /** Unused: with no live camera the frame shows a "Live Camera" text placeholder, never a photo. */
+  photos?: string[];
   /** Live camera shown in the frame (the booth passes StartCameraFeed). */
   cameraFeed?: React.ReactNode;
   /** Unused by the cowboy looks (they paint their own backdrop); kept for the shared start-screen props. */
@@ -109,7 +109,6 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
   variant,
   copy,
   theme,
-  photos,
   cameraFeed,
   onAdvance,
   onOpenPin,
@@ -117,7 +116,6 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
   useFonts();
   const rootRef = useRef<HTMLDivElement>(null);
   const [portrait, setPortrait] = useState(false);
-  const [slide, setSlide] = useState(0);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -128,12 +126,6 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    if (cameraFeed || photos.length < 2) return;
-    const timer = window.setInterval(() => setSlide((i) => (i + 1) % photos.length), 4800);
-    return () => window.clearInterval(timer);
-  }, [photos.length, cameraFeed]);
 
   const dark = variant === 'dark';
   const brown = theme.primary; // the client's #64563C
@@ -159,17 +151,20 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
 
   const windowInner = (
     <div className="relative h-full w-full overflow-hidden" style={{ ...shape, backgroundColor: espresso }}>
-      {cameraFeed ??
-        photos.map((src, i) => (
-          <img
-            key={src + i}
-            src={src}
-            alt=""
-            draggable={false}
-            className="pb-kenburns absolute inset-0 h-full w-full object-cover transition-opacity duration-[1600ms] ease-in-out"
-            style={{ opacity: i === slide ? 1 : 0, filter: 'sepia(0.18) saturate(0.9)' }}
-          />
-        ))}
+      {/* a text placeholder sits underneath, so it shows whenever the live camera has no picture (never a photo) */}
+      <div
+        className="absolute inset-0 flex flex-col items-center justify-center text-center"
+        style={{ background: dark ? 'radial-gradient(90% 90% at 50% 40%, #3A2C20, #1B1510)' : 'radial-gradient(90% 90% at 50% 40%, #EFE7D6, #DCD0B8)' }}
+      >
+        <span
+          className="uppercase"
+          style={{ fontFamily: CAPS_FONT, fontWeight: 600, fontSize: '4.2cqmin', letterSpacing: '0.42em', paddingLeft: '0.42em', color: dark ? '#E9D3A1' : brown }}
+        >
+          Live Camera
+        </span>
+        <span className="mt-[1.6cqmin] h-px w-[10cqmin]" style={{ background: dark ? '#C9A66B' : GOLD }} />
+      </div>
+      {cameraFeed}
       {/* a faint warm grade and a glass sheen: the frame, not the filter, should carry the luxury */}
       <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${withAlpha('#E9D3A1', 0.08)}, transparent 45%, ${withAlpha(espresso, 0.28)})` }} />
       <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(118deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 34%)', ...shape }} />
@@ -233,7 +228,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
           fontFamily: MONO_FONT,
           fontStyle: 'italic',
           fontWeight: 500,
-          fontSize: portrait ? '25cqmin' : '19.5cqmin',
+          fontSize: portrait ? '25cqmin' : '18.5cqmin',
           letterSpacing: '0.01em',
           ...(dark ? { ...foilText, filter: `drop-shadow(0 0.4cqmin 1cqmin ${withAlpha('#000', 0.5)})` } : { color: ink }),
         }}
@@ -357,8 +352,8 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
         style={{
           opacity: dark ? 0.42 : variant === 'neutral' ? 0.3 : 0.34,
           ...(portrait
-            ? { right: '6cqw', bottom: '2.4cqh', height: '11cqh' }
-            : { left: '3.5cqw', bottom: '2.6cqh', height: '30.5cqh' }),
+            ? { right: '5cqw', bottom: '2cqh', height: '11.2cqh' }
+            : { left: '3cqw', bottom: '1.8cqh', height: '36cqh' }),
         }}
       />
 
@@ -371,7 +366,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
         </div>
       ) : (
         <>
-          <div className="absolute left-[6cqw] top-[38.5%] w-[42cqw] -translate-y-1/2">{lettering}</div>
+          <div className="absolute left-[6cqw] top-[33.8%] w-[42cqw] -translate-y-1/2">{lettering}</div>
           <div className="absolute right-[9cqw] top-[51.5%] -translate-y-1/2" style={{ width: frameSize.w, aspectRatio: frameSize.aspect }}>
             {frame}
           </div>
@@ -379,7 +374,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       )}
 
       {/* the vendor mark, quiet, in the free space at the bottom left (beside the silhouette in landscape) */}
-      <div className="absolute z-20" style={portrait ? { left: '6cqw', bottom: '3.6cqh' } : { left: '24cqw', bottom: '4.6cqh' }}>
+      <div className="absolute z-20" style={portrait ? { left: '6cqw', bottom: '7.5cqh' } : { left: '25.5cqw', bottom: '11cqh' }}>
         {vendorMark}
       </div>
 

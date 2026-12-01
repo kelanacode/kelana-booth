@@ -49,7 +49,6 @@ export const StartScreenPreview: React.FC<{
         variant={resolved.slice('cowboy-'.length) as 'light' | 'dark' | 'neutral'}
         copy={copy}
         theme={theme}
-        photos={SAMPLE_PHOTOS}
         background={appearance.background}
       />
     );
