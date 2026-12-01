@@ -1211,6 +1211,44 @@
   100% { transform: translate(0, 0) rotate(var(--pr, -3deg)) scale(1); opacity: 1; }
 }
 
+/* ---- Western result screen ("stamped and dropped"): the print drops onto the table, a rubber stamp hits it,
+   a hat is tossed onto the corner and the QR slides out like a ticket stub. About 2.6 s in total, then everything rests. ---- */
+@keyframes pb-west-drop {
+  0% { transform: translateY(-120%) rotate(calc(var(--pr, -3deg) - 9deg)); opacity: 0; animation-timing-function: cubic-bezier(0.3, 0, 0.8, 0.5); }
+  12% { opacity: 1; }
+  55% { transform: translateY(0) rotate(var(--pr, -3deg)); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  72% { transform: translateY(-4%) rotate(calc(var(--pr, -3deg) + 1deg)); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4); }
+  86% { transform: translateY(0) rotate(var(--pr, -3deg)); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  93% { transform: translateY(-1%) rotate(var(--pr, -3deg)); }
+  100% { transform: translateY(0) rotate(var(--pr, -3deg)); opacity: 1; }
+}
+@keyframes pb-west-stamp {
+  0% { transform: scale(2.6) rotate(-22deg); opacity: 0; }
+  55% { transform: scale(2.6) rotate(-22deg); opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6); }
+  72% { transform: scale(0.94) rotate(-11deg); opacity: 0.95; animation-timing-function: ease-out; }
+  80% { transform: scale(1.04) rotate(-12deg); opacity: 0.92; }
+  100% { transform: scale(1) rotate(-12deg); opacity: 0.9; }
+}
+@keyframes pb-west-shake {
+  0%, 62% { transform: translate(0, 0); }
+  66% { transform: translate(-0.6%, 0.5%); }
+  70% { transform: translate(0.5%, -0.4%); }
+  74% { transform: translate(-0.3%, 0.3%); }
+  78%, 100% { transform: translate(0, 0); }
+}
+@keyframes pb-west-hat {
+  0% { transform: translate(-260%, -230%) rotate(-540deg); opacity: 0; animation-timing-function: cubic-bezier(0.3, 0.6, 0.5, 1); }
+  15% { opacity: 1; }
+  62% { transform: translate(0, 0) rotate(-14deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  76% { transform: translate(0, -14%) rotate(-10deg); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4); }
+  90% { transform: translate(0, 0) rotate(-14deg); }
+  100% { transform: translate(0, 0) rotate(-14deg); opacity: 1; }
+}
+@keyframes pb-west-stub {
+  0% { transform: translateY(30%) scaleY(0.6); opacity: 0; transform-origin: 50% 0; animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+  100% { transform: translateY(0) scaleY(1); opacity: 1; transform-origin: 50% 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pb-flow-anim,
   .pb-flow-anim * {

@@ -225,6 +225,7 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
           isDone
           canFinish
           surfaceStyle={appearanceSurfaceStyle(appearance, theme.background)}
+          western={appearance.startScreen.style.startsWith('cowboy-')}
         />
       ),
     };

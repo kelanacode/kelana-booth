@@ -3,6 +3,7 @@ import type { BoothCopywriting, BoothTheme, FrameConfig } from '@photo-booth/typ
 import FrameCanvas from '../FrameCanvas';
 import { withAlpha } from '../../lib/appearance';
 import { resolveFrameTemplate } from '../../utils/frameConfig';
+import { BeamHat } from './startScreen/CowboyDecor';
 
 export type ResultsPrintState = 'off' | 'printing' | 'queued' | 'ready' | 'error';
 export type ResultsUploadState = 'uploading' | 'done' | 'error';
@@ -22,6 +23,8 @@ export interface QrResultViewProps {
   isDone: boolean;
   canFinish: boolean;
   surfaceStyle?: React.CSSProperties;
+  /** Western theme (Last Rodeo): the print is dropped and stamped, a hat lands on it and the QR slides out as a ticket stub. */
+  western?: boolean;
   onFinish?: () => void;
   onOpenQr?: () => void;
 }
@@ -67,6 +70,7 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
   isDone,
   canFinish,
   surfaceStyle,
+  western = false,
   onFinish,
   onOpenQr,
 }) => {
@@ -115,11 +119,38 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
               {
                 '--pr': '-3deg',
                 boxShadow: `0 14px 34px ${withAlpha(theme.deep, 0.35)}`,
-                animation: 'pb-print-toss 1.3s linear 0.1s both',
+                animation: western ? 'pb-west-drop 1.5s linear 0.1s both' : 'pb-print-toss 1.3s linear 0.1s both',
+                position: 'relative',
               } as React.CSSProperties
             }
           >
-            <FrameCanvas frame={frame} photos={photoUrls} photoSlotCount={photoSlotCount} filter={filterStyle} className="!border-0 w-full !shadow-none" />
+            <div style={western ? { animation: 'pb-west-shake 1.5s linear 0.1s both' } : undefined}>
+              <FrameCanvas frame={frame} photos={photoUrls} photoSlotCount={photoSlotCount} filter={filterStyle} className="!border-0 w-full !shadow-none" />
+            </div>
+            {western && (
+              <>
+                {/* rubber stamp: slams on after the drop, in the theme's brown ink */}
+                <div
+                  className="pointer-events-none absolute left-1/2 top-[46%] -ml-[26%] -mt-[11%] flex w-[52%] flex-col items-center justify-center rounded-[10%] border-[0.5cqmin] px-[2%] py-[3%] text-center font-black uppercase leading-none"
+                  style={{
+                    borderColor: '#64563C',
+                    color: '#64563C',
+                    backgroundColor: withAlpha('#F6F0E4', 0.88),
+                    boxShadow: `inset 0 0 0 0.35cqmin ${withAlpha('#64563C', 0.85)}, 0 0.6cqmin 1.4cqmin ${withAlpha('#000', 0.35)}`,
+                    animation: 'pb-west-stamp 1.5s linear 0.9s both',
+                    fontFamily: "'Alfa Slab One', 'Rockwell', Georgia, serif",
+                    letterSpacing: '0.06em',
+                  }}
+                >
+                  <span className="text-[clamp(0.7rem,3.4cqmin,2.2rem)]">Last Rodeo</span>
+                  <span className="mt-[4%] text-[clamp(0.45rem,1.7cqmin,1.1rem)] tracking-[0.22em]">· approved ·</span>
+                </div>
+                {/* a hat tossed onto the top corner */}
+                <div className="pointer-events-none absolute -right-[7%] -top-[6%] w-[34%]" style={{ animation: 'pb-west-hat 1.4s linear 0.6s both' }}>
+                  <BeamHat tone="light" className="w-full" />
+                </div>
+              </>
+            )}
           </div>
         )}
 
@@ -139,7 +170,7 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
             style={{
               borderColor: theme.deep,
               boxShadow: `0 8px 0 ${theme.deep}`,
-              animation: 'pb-rise-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.35s both',
+              animation: western ? 'pb-west-stub 0.7s both 1.7s' : 'pb-rise-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.35s both',
             }}
             aria-label={copy.resultsQrModalTitle}
           >
