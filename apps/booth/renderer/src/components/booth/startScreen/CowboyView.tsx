@@ -59,13 +59,13 @@ const FOIL_DIAG = 'linear-gradient(135deg, #8B6B3A 0%, #E9D3A1 24%, #B08D57 50%,
 const GOLD = '#B08D57';
 
 /** A watercolour bouquet (public/art/bouquet-N.png, a transparent PNG cut from the supplied floral sheet). */
-const Bouquet: React.FC<{ n: 3 | 4; className?: string; style?: React.CSSProperties }> = ({ n, className, style }) => (
+const Bouquet: React.FC<{ n: 3 | 4; flip?: boolean; className?: string; style?: React.CSSProperties }> = ({ n, flip, className, style }) => (
   <img
     src={`${import.meta.env.BASE_URL}art/bouquet-${n}.png`}
     alt=""
     draggable={false}
     className={className}
-    style={{ ...style, height: 'auto', filter: 'drop-shadow(0 0.7cqmin 1cqmin rgba(0,0,0,0.22))' }}
+    style={{ ...style, height: 'auto', transform: flip ? 'scaleX(-1)' : undefined, filter: 'drop-shadow(0 0.7cqmin 1cqmin rgba(0,0,0,0.22))' }}
   />
 );
 
@@ -217,8 +217,8 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       </div>
       {/* the cowboy hat, resting on the top of the frame */}
       <BeamHat tone={variant} className="pointer-events-none absolute left-1/2" style={{ top: hatTop, width: '44%', transform: 'translateX(-50%) rotate(-2deg)' }} />
-      {/* watercolour bouquets at two opposite corners, sprigs trailing along the frame */}
-      <Bouquet n={3} className="pointer-events-none absolute" style={{ left: '-20%', top: '-8%', width: '42%' }} />
+      {/* watercolour bouquets at the two lower corners, mirrored, sprigs trailing up the frame */}
+      <Bouquet n={4} flip className="pointer-events-none absolute" style={{ bottom: '-13%', left: '-19%', width: '44%' }} />
       <Bouquet n={4} className="pointer-events-none absolute" style={{ bottom: '-13%', right: '-19%', width: '44%' }} />
     </div>
   );
@@ -372,7 +372,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       ) : (
         <>
           <div className="absolute left-[6cqw] top-[41%] w-[42cqw] -translate-y-1/2">{lettering}</div>
-          <div className="absolute right-[9cqw] top-[55%] -translate-y-1/2" style={{ width: frameSize.w, aspectRatio: frameSize.aspect }}>
+          <div className="absolute right-[9cqw] top-[51.5%] -translate-y-1/2" style={{ width: frameSize.w, aspectRatio: frameSize.aspect }}>
             {frame}
           </div>
                   </>
