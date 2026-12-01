@@ -1,20 +1,11 @@
 import React, { useId } from 'react';
-import type { RoseTone } from './WeddingRomanceView';
 
 /**
  * Small decorative pieces for the Last Rodeo camera frame: a cowboy hat that
- * rests on top of the frame (shaded felt, a band, tinted per tone) and the
- * garden-rose palette used for the posies in two corners.
+ * rests on top of the frame (shaded felt, a band, tinted per tone).
  */
 
 export type WindowTone = 'light' | 'dark' | 'neutral';
-
-/** Garden-rose palette: blush, ivory and champagne (the cluster's `blush`, `cream`, `deep` slots). */
-export const ROSES: RoseTone[] = [
-  { light: '#FFFFFF', base: '#F1D8CC', edge: '#C99A8A' },
-  { light: '#FFFFFF', base: '#F6ECDD', edge: '#CDB896' },
-  { light: '#FFF3DA', base: '#E3C79A', edge: '#A88150' },
-];
 
 /** A cowboy hat resting on top of the frame: shaded felt with a rolled brim and a band. */
 export const BeamHat: React.FC<{ tone: WindowTone; className?: string; style?: React.CSSProperties }> = ({ tone, className, style }) => {

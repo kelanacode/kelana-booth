@@ -3,8 +3,7 @@ import type { BoothBackground, BoothCopywriting, BoothTheme } from '@photo-booth
 import { withAlpha } from '../../../lib/appearance';
 import { KelanaLogo } from '../../brand/KelanaLogo';
 import { SetupGearButton } from './StartScreenParts';
-import { BeamHat, ROSES } from './CowboyDecor';
-import { FloralCluster } from './WeddingRomanceView';
+import { BeamHat } from './CowboyDecor';
 
 /**
  * "Last Rodeo" start screen: a minimal, quiet-luxury western wedding. Restraint is
@@ -59,26 +58,16 @@ const FOIL = 'linear-gradient(100deg, #8B6B3A 0%, #E9D3A1 26%, #B08D57 50%, #F3E
 const FOIL_DIAG = 'linear-gradient(135deg, #8B6B3A 0%, #E9D3A1 24%, #B08D57 50%, #F3E4BC 76%, #8B6B3A 100%)';
 const GOLD = '#B08D57';
 
-/**
- * The rose posy. If public/art/floral-posy.png exists (e.g. a transparent PNG downloaded from Freepik), that artwork is
- * used; otherwise the built-in vector roses are drawn. Drop the file in and reload: no code change needed.
- */
-const FloralPosy: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => {
-  const [missing, setMissing] = useState(false);
-  if (missing) {
-    return <FloralCluster tones={ROSES} flip className={className} style={{ ...style, transform: 'rotate(152deg)' }} />;
-  }
-  return (
-    <img
-      src={`${import.meta.env.BASE_URL}art/floral-posy.png`}
-      alt=""
-      draggable={false}
-      onError={() => setMissing(true)}
-      className={className}
-      style={{ ...style, height: 'auto', filter: 'drop-shadow(0 0.8cqmin 1.2cqmin rgba(0,0,0,0.25))' }}
-    />
-  );
-};
+/** A watercolour bouquet (public/art/bouquet-N.png, a transparent PNG cut from the supplied floral sheet). */
+const Bouquet: React.FC<{ n: 3 | 4; className?: string; style?: React.CSSProperties }> = ({ n, className, style }) => (
+  <img
+    src={`${import.meta.env.BASE_URL}art/bouquet-${n}.png`}
+    alt=""
+    draggable={false}
+    className={className}
+    style={{ ...style, height: 'auto', filter: 'drop-shadow(0 0.7cqmin 1cqmin rgba(0,0,0,0.22))' }}
+  />
+);
 
 /** A hairline rule with a small diamond in the middle. */
 const Rule: React.FC<{ color: string; width?: string }> = ({ color, width = '34cqmin' }) => (
@@ -228,8 +217,9 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       </div>
       {/* the cowboy hat, resting on the top of the frame */}
       <BeamHat tone={variant} className="pointer-events-none absolute left-1/2" style={{ top: hatTop, width: '44%', transform: 'translateX(-50%) rotate(-2deg)' }} />
-      {/* one rose posy at the lower corner */}
-      <FloralPosy className="pointer-events-none absolute" style={{ bottom: '-6%', right: '-19%', width: '46%' }} />
+      {/* watercolour bouquets at two opposite corners, sprigs trailing along the frame */}
+      <Bouquet n={3} className="pointer-events-none absolute" style={{ left: '-20%', top: '-8%', width: '42%' }} />
+      <Bouquet n={4} className="pointer-events-none absolute" style={{ bottom: '-13%', right: '-19%', width: '44%' }} />
     </div>
   );
 
