@@ -402,7 +402,10 @@ export type BoothStartScreenStyle =
   | 'kliwon'
   | 'cowboy-light'
   | 'cowboy-dark'
-  | 'cowboy-neutral';
+  | 'cowboy-neutral'
+  | 'cowboy-poster'
+  | 'cowboy-desert'
+  | 'cowboy-photo';
 
 export interface BoothStartScreen {
   style: BoothStartScreenStyle;
@@ -466,6 +469,21 @@ export const BOOTH_START_SCREEN_PRESETS: BoothStartScreenPreset[] = [
     id: 'cowboy-neutral',
     label: 'Cowboy · Neutral',
     description: 'White gallery look with thin brown rules; the live camera matted like a print with a cowboy hat and roses, a couple silhouette behind the lettering.',
+  },
+  {
+    id: 'cowboy-poster',
+    label: 'Cowboy · Wanted Poster',
+    description: 'Flat cream paper poster: rope border, wood-type lettering, the live camera on a WANTED poster with hat, barrels and lasso.',
+  },
+  {
+    id: 'cowboy-photo',
+    label: 'Cowboy · Saloon Sign',
+    description: 'Sunset-toned backdrop: the lettering on a paper card, the live camera on a hanging saloon sign with hat, barrels and lasso.',
+  },
+  {
+    id: 'cowboy-desert',
+    label: 'Cowboy · Desert Sunset',
+    description: 'Flat desert sunset: sun, mesas and cacti, the live camera in a rope-framed arch with hat, barrels and lasso.',
   },
 ];
 
@@ -1330,6 +1348,53 @@ export const BOOTH_THEME_PRESETS: BoothThemePreset[] = [
       },
       startScreen: { style: `cowboy-${tone}` },
       theme: { ...theme },
+    }),
+  ),
+  ...(['poster', 'photo', 'desert'] as const).map(
+    (variant): BoothThemePreset => ({
+      id: `last-rodeo-flat-${variant}`,
+      label: `Last Rodeo · ${variant === 'poster' ? 'Wanted Poster' : variant === 'photo' ? 'Saloon Sign' : 'Desert Sunset'}`,
+      // Cream, khaki brown #64563C (client's colour), leather, apricot and clay for warmth.
+      swatches: ['#F5EFE0', '#64563C', '#4A3F2C', '#E3A56A', '#C97B4A'],
+      backgroundColor: '#F5EFE0',
+      background: { type: 'color' },
+      copy: {
+        bumperBrand: 'RnY',
+        bumperCaption1: 'Last Rodeo',
+        bumperCaption2: 'RALE & YODI',
+        bumperCaption3: '6 November 2026',
+        bumperTapToStart: 'Sentuh untuk mulai',
+      },
+      startScreen: { style: `cowboy-${variant}` },
+      theme: {
+        primary: '#64563C',
+        primaryForeground: '#F5EFE0',
+        secondary: '#4A3F2C',
+        secondaryForeground: '#F5EFE0',
+        tertiary: '#C97B4A',
+        tertiaryForeground: '#2B2418',
+        accent: '#E3A56A',
+        accentForeground: '#2B2418',
+        action: '#64563C',
+        actionForeground: '#F5EFE0',
+        background: '#F5EFE0',
+        foreground: '#64563C',
+        card: '#FBF7EC',
+        cardForeground: '#3F3626',
+        surface: '#EDE4CF',
+        surfaceForeground: '#3F3626',
+        muted: '#B5A98C',
+        mutedForeground: '#3F3626',
+        destructive: '#9B3B2E',
+        destructiveForeground: '#F5EFE0',
+        deep: '#2B2418',
+        bumperInner: '#E3A56A',
+        bumperMid: '#64563C',
+        bumperOuter: '#2B2418',
+        bumperAltInner: '#C97B4A',
+        bumperAltMid: '#64563C',
+        bumperAltOuter: '#2B2418',
+      },
     }),
   ),
 ];

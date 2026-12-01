@@ -12,6 +12,7 @@ import WeddingRomanceView from '../components/booth/startScreen/WeddingRomanceVi
 import HauntedNightView from '../components/booth/startScreen/HauntedNightView';
 import KliwonNightView from '../components/booth/startScreen/KliwonNightView';
 import CowboyView from '../components/booth/startScreen/CowboyView';
+import CowboyFlatView from '../components/booth/startScreen/CowboyFlatView';
 import QueuePanel from '../components/booth/QueuePanel';
 import { skipQueueTicket, useQueueState } from '../lib/queue';
 
@@ -388,6 +389,18 @@ export const ContextBumperScreen: React.FC = () => {
           theme={theme}
           photos={PHOTOS}
           cameraFeed={<StartCameraFeed fallbackSrc={PHOTOS[0]} />}
+          background={background}
+          onAdvance={requestStart}
+          onOpenPin={openPin}
+        />
+      ) : startScreen.style === 'cowboy-poster' ||
+        startScreen.style === 'cowboy-desert' ||
+        startScreen.style === 'cowboy-photo' ? (
+        <CowboyFlatView
+          variant={startScreen.style.slice('cowboy-'.length) as 'poster' | 'desert' | 'photo'}
+          copy={copy}
+          theme={theme}
+          cameraFeed={<StartCameraFeed />}
           background={background}
           onAdvance={requestStart}
           onOpenPin={openPin}

@@ -7,6 +7,7 @@ import WeddingRomanceView from '../booth/startScreen/WeddingRomanceView';
 import HauntedNightView from '../booth/startScreen/HauntedNightView';
 import KliwonNightView from '../booth/startScreen/KliwonNightView';
 import CowboyView from '../booth/startScreen/CowboyView';
+import CowboyFlatView from '../booth/startScreen/CowboyFlatView';
 
 const SAMPLE_PHOTOS = [1, 2, 3].map((n) => `${import.meta.env.BASE_URL}photos/${n}.jpg`);
 
@@ -42,6 +43,16 @@ export const StartScreenPreview: React.FC<{
   }
   if (resolved === 'kliwon') {
     return <KliwonNightView copy={copy} theme={theme} photos={SAMPLE_PHOTOS} background={appearance.background} />;
+  }
+  if (resolved === 'cowboy-poster' || resolved === 'cowboy-desert' || resolved === 'cowboy-photo') {
+    return (
+      <CowboyFlatView
+        variant={resolved.slice('cowboy-'.length) as 'poster' | 'desert' | 'photo'}
+        copy={copy}
+        theme={theme}
+        background={appearance.background}
+      />
+    );
   }
   if (resolved === 'cowboy-light' || resolved === 'cowboy-dark' || resolved === 'cowboy-neutral') {
     return (

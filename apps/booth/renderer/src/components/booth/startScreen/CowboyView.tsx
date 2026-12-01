@@ -156,11 +156,17 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       >
         <span
           className="uppercase"
-          style={{ fontFamily: CAPS_FONT, fontWeight: 600, fontSize: '4.2cqmin', letterSpacing: '0.42em', paddingLeft: '0.42em', color: dark ? '#E9D3A1' : brown }}
+          style={{ fontFamily: CAPS_FONT, fontWeight: 600, fontSize: portrait ? '3.6cqmin' : '3.2cqmin', whiteSpace: 'nowrap', letterSpacing: '0.4em', paddingLeft: '0.4em', color: dark ? '#E9D3A1' : brown }}
         >
           Live Camera
         </span>
         <span className="mt-[1.6cqmin] h-px w-[10cqmin]" style={{ background: dark ? '#C9A66B' : GOLD }} />
+        <span
+          className="mt-[1.6cqmin] uppercase"
+          style={{ fontFamily: CAPS_FONT, fontWeight: 500, fontSize: portrait ? '3.2cqmin' : '2.4cqmin', whiteSpace: 'nowrap', letterSpacing: '0.34em', paddingLeft: '0.34em', color: dark ? '#E9D3A1' : brown }}
+        >
+          Foto Pengantin
+        </span>
       </div>
       {cameraFeed}
       {/* a faint warm grade and a glass sheen: the frame, not the filter, should carry the luxury */}
