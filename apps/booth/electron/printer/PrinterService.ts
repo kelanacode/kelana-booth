@@ -153,9 +153,9 @@ const SELPHY_PAGE_SIZES: Record<string, string> = {
 /** The Selphy keeps its Gutenprint-specific options; every other queue (Epson) gets generic CUPS ones. */
 const isSelphyQueue = (queueName?: string): boolean => /selphy|cp\d{3,4}/i.test(queueName ?? '');
 
-/** `100x150mm` → CUPS custom page size `Custom.100x150mm`; known names (a6) pass through. */
+/** `4x6in` / `100x150mm` → CUPS custom page size (`Custom.4x6in`); known names (a6) pass through. */
 const genericMedia = (paperSize?: string): string =>
-  /^\d+x\d+mm$/i.test(paperSize ?? '') ? `Custom.${paperSize}` : (paperSize ?? 'Custom.100x150mm');
+  /^[\d.]+x[\d.]+(mm|in)$/i.test(paperSize ?? '') ? `Custom.${paperSize}` : (paperSize ?? 'Custom.4x6in');
 
 const selphyPageSize = (paperSize?: string): string => SELPHY_PAGE_SIZES[paperSize ?? ''] ?? 'Postcard';
 
@@ -437,7 +437,7 @@ export class PrinterService {
         printer: payload.queueName,
         imagePath: filePath,
         // Selphy: Canon's named borderless paper. Anything else (Epson): '' makes
-        // the script pick the 100 x 150 mm paper by size.
+        // the script pick the 4R (4 x 6 in) paper by size.
         paper: isSelphyQueue(payload.queueName)
           ? (SELPHY_WINDOWS_PAPERS[payload.paperSize ?? ''] ?? SELPHY_WINDOWS_PAPERS['100x148mm'])
           : '',

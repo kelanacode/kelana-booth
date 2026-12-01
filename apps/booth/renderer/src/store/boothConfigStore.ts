@@ -138,7 +138,7 @@ export interface BoothPrinterSettings {
    */
   printMode: PrintMode;
   copies: number;
-  /** CUPS page size (e.g. `100x148mm` for 4x6). */
+  /** CUPS page size (e.g. `4x6in` = 4R). */
   paperSize: string;
   /** CUPS media type (e.g. photo, photo-silk). */
   mediaType: string;
@@ -165,7 +165,7 @@ export const DEFAULT_PRINTER: BoothPrinterSettings = {
   queueName: DEFAULT_PRINTER_QUEUE,
   printMode: 'manual',
   copies: 1,
-  paperSize: '100x150mm',
+  paperSize: '4x6in',
   mediaType: 'photo',
   quality: 5,
   colorMode: 'color',

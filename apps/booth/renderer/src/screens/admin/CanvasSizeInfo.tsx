@@ -10,7 +10,7 @@ const num = (value: number) => String(Number(value.toFixed(1)));
 
 /**
  * The frame canvas against the print layout (lib/printSheet.ts): every frame
- * is printed into a 100 × 150 mm sheet. Shows the pixel size and print
+ * is printed into a 4R (4 × 6 in) sheet. Shows the pixel size and print
  * resolution, and warns when printing will stretch the frame (its shape
  * differs from the box) or print it soft (low resolution).
  */

@@ -78,11 +78,11 @@ ${RESOLVE_PRINTER}
       $paper = $doc.PrinterSettings.PaperSizes | Where-Object { $_.PaperName -like "$($env:PB_PAPER)*" } | Select-Object -First 1
       if (-not $paper) { throw "The printer has no '$($env:PB_PAPER)' paper size." }
     } else {
-      # No paper name given (e.g. Epson): 100 x 150 mm = 394 x 591 hundredths of an inch; prefer a borderless entry.
-      $sizes = @($doc.PrinterSettings.PaperSizes | Where-Object { [math]::Abs($_.Width - 394) -le 8 -and [math]::Abs($_.Height - 591) -le 8 })
+      # No paper name given (e.g. Epson): 4R = 4 x 6 in = 400 x 600 hundredths of an inch; prefer a borderless entry.
+      $sizes = @($doc.PrinterSettings.PaperSizes | Where-Object { [math]::Abs($_.Width - 400) -le 8 -and [math]::Abs($_.Height - 600) -le 8 })
       $paper = ($sizes | Where-Object { $_.PaperName -match 'borderless|fullbleed|no margin' } | Select-Object -First 1)
       if (-not $paper) { $paper = $sizes | Select-Object -First 1 }
-      if (-not $paper) { throw "The printer has no 100 x 150 mm (4x6) paper size." }
+      if (-not $paper) { throw "The printer has no 4R (4 x 6 in) paper size." }
     }
     $doc.DefaultPageSettings.PaperSize = $paper
     $doc.DefaultPageSettings.Landscape = $false

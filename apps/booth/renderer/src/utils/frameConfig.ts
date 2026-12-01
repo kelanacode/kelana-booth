@@ -1,13 +1,13 @@
 import { FrameConfig, FramePhotoPlacement, FrameTemplateConfig } from '@photo-booth/types';
 
 /**
- * Blank frame canvas: the print layout's full 100 × 150 mm borderless sheet at
+ * Blank frame canvas: the print layout's full 4R (4 × 6 in) borderless sheet at
  * 300 dpi, so a frame built without artwork prints without being stretched (see
  * lib/printSheet.ts).
  */
 export const DEFAULT_FRAME_CANVAS = {
-  width: 1181,
-  height: 1772,
+  width: 1200,
+  height: 1800,
 } as const;
 
 /** The fallback slot layouts below were drawn on the former 1146 × 1654 canvas. */

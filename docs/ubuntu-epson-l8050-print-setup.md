@@ -1,7 +1,7 @@
 # Epson L8050 on Ubuntu — print setup
 
 The booth's default printer is the Epson L8050 (inkjet, USB or Wi-Fi), printing
-**100 × 150 mm (4×6) borderless, portrait**. This replaces the Canon SELPHY
+**4R (4 × 6 in = 101.6 × 152.4 mm) borderless, portrait**. This replaces the Canon SELPHY
 CP1000 guide (`ubuntu-selphy-print-setup.md`), which is still valid if a
 SELPHY is used; the booth picks SELPHY-specific CUPS options only when the queue
 name contains `selphy` or `cp1000`.
@@ -54,7 +54,7 @@ Save the output. We need the exact names of:
 
 | Need | Look for | Booth currently sends |
 | --- | --- | --- |
-| Paper size, 100×150 borderless | `PageSize` entry with `Fullbleed`/`Borderless` in its name, e.g. `4x6.Fullbleed`, or a custom size | `media=Custom.100x150mm` |
+| Paper size, 4R borderless | `PageSize` entry with `Fullbleed`/`Borderless` in its name, e.g. `4x6.Fullbleed`, or a custom size | `media=Custom.4x6in` |
 | Paper type | `MediaType` (e.g. Premium Glossy, Matte) | `media-type=photo` (likely ignored) |
 | Quality | `Quality` / `Resolution` | `print-quality=5` |
 | Colour | `ColorModel` / `PrintoutMode` | `print-color-mode=color` |
@@ -67,7 +67,7 @@ exactly. **VERIFY**
 
 ## 5. Test print checklist
 
-1. Booth Setup → Printer → pick `EPSON_L8050`, paper `4×6 — 100×150mm`, send the
+1. Booth Setup → Printer → pick `EPSON_L8050`, paper `4R — 4×6 in`, send the
    test sheet.
 2. Check: no white edge on any side, nothing important cut off (borderless
    over-prints each edge by ~1–3 mm), correct orientation, no scaling stripes.
@@ -81,9 +81,9 @@ exactly. **VERIFY**
 | Setting | Value |
 | --- | --- |
 | Printer queue | `EPSON_L8050` |
-| Paper size | `100x150mm` |
+| Paper size | `4x6in` |
 | Print mode | `manual` (operator releases from Admin → Print Queue) or `auto` |
-| Frame canvas | 1181 × 1772 px (100 × 150 mm at 300 dpi) |
+| Frame canvas | 1200 × 1800 px (4 × 6 in at 300 dpi) |
 
 ## 7. Status / paper-out
 
@@ -94,7 +94,7 @@ package (`sudo apt install ink`, `ink -p escpr`) — optional.
 ## 8. Windows
 
 On Windows install Epson's driver, name the printer anything containing
-`L8050`, and select it in Booth Setup. The booth chooses the 100 × 150 mm
+`L8050`, and select it in Booth Setup. The booth chooses the 4R (4 × 6 in)
 paper by size (prefers a "borderless" entry), so set the driver's default
 paper type (glossy photo) and quality in the printer's own preferences — the
 booth does not send them on Windows.

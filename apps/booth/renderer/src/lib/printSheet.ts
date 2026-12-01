@@ -1,10 +1,10 @@
 /**
- * The booth's print layout: a borderless 100 × 150 mm portrait sheet (4×6) at
- * 300 dpi (1181 × 1772 px), printed on the Epson L8050.
+ * The booth's print layout: a borderless 4R (4 × 6 in = 101.6 × 152.4 mm)
+ * portrait sheet at 300 dpi (1200 × 1800 px), printed on the Epson L8050.
  *
  * The framed photo fills the whole sheet (no white margin, no offset); the
  * printer's borderless mode slightly over-prints the edges, so keep important
- * content ~3 mm inside. The frame canvas is 1181 × 1772 px.
+ * content ~3 mm inside. The frame canvas is 1200 × 1800 px.
  *
  * History: this layout was tuned for the Canon SELPHY CP1000 (97 × 140 mm box,
  * 1.5 / 4.5 mm offsets, driver enlarging the page ~5.7%). See git history.
@@ -14,8 +14,8 @@ const DPI = 300;
 const MM_PER_INCH = 25.4;
 const mmToPx = (mm: number) => Math.round((mm / MM_PER_INCH) * DPI);
 
-/** The whole print sheet: 100 × 150 mm at 300 dpi (1181 × 1772 px). */
-export const PRINT_SHEET = { width: mmToPx(100), height: mmToPx(150) };
+/** The whole print sheet: 4R, 101.6 × 152.4 mm (4 × 6 in) at 300 dpi (1200 × 1800 px). */
+export const PRINT_SHEET = { width: 4 * DPI, height: 6 * DPI };
 
 /**
  * Where the frame starts, in mm from the sheet's top. 4.5 mm is the Windows
@@ -27,17 +27,17 @@ export const PRINT_SHEET = { width: mmToPx(100), height: mmToPx(150) };
  */
 export const WINDOWS_FRAME_TOP_MM = 0;
 export const GUTENPRINT_FRAME_TOP_MM = 0;
-/** The frame fills the whole sheet (borderless 100 × 150 mm), so it has no vertical slack. */
+/** The frame fills the whole sheet (borderless 4R), so it has no vertical slack. */
 export const FRAME_TOP_MAX_MM = 0;
 
-/** The frame's place on the sheet: all of it, 100 × 150 mm (1181 × 1772 px). */
+/** The frame's place on the sheet: all of it, 4R (1200 × 1800 px). */
 export const PRINT_FRAME_BOX = {
   left: 0,
   top: 0,
-  width: mmToPx(100),
-  height: mmToPx(150),
-  widthMm: 100,
-  heightMm: 150,
+  width: PRINT_SHEET.width,
+  height: PRINT_SHEET.height,
+  widthMm: 101.6,
+  heightMm: 152.4,
 };
 
 /**
