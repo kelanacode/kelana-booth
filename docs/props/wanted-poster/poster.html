@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<title>Wanted Poster A3+ (properti foto tamu)</title>
+<!--
+  Poster properti foto "WANTED" untuk tamu. Ukuran jadi A3+ = 329 x 483 mm, bleed 3 mm di semua sisi
+  (halaman 335 x 489 mm). Lubang wajah di tengah: 150 x 190 mm, sudut membulat 18 mm.
+  Mode lewat query string:  ?mode=art (cetak), ?mode=cut (garis potong), ?mode=preview (contoh untuk klien).
+  Dirender oleh docs/props/wanted-poster/build.js menjadi PDF 300 dpi.
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Alfa+Slab+One&family=Special+Elite&display=swap" />
+<style>
+  :root {
+    --brown: #64563c;
+    --dark: #3b2f20;
+    --clay: #b5562a;
+    --paper: #efe1bf;
+    --paper-dark: #d8c08c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  .sheet { position: relative; width: 335mm; height: 489mm; overflow: hidden; }
+  /* everything is positioned in mm from the top-left of the bleed page; the trim starts at 3 mm */
+  .abs { position: absolute; }
+  .center { left: 0; right: 0; text-align: center; }
+
+  .paper {
+    inset: 0;
+    background:
+      radial-gradient(120% 90% at 50% 38%, #f6ebcd 0%, var(--paper) 52%, var(--paper-dark) 100%);
+  }
+  .grain { inset: 0; mix-blend-mode: multiply; opacity: .55; }
+  .burn {
+    inset: 0;
+    background:
+      radial-gradient(140% 120% at 50% 50%, transparent 58%, rgba(120, 78, 30, .5) 80%, rgba(70, 40, 14, .85) 100%);
+  }
+  .stain1 { left: 22mm; top: 330mm; width: 110mm; height: 90mm; border-radius: 50%; background: radial-gradient(circle, rgba(140, 96, 40, .22), transparent 70%); }
+  .stain2 { left: 215mm; top: 60mm; width: 100mm; height: 80mm; border-radius: 50%; background: radial-gradient(circle, rgba(140, 96, 40, .18), transparent 70%); }
+
+  /* rope border: a twisted-stripe band inside two rules */
+  .rule1 { left: 15mm; top: 15mm; right: 15mm; bottom: 15mm; border: 1.1mm solid var(--dark); }
+  .rope {
+    left: 19mm; top: 19mm; right: 19mm; bottom: 19mm; padding: 3.2mm;
+    background: repeating-linear-gradient(60deg, var(--dark) 0 1.7mm, #c9a569 1.7mm 3.4mm);
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .rule2 { left: 27mm; top: 27mm; right: 27mm; bottom: 27mm; border: .6mm solid rgba(59, 47, 32, .65); }
+
+  .nail { width: 7mm; height: 7mm; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f3e2b4, #8a6a33 60%, #4a3a1c); box-shadow: .8mm 1.2mm 1.2mm rgba(0, 0, 0, .45); }
+
+  .stars { top: 38mm; font-family: 'Special Elite', monospace; font-size: 8.4mm; letter-spacing: 3.2mm; color: var(--clay); }
+  .stars b { color: var(--dark); font-weight: 400; letter-spacing: 4.4mm; padding: 0 3mm; }
+  .wanted {
+    top: 54mm; font-family: 'Rye', 'Alfa Slab One', serif; font-size: 50mm; line-height: 1; color: var(--dark); white-space: nowrap;
+    letter-spacing: .8mm; text-shadow: 1.2mm 1.2mm 0 rgba(255, 244, 214, .55);
+  }
+  .sub { top: 122mm; font-family: 'Special Elite', monospace; font-size: 8.6mm; letter-spacing: 3.2mm; color: var(--dark); }
+  .sub::before, .sub::after { content: ''; display: inline-block; width: 38mm; height: .7mm; background: var(--dark); vertical-align: middle; margin: 0 7mm; }
+
+  /* the hole: 150 x 190 mm, centred, with a double photo-frame border around it */
+  .holeFrame { left: 80.5mm; top: 148mm; width: 174mm; height: 214mm; border-radius: 26mm; border: 2mm solid var(--dark); background: transparent; }
+  .holeFrame::after { content: ''; position: absolute; inset: 2.6mm; border-radius: 23mm; border: .7mm solid rgba(59, 47, 32, .7); }
+  .hole { left: 92.5mm; top: 160mm; width: 150mm; height: 190mm; border-radius: 18mm; }
+  .holePaper { background: var(--paper); }       /* art mode: plain paper (it is cut away) */
+  .holePreview { background: linear-gradient(180deg, #9aa3a8, #6d777c); box-shadow: inset 0 0 14mm rgba(0, 0, 0, .45); }
+  .holeCut { border: .4mm dashed #e6007e; background: transparent; }
+  .holeLabel { color: #fff; font-family: 'Special Elite', monospace; font-size: 8mm; letter-spacing: 2.4mm; text-align: center; padding-top: 80mm; opacity: .85; }
+
+  .plate {
+    left: 84mm; width: 167mm; top: 372mm; height: 20mm; background: var(--dark); border-radius: 2mm;
+    box-shadow: .8mm 1.2mm 1.8mm rgba(0, 0, 0, .4);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Special Elite', monospace; font-size: 9.4mm; letter-spacing: 3.4mm; padding-left: 3.4mm; color: #f3e2b4; text-transform: uppercase;
+  }
+  .reward { top: 399mm; font-family: 'Alfa Slab One', serif; font-size: 13mm; line-height: 1; letter-spacing: .8mm; white-space: nowrap; color: var(--clay); text-shadow: .8mm .8mm 0 rgba(255, 244, 214, .6); }
+  .desc { top: 421mm; left: 40mm; right: 40mm; font-family: 'Special Elite', monospace; font-size: 6.6mm; line-height: 1.45; color: var(--dark); text-align: center; }
+  .foot { top: 450mm; font-family: 'Special Elite', monospace; font-size: 7.4mm; letter-spacing: 2.6mm; color: var(--brown); }
+
+  /* cut sheet: white page, dashed hole line + trim and bleed guides */
+  .cutSheet { background: #fff; }
+  .guide { border: .25mm solid #00aeef; }
+  .cutText { font-family: 'Special Elite', monospace; font-size: 5.2mm; color: #333; }
+</style>
+</head>
+<body>
+<script>
+  const mode = new URLSearchParams(location.search).get('mode') || 'art';
+</script>
+
+<!-- ART / PREVIEW -->
+<div class="sheet" id="art">
+  <div class="abs paper"></div>
+  <svg class="abs grain" width="100%" height="100%" aria-hidden="true">
+    <filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" stitchTiles="stitch" /><feColorMatrix values="0 0 0 0 0.36  0 0 0 0 0.27  0 0 0 0 0.14  0 0 0 0.9 0" /></filter>
+    <rect width="100%" height="100%" filter="url(#g)" />
+  </svg>
+  <div class="abs stain1"></div><div class="abs stain2"></div>
+  <div class="abs burn"></div>
+
+  <div class="abs rule1"></div><div class="abs rope"></div><div class="abs rule2"></div>
+  <div class="abs nail" style="left: 22mm; top: 22mm"></div>
+  <div class="abs nail" style="right: 22mm; top: 22mm"></div>
+  <div class="abs nail" style="left: 22mm; bottom: 22mm"></div>
+  <div class="abs nail" style="right: 22mm; bottom: 22mm"></div>
+
+  <div class="abs center stars">★ ★ <b>THE LAST RODEO</b> ★ ★</div>
+  <div class="abs center wanted">WANTED</div>
+  <div class="abs center sub">TAMU SPESIAL</div>
+
+  <div class="abs holeFrame"></div>
+  <div class="abs hole holePaper" id="hole"></div>
+
+  <div class="abs plate">Tamu Istimewa</div>
+  <div class="abs center reward">REWARD: SATU FOTO TERBAIK!</div>
+  <div class="abs desc">Dicari karena terlalu seru, terlalu menawan, dan terlalu sering membuat pesta ini ramai. Jika Anda melihat orang ini, ajak berfoto bersama!</div>
+  <div class="abs center foot">RALE &amp; YODI &nbsp;·&nbsp; 6 NOVEMBER 2026</div>
+</div>
+
+<!-- CUT GUIDE -->
+<div class="sheet cutSheet" id="cut" style="display:none">
+  <div class="abs guide" style="left: 0; top: 0; width: 335mm; height: 489mm; border-color: #bbb"></div>
+  <div class="abs guide" style="left: 3mm; top: 3mm; width: 329mm; height: 483mm"></div>
+  <div class="abs holeCut" style="left: 92.5mm; top: 160mm; width: 150mm; height: 190mm; border-radius: 18mm"></div>
+  <div class="abs cutText" style="left: 12mm; top: 10mm">Panduan potong poster properti WANTED &middot; A3+ jadi 329 x 483 mm</div>
+  <div class="abs cutText" style="left: 12mm; top: 18mm; color: #00aeef">Biru: batas potong (trim) 329 x 483 mm &middot; abu-abu: bleed 3 mm</div>
+  <div class="abs cutText" style="left: 12mm; top: 26mm; color: #e6007e">Magenta putus-putus: potong lubang wajah 150 x 190 mm, sudut membulat 18 mm</div>
+  <div class="abs cutText" style="left: 12mm; top: 34mm">Pusat lubang: 167,5 mm dari kiri, 255 mm dari tepi atas halaman bleed (252 mm dari tepi atas trim)</div>
+</div>
+
+<script>
+  const art = document.getElementById('art');
+  const cut = document.getElementById('cut');
+  const hole = document.getElementById('hole');
+  if (mode === 'cut') { art.style.display = 'none'; cut.style.display = 'block'; }
+  if (mode === 'preview') {
+    hole.className = 'abs hole holePreview';
+    hole.innerHTML = '<div class="holeLabel">WAJAH<br>TAMU</div>';
+  }
+</script>
+</body>
+</html>
