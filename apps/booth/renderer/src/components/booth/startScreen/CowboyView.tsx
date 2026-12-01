@@ -8,14 +8,12 @@ import { BeamHat } from './CowboyDecor';
 /**
  * "Last Rodeo" start screen: a minimal, quiet-luxury western wedding. Restraint is
  * the point: ivory or espresso grounds, antique-gold foil used sparingly, large
- * high-contrast lettering on a clean ground, one hairline border, and the live
- * camera as the hero in a simple gold frame with watercolour bouquets.
- *  - Landscape: a hanging wooden sign across the top carries the title (with the
- *    cowboy hat on its beam); the camera sits below it, the couple's silhouette on
- *    the left, the names / date / button on the right.
- *  - Portrait: the camera on top (arch, oval or matted, with the hat), the title and
- *    details stacked below.
- * Tones: light (ivory, walnut sign), dark (espresso, gold foil), neutral (white).
+ * high-contrast lettering on a clean ground (nothing sits behind the text), one
+ * hairline border, and the live camera as the hero in a simple gold frame with a
+ * cowboy hat and a single rose posy. Three tones share one layout:
+ *  - light:   ivory paper, brown lettering, the camera in an arch
+ *  - dark:    espresso, gold-foil lettering and candle bokeh, the camera in a cameo oval
+ *  - neutral: white gallery look, thin brown rules, the camera matted like a print
  *
  * Copy mapping:
  *   bumperBrand    → the monogram ("RnY"), on top
@@ -107,17 +105,6 @@ const CoupleSilhouette: React.FC<{ fill: string; className?: string; style?: Rea
   );
 };
 
-/** A wood-grain overlay, stretched along the plank (decorative). */
-const WoodGrain: React.FC<{ opacity?: number }> = ({ opacity = 0.5 }) => (
-  <svg className="pointer-events-none absolute inset-0 h-full w-full mix-blend-multiply" style={{ opacity }} aria-hidden="true">
-    <filter id="cw-wood">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.4" numOctaves="4" stitchTiles="stitch" />
-      <feColorMatrix values="0 0 0 0 0.16  0 0 0 0 0.1  0 0 0 0 0.05  0 0 0 1.2 -0.15" />
-    </filter>
-    <rect width="100%" height="100%" filter="url(#cw-wood)" />
-  </svg>
-);
-
 export const CowboyView: React.FC<CowboyViewProps> = ({
   variant,
   copy,
@@ -155,12 +142,10 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
   };
 
   // ---- the camera window ----
-  // Landscape (a wide, short camera under the sign) is always a matted rectangle; portrait keeps arch / oval / matted.
-  const kind: 'arch' | 'oval' | 'rect' = !portrait || variant === 'neutral' ? 'rect' : variant === 'light' ? 'arch' : 'oval';
   const shape: React.CSSProperties =
-    kind === 'arch'
+    variant === 'light'
       ? { borderRadius: '50% 50% 0.6cqmin 0.6cqmin / 30% 30% 0.6cqmin 0.6cqmin' }
-      : kind === 'oval'
+      : variant === 'dark'
         ? { borderRadius: '50%' }
         : { borderRadius: '0.3cqmin' };
 
@@ -173,7 +158,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       >
         <span
           className="uppercase"
-          style={{ fontFamily: CAPS_FONT, fontWeight: 600, fontSize: portrait ? '4.2cqmin' : '3.2cqmin', whiteSpace: 'nowrap', letterSpacing: '0.42em', paddingLeft: '0.42em', color: dark ? '#E9D3A1' : brown }}
+          style={{ fontFamily: CAPS_FONT, fontWeight: 600, fontSize: '4.2cqmin', letterSpacing: '0.42em', paddingLeft: '0.42em', color: dark ? '#E9D3A1' : brown }}
         >
           Live Camera
         </span>
@@ -187,7 +172,8 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
     </div>
   );
 
-  const frameRadius = kind === 'arch' ? '50% 50% 1.2cqmin 1.2cqmin / 30% 30% 1.2cqmin 1.2cqmin' : kind === 'oval' ? '50%' : '0.6cqmin';
+  const frameRadius =
+    variant === 'light' ? '50% 50% 1.2cqmin 1.2cqmin / 30% 30% 1.2cqmin 1.2cqmin' : variant === 'dark' ? '50%' : '0.6cqmin';
   const matColor = dark ? '#241B14' : variant === 'neutral' ? '#FFFFFF' : ivory;
   /** Where the hat sits, as a share of the frame's height (the frames differ in proportion). */
   const hatTop = variant === 'neutral' ? '-22%' : variant === 'dark' ? '-16.5%' : '-14.5%';
@@ -200,7 +186,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
         style={{
           inset: '-1.7cqmin',
           border: `0.18cqmin solid ${withAlpha(rule, 0.75)}`,
-          borderRadius: kind === 'rect' ? '0.8cqmin' : kind === 'oval' ? '50%' : '50% 50% 1.8cqmin 1.8cqmin / 31% 31% 1.8cqmin 1.8cqmin',
+          borderRadius: variant === 'neutral' ? '0.8cqmin' : variant === 'dark' ? '50%' : '50% 50% 1.8cqmin 1.8cqmin / 31% 31% 1.8cqmin 1.8cqmin',
         }}
       />
       <div
@@ -208,41 +194,50 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
         style={{
           borderRadius: frameRadius,
           background: FOIL_DIAG,
-          padding: kind === 'rect' ? '0.55cqmin' : '1cqmin',
+          padding: variant === 'neutral' ? '0.55cqmin' : '1cqmin',
           boxShadow: 'inset 0 0.25cqmin 0.3cqmin rgba(255,255,255,0.6), inset 0 -0.3cqmin 0.4cqmin rgba(80,50,10,0.5)',
         }}
       >
         <div
           className="relative h-full w-full"
-          style={{ borderRadius: frameRadius, backgroundColor: matColor, padding: kind === 'rect' ? '2.4cqmin' : '0.9cqmin', boxShadow: `inset 0 0 0.6cqmin ${withAlpha('#000000', 0.35)}` }}
+          style={{ borderRadius: frameRadius, backgroundColor: matColor, padding: variant === 'neutral' ? '2.4cqmin' : '0.9cqmin', boxShadow: `inset 0 0 0.6cqmin ${withAlpha('#000000', 0.35)}` }}
         >
           <div
             className="relative h-full w-full"
-            style={{ boxShadow: kind === 'rect' ? `0 0 0 0.16cqmin ${withAlpha(brown, 0.7)}` : 'none', borderRadius: kind === 'rect' ? '0.3cqmin' : undefined }}
+            style={{ boxShadow: variant === 'neutral' ? `0 0 0 0.16cqmin ${withAlpha(brown, 0.7)}` : 'none', borderRadius: variant === 'neutral' ? '0.3cqmin' : undefined }}
           >
             {windowInner}
           </div>
         </div>
       </div>
       {/* the cowboy hat, resting on the top of the frame */}
-      {portrait && <BeamHat tone={variant} className="pointer-events-none absolute left-1/2" style={{ top: hatTop, width: '44%', transform: 'translateX(-50%) rotate(-2deg)' }} />}
+      <BeamHat tone={variant} className="pointer-events-none absolute left-1/2" style={{ top: hatTop, width: '44%', transform: 'translateX(-50%) rotate(-2deg)' }} />
       {/* watercolour bouquets at the two lower corners, mirrored, sprigs trailing up the frame */}
-      <Bouquet n={4} flip className="pointer-events-none absolute" style={{ bottom: '-13%', left: '-19%', width: portrait ? '44%' : '31%' }} />
-      <Bouquet n={4} className="pointer-events-none absolute" style={{ bottom: '-13%', right: '-19%', width: portrait ? '44%' : '31%' }} />
+      <Bouquet n={4} flip className="pointer-events-none absolute" style={{ bottom: '-13%', left: '-19%', width: '44%' }} />
+      <Bouquet n={4} className="pointer-events-none absolute" style={{ bottom: '-13%', right: '-19%', width: '44%' }} />
     </div>
   );
 
 
+  const vendorMark = (
+    <div className="relative z-20 flex items-center gap-[1.2cqmin] opacity-75">
+      <span className="text-[2cqmin] uppercase" style={{ fontFamily: CAPS_FONT, fontWeight: 500, letterSpacing: '0.3em', color: dark ? '#F3EAD8' : ink }}>
+        photobooth by
+      </span>
+      <KelanaLogo className="h-[3cqmin] w-auto" ink={dark ? '#F3EAD8' : ink} light={dark ? espresso : ivory} />
+    </div>
+  );
+
   // ---- lettering: large, high contrast, on a clean ground ----
-  const title = (
-    <>
+  const lettering = (
+    <div className="relative z-20 flex flex-col items-center text-center">
       <h1
         className="leading-[0.95]"
         style={{
           fontFamily: MONO_FONT,
           fontStyle: 'italic',
           fontWeight: 500,
-          fontSize: '25cqmin',
+          fontSize: portrait ? '25cqmin' : '18.5cqmin',
           letterSpacing: '0.01em',
           ...(dark ? { ...foilText, filter: `drop-shadow(0 0.4cqmin 1cqmin ${withAlpha('#000', 0.5)})` } : { color: ink }),
         }}
@@ -250,7 +245,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
         {copy.bumperBrand}
       </h1>
       <div className="mt-[2.2cqmin]">
-        <Rule color={rule} width="46cqmin" />
+        <Rule color={rule} width={portrait ? '46cqmin' : '38cqmin'} />
       </div>
       <p
         className="mt-[2.2cqmin] uppercase leading-none"
@@ -258,14 +253,9 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       >
         {copy.bumperCaption1}
       </p>
-    </>
-  );
-
-  const info = (
-    <>
       {copy.bumperCaption2 && (
         <p
-          className="uppercase leading-none"
+          className="mt-[2.6cqmin] uppercase leading-none"
           style={{ fontFamily: CAPS_FONT, fontWeight: 500, fontSize: '3.3cqmin', letterSpacing: '0.36em', paddingLeft: '0.36em', color: withAlpha(ink, 0.94) }}
         >
           {copy.bumperCaption2}
@@ -277,15 +267,15 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
         </p>
       )}
       <span
-        className="pb-cta-pulse relative mt-[4.4cqmin] inline-flex items-center justify-center text-center uppercase"
+        className="pb-cta-pulse relative mt-[4.4cqmin] inline-flex items-center justify-center uppercase"
         style={{
           fontFamily: CAPS_FONT,
           fontWeight: 600,
-          fontSize: portrait ? '3cqmin' : '2.6cqmin',
-          letterSpacing: portrait ? '0.3em' : '0.22em',
-          padding: portrait ? '2.2cqmin 5.2cqmin 2.2cqmin 5.5cqmin' : '2.2cqmin 3.6cqmin 2.2cqmin 3.8cqmin',
+          fontSize: '3cqmin',
+          letterSpacing: '0.3em',
+          padding: '2.2cqmin 5.2cqmin 2.2cqmin 5.5cqmin',
           color: dark ? espresso : ink,
-          background: dark ? FOIL : 'transparent',
+          background: dark ? FOIL : ivory,
           border: dark ? 'none' : `0.2cqmin solid ${rule}`,
           boxShadow: dark
             ? `0 0 0 0.3cqmin ${withAlpha('#E9D3A1', 0.5)}, 0 1.4cqmin 3cqmin ${withAlpha('#000', 0.5)}`
@@ -294,78 +284,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       >
         {copy.bumperTapToStart}
       </span>
-    </>
-  );
-
-  /** Portrait: everything in one centred stack under the camera. */
-  const lettering = (
-    <div className="relative z-20 flex flex-col items-center text-center">
-      {title}
-      <div className="mt-[2.6cqmin]" />
-      {info}
-    </div>
-  );
-
-  // ---- landscape: the hanging wooden sign across the top, carrying the title ----
-  const wood: [string, string, string] =
-    variant === 'light' ? ['#8E7857', '#6F5B42', '#493B2B'] : dark ? ['#4C3827', '#34261B', '#1D140D'] : ['#EFE6D4', '#D9CDB5', '#B2A489'];
-  const woodBg = `linear-gradient(180deg, ${wood[0]} 0%, ${wood[1]} 48%, ${wood[2]} 100%)`;
-  const signText = dark ? '#F3EAD8' : variant === 'neutral' ? '#3F3626' : '#F8F1E2';
-  const signShadow = variant === 'neutral' ? 'none' : `0 0.25cqmin 0.3cqmin ${withAlpha('#000', 0.45)}`;
-  const strap = 'linear-gradient(90deg, #8B6B3A, #E9D3A1 30%, #B08D57 55%, #F3E4BC 78%, #8B6B3A)';
-  const rivet = { background: 'radial-gradient(circle at 35% 30%, #FFF4D6, #8A6A33)', boxShadow: '0.15cqmin 0.25cqmin 0.25cqmin rgba(0,0,0,0.5)' };
-  const sign = (
-    <div className="absolute left-1/2 z-20 -translate-x-1/2" style={{ top: '9.5cqh', width: '46cqw', filter: `drop-shadow(0 1.6cqmin 2.2cqmin ${withAlpha('#000', dark ? 0.55 : 0.3)})` }}>
-      {/* the beam, with the hat resting on it */}
-      <div className="relative" style={{ height: '3.4cqmin', margin: '0 -5cqw', background: woodBg, borderRadius: '0.5cqmin', boxShadow: 'inset 0 0.35cqmin 0.4cqmin rgba(255,255,255,0.28), inset 0 -0.5cqmin 0.7cqmin rgba(0,0,0,0.45)' }}>
-        <WoodGrain opacity={dark ? 0.7 : 0.45} />
-        <BeamHat tone={variant} className="pointer-events-none absolute left-1/2" style={{ bottom: '88%', width: '17cqmin', transform: 'translateX(-50%) rotate(-2deg)' }} />
-      </div>
-      {/* two brass straps the board hangs from */}
-      {['11%', '89%'].map((x) => (
-        <div key={x} className="absolute" style={{ left: x, top: '2.4cqmin', width: '2.4cqmin', height: '7.2cqmin', transform: 'translateX(-50%)', background: strap, borderRadius: '0.3cqmin', boxShadow: '0.2cqmin 0.3cqmin 0.4cqmin rgba(0,0,0,0.4)' }}>
-          <span className="absolute left-1/2 top-[12%] h-[0.9cqmin] w-[0.9cqmin] -translate-x-1/2 rounded-full" style={rivet} />
-          <span className="absolute bottom-[12%] left-1/2 h-[0.9cqmin] w-[0.9cqmin] -translate-x-1/2 rounded-full" style={rivet} />
-        </div>
-      ))}
-      {/* the board */}
-      <div className="relative" style={{ marginTop: '4.2cqmin', background: woodBg, borderRadius: '0.6cqmin', boxShadow: `inset 0 0.45cqmin 0.5cqmin rgba(255,255,255,0.25), inset 0 -0.7cqmin 0.9cqmin rgba(0,0,0,0.4), 0 0 0 0.2cqmin ${withAlpha(GOLD, 0.7)}` }}>
-        <WoodGrain opacity={dark ? 0.7 : 0.45} />
-        <div className="relative flex flex-col items-center text-center" style={{ padding: '1.2cqmin 4cqmin 1.5cqmin' }}>
-          <h1
-            className="leading-[0.95]"
-            style={{
-              fontFamily: MONO_FONT,
-              fontStyle: 'italic',
-              fontWeight: 500,
-              fontSize: '14.5cqmin',
-              letterSpacing: '0.01em',
-              ...(dark ? { ...foilText, filter: `drop-shadow(0 0.3cqmin 0.6cqmin ${withAlpha('#000', 0.55)})` } : { color: signText, textShadow: variant === 'neutral' ? `0 0.15cqmin 0 ${withAlpha('#fff', 0.7)}` : signShadow }),
-            }}
-          >
-            {copy.bumperBrand}
-          </h1>
-          <div className="my-[1.4cqmin] h-[0.2cqmin] w-full" style={{ background: withAlpha(dark ? '#C9A66B' : variant === 'neutral' ? '#3F3626' : '#E9D3A1', 0.6) }} />
-          <p
-            className="uppercase leading-none"
-            style={{ fontFamily: CAPS_FONT, fontWeight: 600, fontSize: '4.4cqmin', letterSpacing: '0.36em', paddingLeft: '0.36em', color: signText, textShadow: signShadow }}
-          >
-            {copy.bumperCaption1}
-          </p>
-        </div>
-        {['left-[1.1cqmin] top-[1.1cqmin]', 'right-[1.1cqmin] top-[1.1cqmin]', 'left-[1.1cqmin] bottom-[1.1cqmin]', 'right-[1.1cqmin] bottom-[1.1cqmin]'].map((pos) => (
-          <span key={pos} className={`absolute ${pos} h-[0.9cqmin] w-[0.9cqmin] rounded-full`} style={rivet} />
-        ))}
-      </div>
-    </div>
-  );
-
-  const vendorMark = (
-    <div className="relative z-20 flex items-center gap-[1.2cqmin] opacity-75">
-      <span className="text-[2cqmin] uppercase" style={{ fontFamily: CAPS_FONT, fontWeight: 500, letterSpacing: '0.3em', color: dark ? '#F3EAD8' : ink }}>
-        photobooth by
-      </span>
-      <KelanaLogo className="h-[3cqmin] w-auto" ink={dark ? '#F3EAD8' : ink} light={dark ? espresso : ivory} />
+      <div className="mt-[3.4cqmin]">{vendorMark}</div>
     </div>
   );
 
@@ -413,10 +332,10 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
 
   const frameSize =
     variant === 'neutral'
-      ? { aspect: '4 / 3.4', pw: 'min(76cqw,44cqh)' }
+      ? { aspect: '4 / 3.4', w: 'min(44cqw,70cqh)', pw: 'min(76cqw,44cqh)' }
       : variant === 'dark'
-        ? { aspect: '1 / 1.1', pw: 'min(54cqw,32cqh)' }
-        : { aspect: '5 / 6', pw: 'min(54cqw,32cqh)' };
+        ? { aspect: '1 / 1.1', w: 'min(34cqw,64cqh)', pw: 'min(54cqw,32cqh)' }
+        : { aspect: '5 / 6', w: 'min(34cqw,64cqh)', pw: 'min(54cqw,32cqh)' };
 
   return (
     <div
@@ -427,18 +346,20 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
     >
       {backdrop}
 
-      {/* the couple, a quiet tone-on-tone silhouette */}
+      {/* the couple, a large translucent tone-on-tone silhouette standing behind the lettering */}
       <CoupleSilhouette
         fill={dark ? FOIL : brown}
         className="pointer-events-none absolute"
         style={{
-          opacity: dark ? 0.42 : variant === 'neutral' ? 0.3 : 0.34,
-          ...(portrait ? { right: '5cqw', bottom: '2cqh', height: '11.2cqh' } : { left: '4cqw', bottom: '9cqh', height: '46cqh' }),
+          opacity: dark ? 0.2 : variant === 'neutral' ? 0.11 : 0.14,
+          ...(portrait
+            ? { left: '50%', bottom: '1.5cqh', height: '46cqh', transform: 'translateX(-50%)' }
+            : { left: '3cqw', bottom: '1.5cqh', height: '74cqh' }),
         }}
       />
 
       {portrait ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-[3cqh] px-[8cqw] pb-[15cqh] pt-[11cqh]">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-[3cqh] px-[8cqw] pb-[6cqh] pt-[8cqh]">
           <div className="relative shrink-0" style={{ width: frameSize.pw, aspectRatio: frameSize.aspect, marginTop: '10cqmin' }}>
             {frame}
           </div>
@@ -446,20 +367,12 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
         </div>
       ) : (
         <>
-          {sign}
-          {/* the camera, centred under the sign */}
-          <div className="absolute left-1/2 top-[68.5%] -translate-x-1/2 -translate-y-1/2" style={{ width: 'min(36cqw,60cqh)', aspectRatio: '4 / 3.1' }}>
+          <div className="absolute left-[6cqw] top-[46%] w-[42cqw] -translate-y-1/2">{lettering}</div>
+          <div className="absolute right-[9cqw] top-[51.5%] -translate-y-1/2" style={{ width: frameSize.w, aspectRatio: frameSize.aspect }}>
             {frame}
           </div>
-          {/* the names, date and button, on the right */}
-          <div className="absolute right-[3cqw] top-[68.5%] z-20 flex w-[25cqw] -translate-y-1/2 flex-col items-center text-center">{info}</div>
-        </>
+                  </>
       )}
-
-      {/* the vendor mark, quiet, in the free space at the bottom left (beside the silhouette in landscape) */}
-      <div className="absolute z-20" style={portrait ? { left: '6cqw', bottom: '7.5cqh' } : { left: '4cqw', bottom: '4cqh' }}>
-        {vendorMark}
-      </div>
 
       <SetupGearButton onOpenPin={onOpenPin} color={dark ? '#F3EAD8' : ink} border={withAlpha(dark ? '#F3EAD8' : ink, 0.4)} />
     </div>
