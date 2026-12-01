@@ -455,17 +455,17 @@ export const BOOTH_START_SCREEN_PRESETS: BoothStartScreenPreset[] = [
   {
     id: 'cowboy-light',
     label: 'Cowboy · Light',
-    description: 'Ivory paper, brown lettering and antique-gold hairlines; the live camera in an arch, with roses.',
+    description: 'Ivory paper, brown lettering and antique-gold hairlines; the live camera in a weathered-wood window with a steer skull, roses and pampas.',
   },
   {
     id: 'cowboy-dark',
     label: 'Cowboy · Dark',
-    description: 'Espresso ground, gold-foil lettering and candle bokeh; the live camera in a cameo oval, with roses.',
+    description: 'Espresso ground, gold-foil lettering and candle bokeh; the live camera in a dark walnut window with a steer skull, roses and pampas.',
   },
   {
     id: 'cowboy-neutral',
     label: 'Cowboy · Neutral',
-    description: 'White gallery look with thin brown rules; the live camera matted like a print, with roses.',
+    description: 'White gallery look with thin brown rules; the live camera in a whitewashed window with a steer skull, roses and pampas.',
   },
 ];
 
