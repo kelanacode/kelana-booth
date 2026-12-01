@@ -233,37 +233,37 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
           fontFamily: MONO_FONT,
           fontStyle: 'italic',
           fontWeight: 500,
-          fontSize: portrait ? '25cqmin' : '21cqmin',
+          fontSize: portrait ? '25cqmin' : '19.5cqmin',
           letterSpacing: '0.01em',
           ...(dark ? { ...foilText, filter: `drop-shadow(0 0.4cqmin 1cqmin ${withAlpha('#000', 0.5)})` } : { color: ink }),
         }}
       >
         {copy.bumperBrand}
       </h1>
-      <div className="mt-[2.6cqmin]">
+      <div className="mt-[2.2cqmin]">
         <Rule color={rule} width={portrait ? '46cqmin' : '38cqmin'} />
       </div>
       <p
-        className="mt-[2.6cqmin] uppercase leading-none"
+        className="mt-[2.2cqmin] uppercase leading-none"
         style={{ fontFamily: CAPS_FONT, fontWeight: 600, fontSize: '5.2cqmin', letterSpacing: '0.36em', paddingLeft: '0.36em', color: ink }}
       >
         {copy.bumperCaption1}
       </p>
       {copy.bumperCaption2 && (
         <p
-          className="mt-[3cqmin] uppercase leading-none"
+          className="mt-[2.6cqmin] uppercase leading-none"
           style={{ fontFamily: CAPS_FONT, fontWeight: 500, fontSize: '3.3cqmin', letterSpacing: '0.36em', paddingLeft: '0.36em', color: withAlpha(ink, 0.94) }}
         >
           {copy.bumperCaption2}
         </p>
       )}
       {copy.bumperCaption3 && (
-        <p className="mt-[1.8cqmin]" style={{ fontFamily: MONO_FONT, fontStyle: 'italic', fontWeight: 500, fontSize: '3.9cqmin', color: withAlpha(ink, 0.95) }}>
+        <p className="mt-[1.5cqmin]" style={{ fontFamily: MONO_FONT, fontStyle: 'italic', fontWeight: 500, fontSize: '3.9cqmin', color: withAlpha(ink, 0.95) }}>
           {copy.bumperCaption3}
         </p>
       )}
       <span
-        className="pb-cta-pulse relative mt-[5.4cqmin] inline-flex items-center justify-center uppercase"
+        className="pb-cta-pulse relative mt-[4.4cqmin] inline-flex items-center justify-center uppercase"
         style={{
           fontFamily: CAPS_FONT,
           fontWeight: 600,
@@ -357,8 +357,8 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
         style={{
           opacity: dark ? 0.42 : variant === 'neutral' ? 0.3 : 0.34,
           ...(portrait
-            ? { left: '50%', bottom: '2.2cqh', height: '8.6cqh', transform: 'translateX(-50%)' }
-            : { left: '6cqw', bottom: '3.5cqh', height: '22cqh' }),
+            ? { right: '6cqw', bottom: '2.4cqh', height: '11cqh' }
+            : { left: '3.5cqw', bottom: '2.6cqh', height: '30.5cqh' }),
         }}
       />
 
@@ -371,15 +371,17 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
         </div>
       ) : (
         <>
-          <div className="absolute left-[6cqw] top-[41%] w-[42cqw] -translate-y-1/2">{lettering}</div>
+          <div className="absolute left-[6cqw] top-[38.5%] w-[42cqw] -translate-y-1/2">{lettering}</div>
           <div className="absolute right-[9cqw] top-[51.5%] -translate-y-1/2" style={{ width: frameSize.w, aspectRatio: frameSize.aspect }}>
             {frame}
           </div>
                   </>
       )}
 
-      {/* the vendor mark, quiet, centred at the top */}
-      <div className="absolute left-1/2 top-[3.6cqh] z-20 -translate-x-1/2">{vendorMark}</div>
+      {/* the vendor mark, quiet, in the free space at the bottom left (beside the silhouette in landscape) */}
+      <div className="absolute z-20" style={portrait ? { left: '6cqw', bottom: '3.6cqh' } : { left: '24cqw', bottom: '4.6cqh' }}>
+        {vendorMark}
+      </div>
 
       <SetupGearButton onOpenPin={onOpenPin} color={dark ? '#F3EAD8' : ink} border={withAlpha(dark ? '#F3EAD8' : ink, 0.4)} />
     </div>
