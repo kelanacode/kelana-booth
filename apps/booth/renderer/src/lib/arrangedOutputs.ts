@@ -14,7 +14,7 @@
  */
 import { FrameConfig, FrameTemplateConfig, PhotoSlotState } from '@photo-booth/types';
 import { generateQrDataUrl } from '../utils/qr';
-import { canvasToPngBlob, createResultGif, createResultLiveFramed, renderComposition } from '../utils/resultExport';
+import { canvasToJpegBlob, canvasToPngBlob, createResultGif, createResultLiveFramed, renderComposition } from '../utils/resultExport';
 import { PRINT_SHEET } from './printSheet';
 import type { SessionUploadFile } from '../utils/sessionUpload';
 import { applyPhotoTransform, isIdentityTransform } from '../utils/photoTransform';
@@ -158,17 +158,26 @@ export const prepareArrangement = async (
   };
 };
 
-/** framed.png: lossless 4R sheet at 600 dpi, the sheet the booth prints (always produced). */
-export const buildFramedOutput = async (prepared: PreparedArrangement): Promise<SessionUploadFile> => {
+/**
+ * framed.png (always produced): the 4R sheet at 600 dpi (2400 × 3600 px) as a
+ * JPEG 0.95, the light file the gallery serves. With `print`, the same render
+ * is also encoded as a lossless PNG (`printBlob`) that stays on the booth and
+ * is what the printer receives.
+ */
+export const buildFramedOutput = async (
+  prepared: PreparedArrangement,
+  options: { print?: boolean } = {},
+): Promise<SessionUploadFile & { printBlob?: Blob }> => {
   const canvas = await renderComposition(prepared.frame, prepared.photoSlots, prepared.manifest.filterId, {
     includeFrame: true,
     qrCodeUrl: prepared.qrCodeUrl,
     template: prepared.template,
     targetWidth: PRINT_SHEET.width,
   });
-  const blob = await canvasToPngBlob(canvas);
+  const blob = await canvasToJpegBlob(canvas, 0.95);
   if (!blob) throw new Error('Composing the framed sheet produced no image.');
-  return { blob, name: FRAMED_OUTPUT };
+  const printBlob = options.print ? ((await canvasToPngBlob(canvas)) ?? undefined) : undefined;
+  return { blob, name: FRAMED_OUTPUT, printBlob };
 };
 
 /**
@@ -205,11 +214,12 @@ export const buildArrangedOutputs = async (
   slots: (string | null)[] | undefined,
   adjustments: OrganizePhotoAdjustment[] | undefined,
   outputs: ArrangedOutputToggles,
-): Promise<SessionUploadFile[]> => {
+): Promise<{ uploads: SessionUploadFile[]; printBlob?: Blob }> => {
   const prepared = await prepareArrangement(endpoint, token, manifest, slots, adjustments, outputs.framedLive);
-  const uploads: SessionUploadFile[] = [await buildFramedOutput(prepared)];
+  const { printBlob, ...framed } = await buildFramedOutput(prepared, { print: true });
+  const uploads: SessionUploadFile[] = [framed];
   for (const name of animatedOutputNames(outputs)) {
     uploads.push(await buildAnimatedOutput(prepared, name));
   }
-  return uploads;
+  return { uploads, printBlob };
 };

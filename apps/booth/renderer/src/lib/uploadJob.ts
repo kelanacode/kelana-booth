@@ -11,7 +11,7 @@ import {
   SessionUploadFile,
   SessionUploadFileResult,
 } from '../utils/sessionUpload';
-import { renderComposition, canvasToPngBlob, createResultGif, createResultLiveFramed } from '../utils/resultExport';
+import { renderComposition, canvasToJpegBlob, canvasToPngBlob, createResultGif, createResultLiveFramed } from '../utils/resultExport';
 import { PRINT_SHEET } from './printSheet';
 import { generateQrDataUrl } from '../utils/qr';
 import { getKeptPhotoUrls, photoSlotsFromUrls } from '../utils/photoSlots';
@@ -21,6 +21,7 @@ import {
   cacheUploadBlob,
   createSessionRecord,
   listUploadedBlobs,
+  LOCAL_PRINT_SHEET,
   pruneUploadCache,
   sessionFileUrl,
   updateSessionRecord,
@@ -295,8 +296,12 @@ const run = async (job: UploadJob) => {
           qrCodeUrl,
           targetWidth: PRINT_SHEET.width,
         });
-        const blob = await canvasToPngBlob(canvas);
+        // Gallery file: light JPEG. The printer gets the lossless PNG, kept
+        // locally only (deleted after a successful print).
+        const blob = await canvasToJpegBlob(canvas, 0.95);
         if (!blob) return null;
+        const printBlob = await canvasToPngBlob(canvas);
+        if (printBlob) cacheWrites.push(cacheUploadBlob(token ?? '', LOCAL_PRINT_SHEET, printBlob));
         cacheWrites.push(cacheUploadBlob(token ?? '', 'framed.png', blob));
         return { blob, name: 'framed.png' as const };
       } catch (error) {

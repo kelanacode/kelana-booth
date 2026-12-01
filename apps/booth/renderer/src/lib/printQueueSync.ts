@@ -1,7 +1,9 @@
 import {
   BoothPrintStatus,
   SessionPrintStatus,
+  deleteUploadedBlob,
   getUploadedBlob,
+  LOCAL_PRINT_SHEET,
   sessionFileUrl,
   updateSessionRecord,
 } from './sessions';
@@ -57,7 +59,9 @@ const resolvePrintSheet = async (token: string, name: string): Promise<string> =
   // Latest saved value: Frame top may have just been changed in another window.
   const { frameTopMm } = savedPrinterSettings();
   while (Date.now() < deadline) {
-    const cached = await getUploadedBlob(token, name);
+    // The lossless print sheet first; once deleted (after a successful print)
+    // or never made, the 600 dpi JPEG framed.png is just as good for a reprint.
+    const cached = (await getUploadedBlob(token, LOCAL_PRINT_SHEET)) ?? (await getUploadedBlob(token, name));
     if (cached) {
       return framedToPrintSheet(cached, frameTopMm);
     }
@@ -120,6 +124,11 @@ export const startPrintQueueSync = () => {
       if (!job.token) continue;
       if (lastState.get(job.id) === job.state) continue;
       lastState.set(job.id, job.state);
+      // Printed: the lossless sheet is no longer needed locally (storage is
+      // limited); framed.png stays for reprints.
+      if (job.state === 'completed') {
+        void deleteUploadedBlob(job.token, LOCAL_PRINT_SHEET);
+      }
       const status = JOB_TO_SESSION_STATUS[job.state];
       if (status) {
         updateSessionRecord(job.token, { print_status: status });

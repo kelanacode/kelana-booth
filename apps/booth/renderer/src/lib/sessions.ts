@@ -251,6 +251,26 @@ const txDone = (tx: IDBTransaction): Promise<void> =>
 
 const tokenRange = (token: string) => IDBKeyRange.bound(`${token}/`, `${token}/￿`);
 
+/**
+ * Local-only name of the lossless print sheet (PNG). It is never uploaded (the
+ * gallery's framed.png is the lighter digital JPEG) and is deleted once the
+ * print succeeds; a reprint then falls back to framed.png.
+ */
+export const LOCAL_PRINT_SHEET = 'print-sheet.png';
+
+/** Removes one cached blob of a session. */
+export const deleteUploadedBlob = async (token: string, name: string): Promise<void> => {
+  try {
+    const db = await openUploadDb();
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).delete(`${token}/${name}`);
+    await txDone(tx);
+    db.close();
+  } catch (error) {
+    console.warn('[sessions] cache delete skipped:', error);
+  }
+};
+
 /** Removes every locally cached blob of these sessions (used when sessions are deleted). */
 export const deleteUploadedBlobs = async (tokens: string[]): Promise<void> => {
   if (tokens.length === 0) return;
@@ -344,7 +364,8 @@ export const listUploadedBlobs = async (token: string): Promise<{ name: string; 
         const cursor = request.result;
         if (cursor) {
           const value = cursor.value as { key: string; name: string; blob: Blob } | undefined;
-          if (value) {
+          // The print sheet is local-only: resuming uploads must never push it.
+          if (value && value.name !== LOCAL_PRINT_SHEET) {
             out.push({ name: value.name, blob: value.blob });
           }
           cursor.continue();

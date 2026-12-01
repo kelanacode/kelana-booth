@@ -23,7 +23,7 @@
  */
 import { useBoothConfig } from '../store/boothConfigStore';
 import { GALLERY_URL } from '../config';
-import { buildAnimatedOutput, buildArrangedOutputs, LIVE_OUTPUT, prepareArrangement } from './arrangedOutputs';
+import { buildAnimatedOutput, buildArrangedOutputs, buildFramedOutput, LIVE_OUTPUT, prepareArrangement } from './arrangedOutputs';
 import { uploadSessionFiles } from '../utils/sessionUpload';
 import {
   fileUrl,
@@ -38,7 +38,7 @@ import {
   OrganizeManifest,
   PrintRequestFile,
 } from './organize';
-import { cacheUploadBlob, sessionFileUrl, updateSessionRecord } from './sessions';
+import { cacheUploadBlob, LOCAL_PRINT_SHEET, sessionFileUrl, updateSessionRecord } from './sessions';
 
 const HANDLED_KEY = 'photo-booth.generated-requests';
 const READY_TOKENS_KEY = 'photo-booth.ready-tokens';
@@ -160,7 +160,7 @@ const handleRequest = async (token: string, request: PrintRequestFile): Promise<
 
   try {
     const { outputs } = useBoothConfig.getState();
-    const uploads = await buildArrangedOutputs(
+    const { uploads, printBlob } = await buildArrangedOutputs(
       endpoint,
       token,
       manifest,
@@ -172,6 +172,8 @@ const handleRequest = async (token: string, request: PrintRequestFile): Promise<
     // Mirror the outputs to IndexedDB first (admin reprint needs the blob even
     // if the current gallery state is stale or was reset), then push upstream.
     await Promise.all(uploads.map((file) => cacheUploadBlob(token, file.name, file.blob)));
+    // Lossless print sheet: local only, never uploaded.
+    if (printBlob) await cacheUploadBlob(token, LOCAL_PRINT_SHEET, printBlob);
     const results = await uploadSessionFiles(uploads, endpoint, token);
     const ok = results.every((result) => result.ok);
 
@@ -220,6 +222,25 @@ const adoptGeneratedPrint = async (token: string, request: PrintRequestFile): Pr
     const response = await fetch(`${fileUrl(GALLERY_URL, token, 'framed.png')}?ts=${Date.now()}`);
     if (!response.ok) return false;
     await cacheUploadBlob(token, 'framed.png', await response.blob());
+    // The other device only uploads the light JPEG; rebuild the lossless print
+    // sheet here from the same arrangement. If that fails the print falls back to the JPEG.
+    try {
+      const manifest = await readJsonFile<OrganizeManifest>(GALLERY_URL, token, ORGANIZE_FILE);
+      if (manifest) {
+        const prepared = await prepareArrangement(
+          GALLERY_URL,
+          token,
+          manifest,
+          request.slots?.length ? request.slots : manifest.slots,
+          request.adjustments ?? manifest.adjustments,
+          false,
+        );
+        const { printBlob } = await buildFramedOutput(prepared, { print: true });
+        if (printBlob) await cacheUploadBlob(token, LOCAL_PRINT_SHEET, printBlob);
+      }
+    } catch (error) {
+      console.warn('[printListener] lossless print sheet skipped:', error);
+    }
     registerReadySession(token);
     handledAdd(request.requestId);
     return true;
