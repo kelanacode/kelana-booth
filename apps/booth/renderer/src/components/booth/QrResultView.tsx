@@ -157,7 +157,7 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
               {
                 '--pr': '-3deg',
                 boxShadow: `0 14px 34px ${withAlpha(theme.deep, 0.35)}`,
-                animation: western ? 'pb-west-throw 1.2s linear 1.55s both' : 'pb-print-toss 1.3s linear 0.1s both',
+                animation: western ? undefined : 'pb-print-toss 1.3s linear 0.1s both',
                 position: 'relative',
               } as React.CSSProperties
             }
