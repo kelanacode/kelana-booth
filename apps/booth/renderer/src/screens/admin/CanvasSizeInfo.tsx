@@ -1,7 +1,7 @@
 import React from 'react';
 import { artworkPrintFit } from '../../lib/printSheet';
 
-/** Below this the print looks soft (the SELPHY prints at 300 dpi). */
+/** Below this the print looks soft (the print is 300 dpi). */
 const LOW_DPI = 250;
 /** Smaller stretches are rounding, not a different shape. */
 const VISIBLE_STRETCH_PCT = 1;
@@ -10,7 +10,7 @@ const num = (value: number) => String(Number(value.toFixed(1)));
 
 /**
  * The frame canvas against the print layout (lib/printSheet.ts): every frame
- * is printed into a 97 × 140 mm box. Shows the pixel size and print
+ * is printed into a 100 × 150 mm sheet. Shows the pixel size and print
  * resolution, and warns when printing will stretch the frame (its shape
  * differs from the box) or print it soft (low resolution).
  */

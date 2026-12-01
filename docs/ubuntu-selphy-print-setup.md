@@ -1,4 +1,5 @@
 # Canon SELPHY CP1000 on Ubuntu — print setup
+> Printer default is now the Epson L8050 — see [ubuntu-epson-l8050-print-setup.md](ubuntu-epson-l8050-print-setup.md). This guide applies only when a SELPHY is used.
 
 The booth's production device runs Ubuntu and prints through **CUPS**. Canon does
 not publish a Linux driver for the CP1000, but the printer is fully supported by

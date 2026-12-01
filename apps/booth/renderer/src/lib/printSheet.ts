@@ -1,18 +1,13 @@
 /**
- * The booth's print layout for the Canon SELPHY CP1000 postcard (100 × 148 mm).
+ * The booth's print layout: a borderless 100 × 150 mm portrait sheet (4×6) at
+ * 300 dpi (1181 × 1772 px), printed on the Epson L8050.
  *
- * The SELPHY prints borderless by printing past the card's edges, and Canon's
- * driver enlarges the page for it (it lays a 100 mm wide page out 1248 px
- * wide, the printer's own print width: about 5.7% bigger). So every print is
- * a white 100 × 150 mm sheet at 300 dpi with the framed photo resized into a
- * 97 × 140 mm box, 1.5 mm from the left and 4.5 mm from the top.
+ * The framed photo fills the whole sheet (no white margin, no offset); the
+ * printer's borderless mode slightly over-prints the edges, so keep important
+ * content ~3 mm inside. The frame canvas is 1181 × 1772 px.
  *
- * Tuned with test prints on the booth's CP1000 (Nov 2026): the frame then
- * fills the card with no white edge; about 1 mm of its left and right edges
- * runs past the card. (Easy-PhotoPrint test prints fitted at 5.5 mm from the
- * top; the booth's own prints came out ~1 mm lower — cut at the bottom, white
- * at the top — hence 4.5 mm.) Frames fit best at the box's own shape and size,
- * 97 × 140 mm = 1146 × 1654 px.
+ * History: this layout was tuned for the Canon SELPHY CP1000 (97 × 140 mm box,
+ * 1.5 / 4.5 mm offsets, driver enlarging the page ~5.7%). See git history.
  */
 
 const DPI = 300;
@@ -30,19 +25,19 @@ export const PRINT_SHEET = { width: mmToPx(100), height: mmToPx(150) };
  * 2 mm on the card, since both drivers enlarge the sheet ~5.7% (1181 → 1248 px).
  * Each booth fine-tunes it in Booth Setup → Printer → Frame top.
  */
-export const WINDOWS_FRAME_TOP_MM = 4.5;
-export const GUTENPRINT_FRAME_TOP_MM = 6.4;
-/** The frame box fits on the sheet with its top anywhere in 0–10 mm. */
-export const FRAME_TOP_MAX_MM = 150 - 140;
+export const WINDOWS_FRAME_TOP_MM = 0;
+export const GUTENPRINT_FRAME_TOP_MM = 0;
+/** The frame fills the whole sheet (borderless 100 × 150 mm), so it has no vertical slack. */
+export const FRAME_TOP_MAX_MM = 0;
 
-/** The frame's place on the sheet: 97 × 140 mm (1146 × 1654 px) at 1.5 / 4.5 mm. */
+/** The frame's place on the sheet: all of it, 100 × 150 mm (1181 × 1772 px). */
 export const PRINT_FRAME_BOX = {
-  left: mmToPx(1.5),
-  top: mmToPx(4.5),
-  width: mmToPx(97),
-  height: mmToPx(140),
-  widthMm: 97,
-  heightMm: 140,
+  left: 0,
+  top: 0,
+  width: mmToPx(100),
+  height: mmToPx(150),
+  widthMm: 100,
+  heightMm: 150,
 };
 
 /**

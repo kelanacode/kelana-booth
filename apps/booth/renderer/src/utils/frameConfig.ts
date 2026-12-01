@@ -1,14 +1,26 @@
 import { FrameConfig, FramePhotoPlacement, FrameTemplateConfig } from '@photo-booth/types';
 
 /**
- * Blank frame canvas: the print layout's 97 × 140 mm frame box at 300 dpi, so
- * a frame built without artwork prints without being stretched (see
+ * Blank frame canvas: the print layout's full 100 × 150 mm borderless sheet at
+ * 300 dpi, so a frame built without artwork prints without being stretched (see
  * lib/printSheet.ts).
  */
 export const DEFAULT_FRAME_CANVAS = {
-  width: 1146,
-  height: 1654,
+  width: 1181,
+  height: 1772,
 } as const;
+
+/** The fallback slot layouts below were drawn on the former 1146 × 1654 canvas. */
+const LAYOUT_SX = DEFAULT_FRAME_CANVAS.width / 1146;
+const LAYOUT_SY = DEFAULT_FRAME_CANVAS.height / 1654;
+const scaleSlots = (slots: FramePhotoPlacement[]): FramePhotoPlacement[] =>
+  slots.map((s) => ({
+    ...s,
+    x: s.x * LAYOUT_SX,
+    y: s.y * LAYOUT_SY,
+    width: s.width * LAYOUT_SX,
+    height: s.height * LAYOUT_SY,
+  }));
 
 const DEFAULT_SLOT_LAYOUTS: Record<number, FramePhotoPlacement[]> = {
   1: [
@@ -123,7 +135,7 @@ export const createFallbackFrameTemplate = (photoSlotCount: number): FrameTempla
     height: DEFAULT_FRAME_CANVAS.height,
     backgroundColor: '#ffffff',
     frameLayerZIndex: 30,
-    photoSlots: DEFAULT_SLOT_LAYOUTS[normalizedSlotCount] ?? createStackedSlots(normalizedSlotCount),
+    photoSlots: scaleSlots(DEFAULT_SLOT_LAYOUTS[normalizedSlotCount] ?? createStackedSlots(normalizedSlotCount)),
   };
 };
 
