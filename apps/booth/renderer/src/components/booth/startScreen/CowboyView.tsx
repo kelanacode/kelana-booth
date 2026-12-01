@@ -59,6 +59,27 @@ const FOIL = 'linear-gradient(100deg, #8B6B3A 0%, #E9D3A1 26%, #B08D57 50%, #F3E
 const FOIL_DIAG = 'linear-gradient(135deg, #8B6B3A 0%, #E9D3A1 24%, #B08D57 50%, #F3E4BC 76%, #8B6B3A 100%)';
 const GOLD = '#B08D57';
 
+/**
+ * The rose posy. If public/art/floral-posy.png exists (e.g. a transparent PNG downloaded from Freepik), that artwork is
+ * used; otherwise the built-in vector roses are drawn. Drop the file in and reload: no code change needed.
+ */
+const FloralPosy: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => {
+  const [missing, setMissing] = useState(false);
+  if (missing) {
+    return <FloralCluster tones={ROSES} flip className={className} style={{ ...style, transform: 'rotate(152deg)' }} />;
+  }
+  return (
+    <img
+      src={`${import.meta.env.BASE_URL}art/floral-posy.png`}
+      alt=""
+      draggable={false}
+      onError={() => setMissing(true)}
+      className={className}
+      style={{ ...style, height: 'auto', filter: 'drop-shadow(0 0.8cqmin 1.2cqmin rgba(0,0,0,0.25))' }}
+    />
+  );
+};
+
 /** A hairline rule with a small diamond in the middle. */
 const Rule: React.FC<{ color: string; width?: string }> = ({ color, width = '34cqmin' }) => (
   <div className="flex items-center justify-center gap-[1.4cqmin]" style={{ width }} aria-hidden="true">
@@ -208,7 +229,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       {/* the cowboy hat, resting on the top of the frame */}
       <BeamHat tone={variant} className="pointer-events-none absolute left-1/2" style={{ top: hatTop, width: '44%', transform: 'translateX(-50%) rotate(-2deg)' }} />
       {/* one rose posy at the lower corner */}
-      <FloralCluster tones={ROSES} flip className="pointer-events-none absolute" style={{ bottom: '-6%', right: '-19%', width: '46%', transform: 'rotate(152deg)' }} />
+      <FloralPosy className="pointer-events-none absolute" style={{ bottom: '-6%', right: '-19%', width: '46%' }} />
     </div>
   );
 
