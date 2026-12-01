@@ -1,20 +1,21 @@
 /**
  * The booth's print layout: a borderless 4R (4 × 6 in = 101.6 × 152.4 mm)
- * portrait sheet at 300 dpi (1200 × 1800 px), printed on the Epson L8050.
+ * portrait sheet at 600 dpi (2400 × 3600 px), printed on the Epson L8050.
  *
  * The framed photo fills the whole sheet (no white margin, no offset); the
  * printer's borderless mode slightly over-prints the edges, so keep important
- * content ~3 mm inside. The frame canvas is 1200 × 1800 px.
+ * content ~3 mm inside. The framed photo is rendered straight to 2400 × 3600 px (see
+ * renderComposition `targetWidth`) and sent to the printer as lossless PNG.
  *
  * History: this layout was tuned for the Canon SELPHY CP1000 (97 × 140 mm box,
  * 1.5 / 4.5 mm offsets, driver enlarging the page ~5.7%). See git history.
  */
 
-const DPI = 300;
+const DPI = 600;
 const MM_PER_INCH = 25.4;
 const mmToPx = (mm: number) => Math.round((mm / MM_PER_INCH) * DPI);
 
-/** The whole print sheet: 4R, 102 × 152 mm (exactly 4 × 6 in = 101.6 × 152.4) at 300 dpi (1200 × 1800 px). */
+/** The whole print sheet: 4R, 102 × 152 mm (exactly 4 × 6 in = 101.6 × 152.4) at 600 dpi (2400 × 3600 px). */
 export const PRINT_SHEET = { width: 4 * DPI, height: 6 * DPI };
 
 /**
@@ -30,7 +31,7 @@ export const GUTENPRINT_FRAME_TOP_MM = 0;
 /** The frame fills the whole sheet (borderless 4R), so it has no vertical slack. */
 export const FRAME_TOP_MAX_MM = 0;
 
-/** The frame's place on the sheet: all of it, 4R (1200 × 1800 px). */
+/** The frame's place on the sheet: all of it, 4R (2400 × 3600 px). */
 export const PRINT_FRAME_BOX = {
   left: 0,
   top: 0,
@@ -74,9 +75,8 @@ export const composePrintSheet = (
   return sheet;
 };
 
-/** JPEG 0.95: visually lossless at 300 dpi and a fraction of a PNG's size. */
-export const printSheetDataUrl = (sheet: HTMLCanvasElement): string =>
-  sheet.toDataURL('image/jpeg', 0.95);
+/** Lossless PNG: no compression artefacts reach the printer (JPEG would add them). */
+export const printSheetDataUrl = (sheet: HTMLCanvasElement): string => sheet.toDataURL('image/png');
 
 /** The print sheet (JPEG data URL) for a session's framed photo. */
 export const framedToPrintSheet = async (framed: Blob, frameTopMm?: number): Promise<string> => {
@@ -91,7 +91,7 @@ export const framedToPrintSheet = async (framed: Blob, frameTopMm?: number): Pro
 export interface ArtworkPrintFit {
   /** The frame box, turned to the artwork's orientation, in mm. */
   boxMm: { width: number; height: number };
-  /** Artwork size that fills the box exactly at 300 dpi. */
+  /** Artwork size that fills the box exactly at the print resolution (600 dpi). */
   idealPx: { width: number; height: number };
   /** Resolution the artwork prints at (its lower axis). */
   dpi: number;

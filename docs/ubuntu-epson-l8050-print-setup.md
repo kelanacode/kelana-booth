@@ -83,7 +83,7 @@ exactly. **VERIFY**
 | Printer queue | `EPSON_L8050` |
 | Paper size | `4x6in` |
 | Print mode | `manual` (operator releases from Admin → Print Queue) or `auto` |
-| Frame canvas | 1200 × 1800 px (4 × 6 in at 300 dpi) |
+| Frame design canvas | 1200 × 1800 px; rendered and printed at 2400 × 3600 px (600 dpi), lossless PNG |
 
 ## 7. Status / paper-out
 

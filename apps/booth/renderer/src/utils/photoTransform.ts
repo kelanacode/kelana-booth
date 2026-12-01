@@ -15,7 +15,7 @@ const loadImage = (src: string) =>
   });
 
 /** 'rotate' turns 90° clockwise; 'flip' mirrors left-right. Returns a JPEG data URL. */
-export const transformPhotoUrl = async (src: string, op: PhotoTransform, quality = 0.92): Promise<string> => {
+export const transformPhotoUrl = async (src: string, op: PhotoTransform, quality = 1): Promise<string> => {
   const image = await loadImage(src);
   const w = image.naturalWidth;
   const h = image.naturalHeight;
@@ -47,7 +47,7 @@ export const isIdentityTransform = (t?: { rotate: number; flip: boolean } | null
 export const applyPhotoTransform = async (
   src: string,
   t: { rotate: number; flip: boolean },
-  quality = 0.92,
+  quality = 1,
 ): Promise<string> => {
   if (isIdentityTransform(t)) return src;
   let url = t.flip ? await transformPhotoUrl(src, 'flip', quality) : src;

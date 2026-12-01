@@ -161,6 +161,8 @@ const drawQrSlotImage = async (
 
 export interface RenderOptions {
   scale?: number;
+  /** Render at this pixel width (height follows); wins over `scale`. Used to print at full resolution. */
+  targetWidth?: number;
   includeFrame?: boolean;
   /** Real QR code (PNG/JPEG data URL) to compose into the frame's QR placeholders. */
   qrCodeUrl?: string;
@@ -183,9 +185,10 @@ export async function renderComposition(
   filterId: string | null | undefined,
   options: RenderOptions = {},
 ): Promise<HTMLCanvasElement> {
-  const { scale = 1, includeFrame = true, qrCodeUrl, template: templateOverride } = options;
+  const { includeFrame = true, qrCodeUrl, template: templateOverride } = options;
   const photos = getSelectedPhotoUrls(photoSlots);
   const template = templateOverride ?? resolveFrameTemplate(frame, photoSlots.length);
+  const scale = options.targetWidth ? options.targetWidth / template.width : (options.scale ?? 1);
   const width = Math.round(template.width * scale);
   const height = Math.round(template.height * scale);
 
@@ -334,12 +337,12 @@ async function renderTemplated(
   }
 }
 
-/**
- * Encodes a canvas as a compact high-quality JPEG. JPEG 0.92 is visually
- * indistinguishable from lossless PNG for photographic strips, but is a small
- * fraction of the size — uploads and downloads complete much faster.
- */
-export const canvasToJpegBlob = (canvas: HTMLCanvasElement, quality = 0.92): Promise<Blob | null> =>
+/** Encodes a canvas as a lossless PNG (the framed sheet: printed and downloaded as is). */
+export const canvasToPngBlob = (canvas: HTMLCanvasElement): Promise<Blob | null> =>
+  new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+
+/** Encodes a canvas as JPEG at maximum quality (1.0), used for the photos themselves. */
+export const canvasToJpegBlob = (canvas: HTMLCanvasElement, quality = 1): Promise<Blob | null> =>
   new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
 
 const BAYER_4x4 = [
@@ -405,7 +408,7 @@ export const applyPhotoFilter = (
 
 const downloadCanvasAsJpeg = async (canvas: HTMLCanvasElement, fileName: string) => {
   if (window.electronAPI?.saveFile) {
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    const dataUrl = canvas.toDataURL('image/jpeg', 1);
     await window.electronAPI.saveFile(fileName, dataUrl);
     return;
   }

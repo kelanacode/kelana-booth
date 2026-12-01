@@ -14,7 +14,8 @@
  */
 import { FrameConfig, FrameTemplateConfig, PhotoSlotState } from '@photo-booth/types';
 import { generateQrDataUrl } from '../utils/qr';
-import { canvasToJpegBlob, createResultGif, createResultLiveFramed, renderComposition } from '../utils/resultExport';
+import { canvasToPngBlob, createResultGif, createResultLiveFramed, renderComposition } from '../utils/resultExport';
+import { PRINT_SHEET } from './printSheet';
 import type { SessionUploadFile } from '../utils/sessionUpload';
 import { applyPhotoTransform, isIdentityTransform } from '../utils/photoTransform';
 import { photoSlotsFromUrls } from '../utils/photoSlots';
@@ -157,14 +158,15 @@ export const prepareArrangement = async (
   };
 };
 
-/** framed.png: the sheet the booth prints (always produced). */
+/** framed.png: lossless 4R sheet at 600 dpi, the sheet the booth prints (always produced). */
 export const buildFramedOutput = async (prepared: PreparedArrangement): Promise<SessionUploadFile> => {
   const canvas = await renderComposition(prepared.frame, prepared.photoSlots, prepared.manifest.filterId, {
     includeFrame: true,
     qrCodeUrl: prepared.qrCodeUrl,
     template: prepared.template,
+    targetWidth: PRINT_SHEET.width,
   });
-  const blob = await canvasToJpegBlob(canvas);
+  const blob = await canvasToPngBlob(canvas);
   if (!blob) throw new Error('Composing the framed sheet produced no image.');
   return { blob, name: FRAMED_OUTPUT };
 };

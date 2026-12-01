@@ -285,7 +285,7 @@ export const PhotoCaptureScreen: React.FC = () => {
         context.scale(-1, 1);
       }
       context?.drawImage(video, 0, 0, canvas.width, canvas.height);
-      commitCapture(canvas.toDataURL('image/jpeg', 0.92));
+      commitCapture(canvas.toDataURL('image/jpeg', 1));
     } finally {
       captureInFlightRef.current = false;
       setIsCapturing(false);

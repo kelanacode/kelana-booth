@@ -1,7 +1,7 @@
 import React from 'react';
 import { artworkPrintFit } from '../../lib/printSheet';
 
-/** Below this the print looks soft (the print is 300 dpi). */
+/** Below this the print looks soft (the sheet prints at 600 dpi; a 1200 × 1800 frame = 300 dpi). */
 const LOW_DPI = 250;
 /** Smaller stretches are rounding, not a different shape. */
 const VISIBLE_STRETCH_PCT = 1;
@@ -48,7 +48,7 @@ export const CanvasSizeInfo: React.FC<{ width: number; height: number }> = ({ wi
             <p key={warning}>{warning}</p>
           ))}
           <p className="font-semibold">
-            Best: {fit.idealPx.width} × {fit.idealPx.height} px ({box} at 300 dpi).
+            Best: {fit.idealPx.width} × {fit.idealPx.height} px ({box} at 600 dpi).
           </p>
         </div>
       )}

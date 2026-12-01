@@ -11,7 +11,8 @@ import {
   SessionUploadFile,
   SessionUploadFileResult,
 } from '../utils/sessionUpload';
-import { renderComposition, canvasToJpegBlob, createResultGif, createResultLiveFramed } from '../utils/resultExport';
+import { renderComposition, canvasToPngBlob, createResultGif, createResultLiveFramed } from '../utils/resultExport';
+import { PRINT_SHEET } from './printSheet';
 import { generateQrDataUrl } from '../utils/qr';
 import { getKeptPhotoUrls, photoSlotsFromUrls } from '../utils/photoSlots';
 import type { GifAdjust } from '../utils/gifAdjust';
@@ -292,8 +293,9 @@ const run = async (job: UploadJob) => {
         const canvas = await renderComposition(job.frame, job.photoSlots, job.filterId, {
           includeFrame: true,
           qrCodeUrl,
+          targetWidth: PRINT_SHEET.width,
         });
-        const blob = await canvasToJpegBlob(canvas);
+        const blob = await canvasToPngBlob(canvas);
         if (!blob) return null;
         cacheWrites.push(cacheUploadBlob(token ?? '', 'framed.png', blob));
         return { blob, name: 'framed.png' as const };
