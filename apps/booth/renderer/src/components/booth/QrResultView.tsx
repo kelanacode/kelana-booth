@@ -97,7 +97,7 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
   const printRatio = printTemplate ? printTemplate.width / printTemplate.height : 2 / 3;
   const hasPrint = !isTimedFlow && Boolean(frame);
 
-  // Western: the couple gallops across the bottom, a lasso is spun over their heads and flung at the print, which drops in as if caught.
+  // Western: the couple gallops across the bottom (behind the content); once they are on the right side the print is thrown from them and lands in its place.
   const bgDark = hexLuminance(theme.background) < 0.35;
   const riderInk = bgDark ? '#E9D3A1' : theme.primary;
   const riderMask = (file: string): React.CSSProperties => {
@@ -114,24 +114,28 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
         <>
           {/* the horse runs along the very bottom BEHIND the screen content (buttons, QR and chips stay clear and tappable) */}
           <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-            <div className="absolute bottom-[-2%] left-0" style={{ height: 'min(46cqh, 44cqw)', aspectRatio: '1400 / 1299', animation: 'pb-west-ride 2.7s linear 0.15s both' }}>
+            <div className="absolute bottom-[-2%] left-0" style={{ height: 'min(46cqh, 44cqw)', aspectRatio: '1400 / 1299', animation: 'pb-west-ride 2.4s linear 0.15s both' }}>
               <div className="relative h-full w-full" style={{ animation: 'pb-west-gallop 0.36s ease-in-out 0.15s 8' }}>
+                {/* dust kicked up behind the hooves */}
+                {[0, 1, 2].map((i) => (
+                  <span
+                    key={i}
+                    className="absolute rounded-full"
+                    style={{
+                      left: '14%',
+                      bottom: '5%',
+                      width: '7%',
+                      aspectRatio: '1',
+                      backgroundColor: withAlpha(riderInk, 0.3),
+                      filter: 'blur(0.6cqmin)',
+                      animation: `pb-west-dust 0.72s ease-out ${0.15 + i * 0.24}s 4 both`,
+                    }}
+                  />
+                ))}
                 {/* the horse faces left in the artwork: mirror it so it runs to the right */}
                 <div className="absolute inset-0" style={{ transform: 'scaleX(-1)' }}>
                   <div className="absolute inset-0" style={{ ...riderMask('rider-ink.png'), backgroundColor: riderInk }} />
                 </div>
-              </div>
-            </div>
-          </div>
-          {/* the lasso spins above the riders: same ride, drawn above the content so it is always visible */}
-          <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden" aria-hidden="true">
-            <div className="absolute bottom-[-2%] left-0" style={{ height: 'min(46cqh, 44cqw)', aspectRatio: '1400 / 1299', animation: 'pb-west-ride 2.7s linear 0.15s both' }}>
-              <div className="relative h-full w-full" style={{ animation: 'pb-west-gallop 0.36s ease-in-out 0.15s 8' }}>
-                <svg className="absolute" style={{ left: '38%', top: '-30%', width: '34%', overflow: 'visible', animation: 'pb-west-lasso 2.7s linear 0.15s both' }} viewBox="0 0 100 60">
-                  <ellipse cx="50" cy="30" rx="44" ry="16" fill="none" stroke={riderInk} strokeWidth="3.2" strokeLinecap="round" strokeDasharray="1 5.5" style={{ animation: 'pb-west-spin 0.5s linear 6', transformOrigin: '50% 30px' }} />
-                  <ellipse cx="50" cy="30" rx="44" ry="16" fill="none" stroke={riderInk} strokeWidth="1.4" style={{ animation: 'pb-west-spin 0.5s linear 6', transformOrigin: '50% 30px' }} />
-                  <path d="M50 46 C48 70 40 92 26 118" fill="none" stroke={riderInk} strokeWidth="2.4" strokeLinecap="round" />
-                </svg>
               </div>
             </div>
           </div>
@@ -144,7 +148,7 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
         {/* Copy of the final print, as large as the screen allows */}
         {hasPrint && frame && (
           <div
-            className={`shrink-0 bg-white p-[0.6cqmin] ${
+            className={`shrink-0 bg-white p-[0.6cqmin] ${western ? 'pb-west-print ' : ''}${
               hasPrint
                 ? 'landscape:w-[min(50cqw,calc(84cqh*var(--r)))] portrait:w-[min(88cqw,calc(42cqh*var(--r)))]'
                 : ''
@@ -153,50 +157,14 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
               {
                 '--pr': '-3deg',
                 boxShadow: `0 14px 34px ${withAlpha(theme.deep, 0.35)}`,
-                animation: western ? 'pb-west-drop 1.5s linear 1s both' : 'pb-print-toss 1.3s linear 0.1s both',
+                animation: western ? 'pb-west-throw 1.2s linear 1.55s both' : 'pb-print-toss 1.3s linear 0.1s both',
                 position: 'relative',
               } as React.CSSProperties
             }
           >
-            <div style={western ? { animation: 'pb-west-shake 1.5s linear 1s both' } : undefined}>
+            <div>
               <FrameCanvas frame={frame} photos={photoUrls} photoSlotCount={photoSlotCount} filter={filterStyle} className="!border-0 w-full !shadow-none" />
             </div>
-            {western && (
-              <svg
-                className="pointer-events-none absolute z-20"
-                style={{ left: '-10%', top: '-4%', width: '120%', height: '108%', overflow: 'visible', animation: 'pb-west-noose 2.4s linear 1s both', transformOrigin: '50% 50%' }}
-                viewBox="0 0 120 108"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                {/* the loop that closes round the strip */}
-                <rect x="6" y="3" width="108" height="102" rx="10" fill="none" stroke={riderInk} strokeWidth="2.6" />
-                <rect x="6" y="3" width="108" height="102" rx="10" fill="none" stroke={withAlpha(theme.background, 0.8)} strokeWidth="1.3" strokeDasharray="1.4 2.6" />
-                {/* the honda knot and the rope running back to the riders */}
-                <circle cx="6" cy="96" r="3.2" fill={riderInk} />
-                <path pathLength="1" d="M6 96 C-10 118 -40 150 -90 168" fill="none" stroke={riderInk} strokeWidth="2.4" strokeLinecap="round" strokeDasharray="1" style={{ animation: 'pb-west-tail 2.4s linear 1s both' }} />
-              </svg>
-            )}
-            {western && (
-              <>
-                {/* rubber stamp: slams on after the drop, in the theme's brown ink */}
-                <div
-                  className="pointer-events-none absolute left-1/2 top-[46%] -ml-[26%] -mt-[11%] flex w-[52%] flex-col items-center justify-center rounded-[10%] border-[0.5cqmin] px-[2%] py-[3%] text-center font-black uppercase leading-none"
-                  style={{
-                    borderColor: '#64563C',
-                    color: '#64563C',
-                    backgroundColor: withAlpha('#F6F0E4', 0.88),
-                    boxShadow: `inset 0 0 0 0.35cqmin ${withAlpha('#64563C', 0.85)}, 0 0.6cqmin 1.4cqmin ${withAlpha('#000', 0.35)}`,
-                    animation: 'pb-west-stamp 1.5s linear 1.8s both',
-                    fontFamily: "'Alfa Slab One', 'Rockwell', Georgia, serif",
-                    letterSpacing: '0.06em',
-                  }}
-                >
-                  <span className="text-[clamp(0.7rem,3.4cqmin,2.2rem)]">Last Rodeo</span>
-                  <span className="mt-[4%] text-[clamp(0.45rem,1.7cqmin,1.1rem)] tracking-[0.22em]">· approved ·</span>
-                </div>
-              </>
-            )}
           </div>
         )}
 
@@ -216,7 +184,7 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
             style={{
               borderColor: theme.deep,
               boxShadow: `0 8px 0 ${theme.deep}`,
-              animation: western ? 'pb-west-stub 0.7s both 2.1s' : 'pb-rise-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.35s both',
+              animation: western ? 'pb-west-stub 0.7s both 2.3s' : 'pb-rise-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.35s both',
             }}
             aria-label={copy.resultsQrModalTitle}
           >
