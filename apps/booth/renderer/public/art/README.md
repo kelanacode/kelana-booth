@@ -3,6 +3,7 @@
 | File | Used for | Notes |
 | --- | --- | --- |
 | `couple-silhouette.png` | Couple watermark on the Last Rodeo start screens | Alpha-only PNG, used as a mask (any colour is ignored) |
+| `rider-ink.png` | Couple riding a horse (silhouette, alpha only) for the western result-screen animation | Used as a mask; faces left, mirrored in code |
 | `bouquet-4.png` | Watercolour bouquet at both lower corners of the camera frame (mirrored on the left) | Transparent PNG, cut from the supplied floral sheet |
 
 If an asset comes from a stock site (e.g. Freepik), check its licence first: free assets normally require attribution

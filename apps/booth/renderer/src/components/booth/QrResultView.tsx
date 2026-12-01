@@ -3,7 +3,6 @@ import type { BoothCopywriting, BoothTheme, FrameConfig } from '@photo-booth/typ
 import FrameCanvas from '../FrameCanvas';
 import { withAlpha } from '../../lib/appearance';
 import { resolveFrameTemplate } from '../../utils/frameConfig';
-import { BeamHat } from './startScreen/CowboyDecor';
 
 export type ResultsPrintState = 'off' | 'printing' | 'queued' | 'ready' | 'error';
 export type ResultsUploadState = 'uploading' | 'done' | 'error';
@@ -98,11 +97,44 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
   const printRatio = printTemplate ? printTemplate.width / printTemplate.height : 2 / 3;
   const hasPrint = !isTimedFlow && Boolean(frame);
 
+  // Western: the couple gallops across the bottom, a lasso is spun over their heads and flung at the print, which drops in as if caught.
+  const bgDark = hexLuminance(theme.background) < 0.35;
+  const riderInk = bgDark ? '#E9D3A1' : theme.primary;
+  const riderMask = (file: string): React.CSSProperties => {
+    const url = `url(${import.meta.env.BASE_URL}art/${file})`;
+    return { WebkitMaskImage: url, maskImage: url, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat' };
+  };
+
   return (
     <div
       className="pb-flow-anim relative flex h-full w-full items-center justify-center overflow-hidden"
       style={{ ...surfaceStyle, color: theme.foreground, containerType: 'size' }}
     >
+      {western && (
+        <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden" aria-hidden="true">
+          <div
+            className="absolute bottom-[-2%] left-0"
+            style={{ height: 'min(46cqh, 44cqw)', aspectRatio: '1400 / 1299', animation: 'pb-west-ride 2.7s linear 0.15s both' }}
+          >
+            <div className="relative h-full w-full" style={{ animation: 'pb-west-gallop 0.36s ease-in-out 0.15s 8' }}>
+              {/* the horse faces left in the artwork: mirror it so it runs to the right */}
+              <div className="absolute inset-0" style={{ transform: 'scaleX(-1)' }}>
+                <div className="absolute inset-0" style={{ ...riderMask('rider-ink.png'), backgroundColor: riderInk }} />
+              </div>
+              {/* lasso: spun over the riders, then flung up at the print */}
+              <svg
+                className="absolute"
+                style={{ left: '38%', top: '-30%', width: '34%', overflow: 'visible', animation: 'pb-west-lasso 2.7s linear 0.15s both' }}
+                viewBox="0 0 100 60"
+              >
+                <ellipse cx="50" cy="30" rx="44" ry="16" fill="none" stroke={riderInk} strokeWidth="3.2" strokeLinecap="round" strokeDasharray="1 5.5" style={{ animation: 'pb-west-spin 0.5s linear 6', transformOrigin: '50% 30px' }} />
+                <ellipse cx="50" cy="30" rx="44" ry="16" fill="none" stroke={riderInk} strokeWidth="1.4" style={{ animation: 'pb-west-spin 0.5s linear 6', transformOrigin: '50% 30px' }} />
+                <path d="M50 46 C48 70 40 92 26 118" fill="none" stroke={riderInk} strokeWidth="2.4" strokeLinecap="round" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      )}
       <div
         className="flex h-full w-full items-center justify-center landscape:flex-row landscape:gap-[5cqw] landscape:px-[4cqw] landscape:py-[4cqh] portrait:flex-col portrait:gap-[2.2cqh] portrait:px-[4cqw] portrait:py-[2.5cqh]"
         style={{ '--r': String(printRatio) } as React.CSSProperties}
@@ -119,12 +151,12 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
               {
                 '--pr': '-3deg',
                 boxShadow: `0 14px 34px ${withAlpha(theme.deep, 0.35)}`,
-                animation: western ? 'pb-west-drop 1.5s linear 0.1s both' : 'pb-print-toss 1.3s linear 0.1s both',
+                animation: western ? 'pb-west-drop 1.5s linear 1s both' : 'pb-print-toss 1.3s linear 0.1s both',
                 position: 'relative',
               } as React.CSSProperties
             }
           >
-            <div style={western ? { animation: 'pb-west-shake 1.5s linear 0.1s both' } : undefined}>
+            <div style={western ? { animation: 'pb-west-shake 1.5s linear 1s both' } : undefined}>
               <FrameCanvas frame={frame} photos={photoUrls} photoSlotCount={photoSlotCount} filter={filterStyle} className="!border-0 w-full !shadow-none" />
             </div>
             {western && (
@@ -137,17 +169,13 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
                     color: '#64563C',
                     backgroundColor: withAlpha('#F6F0E4', 0.88),
                     boxShadow: `inset 0 0 0 0.35cqmin ${withAlpha('#64563C', 0.85)}, 0 0.6cqmin 1.4cqmin ${withAlpha('#000', 0.35)}`,
-                    animation: 'pb-west-stamp 1.5s linear 0.9s both',
+                    animation: 'pb-west-stamp 1.5s linear 1.8s both',
                     fontFamily: "'Alfa Slab One', 'Rockwell', Georgia, serif",
                     letterSpacing: '0.06em',
                   }}
                 >
                   <span className="text-[clamp(0.7rem,3.4cqmin,2.2rem)]">Last Rodeo</span>
                   <span className="mt-[4%] text-[clamp(0.45rem,1.7cqmin,1.1rem)] tracking-[0.22em]">· approved ·</span>
-                </div>
-                {/* a hat tossed onto the top corner */}
-                <div className="pointer-events-none absolute -right-[7%] -top-[6%] w-[34%]" style={{ animation: 'pb-west-hat 1.4s linear 0.6s both' }}>
-                  <BeamHat tone="light" className="w-full" />
                 </div>
               </>
             )}
@@ -170,7 +198,7 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
             style={{
               borderColor: theme.deep,
               boxShadow: `0 8px 0 ${theme.deep}`,
-              animation: western ? 'pb-west-stub 0.7s both 1.7s' : 'pb-rise-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.35s both',
+              animation: western ? 'pb-west-stub 0.7s both 2.1s' : 'pb-rise-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.35s both',
             }}
             aria-label={copy.resultsQrModalTitle}
           >
@@ -220,6 +248,14 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
       </div>
     </div>
   );
+};
+
+/** Relative luminance (0..1) of a #rrggbb colour, enough to pick a readable ink. */
+const hexLuminance = (hex: string): number => {
+  const m = /^#?([0-9a-f]{6})/i.exec(hex.trim());
+  if (!m) return 1;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
 /** QR size from the screen: big on landscape, leaves room for the print on portrait. */
