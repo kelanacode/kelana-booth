@@ -455,17 +455,17 @@ export const BOOTH_START_SCREEN_PRESETS: BoothStartScreenPreset[] = [
   {
     id: 'cowboy-light',
     label: 'Cowboy · Light',
-    description: 'Ivory paper, brown lettering and antique-gold hairlines; the live camera in a weathered-wood window with a cowboy hat, roses and pampas, the couple riding a horse.',
+    description: 'Ivory paper, brown lettering and antique-gold hairlines; the live camera in a weathered-wood window with a cowboy hat, roses and pampas, the couple's silhouette behind the lettering.',
   },
   {
     id: 'cowboy-dark',
     label: 'Cowboy · Dark',
-    description: 'Espresso ground, gold-foil lettering and candle bokeh; the live camera in a dark walnut window with a cowboy hat, roses and pampas, the couple riding a horse.',
+    description: 'Espresso ground, gold-foil lettering and candle bokeh; the live camera in a dark walnut window with a cowboy hat, roses and pampas, the couple's silhouette behind the lettering.',
   },
   {
     id: 'cowboy-neutral',
     label: 'Cowboy · Neutral',
-    description: 'White gallery look with thin brown rules; the live camera in a whitewashed window with a cowboy hat, roses and pampas, the couple riding a horse.',
+    description: 'White gallery look with thin brown rules; the live camera in a whitewashed window with a cowboy hat, roses and pampas, the couple's silhouette behind the lettering.',
   },
 ];
 
@@ -1325,7 +1325,7 @@ export const BOOTH_THEME_PRESETS: BoothThemePreset[] = [
         bumperBrand: 'RnY',
         bumperCaption1: 'Last Rodeo',
         bumperCaption2: 'RALE & YODI',
-        bumperCaption3: '',
+        bumperCaption3: '6 November 2026',
         bumperTapToStart: 'Sentuh untuk mulai',
       },
       startScreen: { style: `cowboy-${tone}` },

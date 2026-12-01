@@ -93,36 +93,32 @@ const Rule: React.FC<{ color: string; width?: string }> = ({ color, width = '34c
   </div>
 );
 
-/** The couple riding a horse, as a single-colour silhouette: the groom in front with the reins, the bride behind with her veil streaming back. */
-const RidingCouple: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => (
-  <svg viewBox="0 0 400 300" className={className} style={style} aria-hidden="true" fill="currentColor">
-    {/* horse: body, neck and head in one outline */}
-    <path d="M104 140 C100 124 104 112 120 108 C150 112 175 120 200 118 C222 116 238 114 250 110 C268 96 288 66 300 48 L298 34 L308 46 C316 50 322 58 326 64 C340 78 352 96 358 106 C362 112 356 120 348 120 C340 120 334 114 328 108 C322 104 316 98 310 100 C304 108 296 120 288 134 C282 146 276 156 270 168 C262 176 240 180 214 180 C190 182 160 182 138 178 C124 172 110 160 104 140Z" />
-    {/* mane and tail */}
-    <path d="M296 52 C284 66 272 88 256 106 L266 108 C280 92 292 72 304 56Z" />
-    <path d="M108 118 C80 122 64 156 62 206 C72 176 84 150 110 140Z" />
-    {/* legs: near fore bent and lifted, far fore, near hind pushing off, far hind reaching */}
-    <path d="M254 156 L278 160 L292 200 L304 246 L314 256 L296 262 L286 250 L272 206 L258 184Z" />
-    <path d="M232 168 L250 170 L254 214 L250 262 L258 284 L236 288 L236 258 L232 210Z" />
-    <path d="M116 150 L146 154 L152 192 L140 226 L142 262 L146 288 L124 288 L124 258 L118 232 L108 196Z" />
-    <path d="M150 160 L172 164 L176 198 L192 240 L204 262 L212 270 L196 274 L182 256 L166 228 L152 202Z" />
-    {/* groom: seated forward, reins in hand */}
-    <path d="M206 116 C204 86 208 62 220 56 C232 52 240 66 238 92 L236 116Z" />
-    <circle cx="224" cy="42" r="11" />
-    <path d="M198 36 C208 44 222 44 224 44 C226 44 240 44 250 36 C246 49 236 49 224 49 C212 49 202 49 198 36Z" />
-    <path d="M210 38 C209 22 216 14 224 14 C232 14 239 22 238 38Z" />
-    <path d="M234 62 C252 72 264 88 272 104 L265 108 C255 94 244 82 230 74Z" />
-    <path d="M210 116 L246 120 L256 152 L248 158 L234 136 L214 128Z" />
-    {/* bride behind him: veil streaming back, gown draped over the horse's flank */}
-    <path d="M150 116 C148 88 152 66 162 60 C172 56 178 68 176 94 L174 116Z" />
-    <circle cx="166" cy="46" r="10" />
-    <path d="M142 40 C152 47 164 47 166 47 C168 47 180 47 190 40 C186 52 176 52 166 52 C156 52 146 52 142 40Z" />
-    <path d="M153 42 C152 27 158 19 166 19 C174 19 180 27 179 42Z" />
-    <path d="M160 36 C130 48 104 80 82 128 C108 104 136 80 164 58Z" opacity=".7" />
-    <path d="M152 112 C142 140 138 166 142 196 C158 208 186 208 192 194 C190 166 186 138 180 112Z" />
-    <path d="M176 74 C188 80 198 90 204 104 L198 106 C190 96 182 88 172 82Z" />
-  </svg>
-);
+/**
+ * The couple's silhouette (a supplied artwork, public/art/couple-silhouette.png, alpha only), drawn as a mask so
+ * it takes whatever colour or foil the tone needs. It stands behind the lettering as a quiet watermark.
+ */
+const CoupleSilhouette: React.FC<{ fill: string; className?: string; style?: React.CSSProperties }> = ({ fill, className, style }) => {
+  const url = `url(${import.meta.env.BASE_URL}art/couple-silhouette.png)`;
+  return (
+    <div
+      className={className}
+      aria-hidden="true"
+      style={{
+        aspectRatio: '900 / 948',
+        background: fill,
+        WebkitMaskImage: url,
+        maskImage: url,
+        WebkitMaskSize: 'contain',
+        maskSize: 'contain',
+        WebkitMaskRepeat: 'no-repeat',
+        maskRepeat: 'no-repeat',
+        WebkitMaskPosition: 'center bottom',
+        maskPosition: 'center bottom',
+        ...style,
+      }}
+    />
+  );
+};
 
 /** Fine-line desert horizon: mesas and two saguaros, drawn as a single engraved stroke. */
 const Horizon: React.FC<{ color: string; className?: string }> = ({ color, className }) => (
@@ -347,15 +343,15 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
     >
       {backdrop}
 
-      {/* the couple riding off on a horse, a tone-on-tone silhouette on the horizon */}
-      <RidingCouple
+      {/* the couple, a tone-on-tone silhouette standing behind the lettering */}
+      <CoupleSilhouette
+        fill={dark ? FOIL : brown}
         className="pointer-events-none absolute"
         style={{
-          color: dark ? '#C9A66B' : brown,
-          opacity: dark ? 0.3 : variant === 'neutral' ? 0.2 : 0.24,
+          opacity: dark ? 0.2 : variant === 'neutral' ? 0.12 : 0.15,
           ...(portrait
-            ? { right: '3cqw', bottom: '1.6cqh', width: '27cqmin', transform: 'scaleX(-1)' }
-            : { left: '6cqw', bottom: '4.2cqh', width: '30cqmin' }),
+            ? { left: '50%', bottom: '3cqh', height: '44cqh', transform: 'translateX(-50%)' }
+            : { left: '2.5cqw', bottom: '3.5cqh', height: '64cqh' }),
         }}
       />
 
