@@ -3,6 +3,7 @@ import type { BoothBackground, BoothCopywriting, BoothTheme } from '@photo-booth
 import { withAlpha } from '../../../lib/appearance';
 import { KelanaLogo } from '../../brand/KelanaLogo';
 import { SetupGearButton } from './StartScreenParts';
+import { Barrel, CowboyHat, LassoLoop, RopeRing } from './CowboyOrnaments';
 
 /**
  * "Last Rodeo" start screen: an American-western wedding attract loop in the
@@ -149,23 +150,37 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
     </div>
   );
 
+  const orn = { brown, leather, sand };
+
   const windowFrame =
     variant === 'poster' ? (
+      // A WANTED poster holding the live camera, roped in with a lasso.
       <div className="relative h-full w-full" style={{ filter: `drop-shadow(0 1.6cqmin 2.2cqmin ${withAlpha(deep, 0.35)})` }}>
-        <div className="absolute inset-0" style={{ backgroundColor: paper, border: `0.7cqmin solid ${ink}`, padding: '1.4cqmin' }}>
-          <div className="relative h-full w-full" style={{ boxShadow: `0 0 0 0.3cqmin ${ink}` }}>
+        <div
+          className="absolute inset-0 flex flex-col items-center"
+          style={{ backgroundColor: paper, border: `0.7cqmin solid ${ink}`, padding: '1.6cqmin 1.8cqmin 1.4cqmin' }}
+        >
+          <div className="flex items-center gap-[1.4cqmin]">
+            <Star size="2cqmin" color={ink} />
+            <span className="text-[1.9cqmin] uppercase" style={{ fontFamily: TYPE_FONT, letterSpacing: '0.4em', color: ink }}>
+              dead or alive
+            </span>
+            <Star size="2cqmin" color={ink} />
+          </div>
+          <span className="mt-[0.4cqmin] text-[9.4cqmin] uppercase leading-none" style={{ fontFamily: HEAD_FONT, color: ink, letterSpacing: '0.06em' }}>
+            Wanted
+          </span>
+          <div className="relative mt-[1.2cqmin] w-full flex-1" style={{ boxShadow: `0 0 0 0.3cqmin ${ink}` }}>
             {windowInner}
           </div>
+          <span className="mt-[1.4cqmin] text-[3cqmin] uppercase leading-none" style={{ fontFamily: TYPE_FONT, letterSpacing: '0.3em', color: ink }}>
+            {copy.bumperCaption2}
+          </span>
         </div>
-        {/* corner studs */}
-        {[
-          'left-[1cqmin] top-[1cqmin]',
-          'right-[1cqmin] top-[1cqmin]',
-          'left-[1cqmin] bottom-[1cqmin]',
-          'right-[1cqmin] bottom-[1cqmin]',
-        ].map((pos) => (
-          <span key={pos} className={`absolute ${pos} h-[1.2cqmin] w-[1.2cqmin] rounded-full`} style={{ backgroundColor: ink }} />
-        ))}
+        {/* lasso: a rope band round the poster, with the loop and tail at the bottom corner */}
+        <RopeRing {...orn} radius="0.8cqmin" inset="-1.4cqmin" thickness="1.3cqmin" />
+        <LassoLoop {...orn} width="15cqmin" className="absolute" style={{ right: '-6cqmin', bottom: '-5cqmin', transform: 'rotate(-8deg)' }} />
+        <CowboyHat {...orn} width="21cqmin" className="absolute" style={{ left: '-5cqmin', top: '-9.5cqmin', transform: 'rotate(-13deg)' }} />
       </div>
     ) : variant === 'desert' ? (
       <div className="relative h-full w-full" style={{ filter: `drop-shadow(0 1.8cqmin 2.4cqmin ${withAlpha(deep, 0.35)})` }}>
@@ -181,9 +196,12 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
             {windowInner}
           </div>
         </div>
+        <RopeRing {...orn} radius="50% 50% 2.4cqmin 2.4cqmin / 36% 36% 2.4cqmin 2.4cqmin" inset="-1.9cqmin" thickness="1.3cqmin" />
+        <CowboyHat {...orn} width="22cqmin" className="absolute left-1/2" style={{ top: '-9cqmin', transform: 'translateX(-50%) rotate(4deg)' }} />
+        <LassoLoop {...orn} width="15cqmin" className="absolute" style={{ left: '-5cqmin', bottom: '-5cqmin', transform: 'scaleX(-1) rotate(-6deg)' }} />
       </div>
     ) : (
-      // photo: a polaroid, slightly tilted
+      // photo: a polaroid, slightly tilted, tied up with a lasso
       <div className="relative h-full w-full" style={{ transform: 'rotate(-2.2deg)', filter: `drop-shadow(0 2cqmin 2.6cqmin ${withAlpha(deep, 0.5)})` }}>
         <div className="absolute inset-0" style={{ backgroundColor: paper, padding: '1.8cqmin 1.8cqmin 6cqmin' }}>
           <div className="relative h-full w-full">{windowInner}</div>
@@ -194,8 +212,22 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
             {copy.bumperCaption2}
           </p>
         </div>
+        <RopeRing {...orn} radius="0.6cqmin" inset="-1.3cqmin" thickness="1.2cqmin" />
+        <CowboyHat {...orn} width="20cqmin" className="absolute" style={{ right: '-4cqmin', top: '-9cqmin', transform: 'rotate(11deg)' }} />
+        <LassoLoop {...orn} width="17cqmin" className="absolute" style={{ left: '-6cqmin', bottom: '-6cqmin', transform: 'scaleX(-1) rotate(-6deg)' }} />
       </div>
     );
+
+  /** Barrels stacked in a corner of the screen (two below, one on top). */
+  const barrels = (
+    <div className="pointer-events-none absolute z-10" style={portrait ? { right: '4cqw', bottom: '3cqh' } : { left: '45cqw', bottom: '4cqh' }}>
+      <div className="relative" style={{ width: '19cqmin', height: '19cqmin' }}>
+        <Barrel {...orn} width="9.5cqmin" className="absolute bottom-0 left-0" />
+        <Barrel {...orn} width="9.5cqmin" className="absolute bottom-0 right-0" />
+        <Barrel {...orn} width="9.5cqmin" className="absolute" style={{ left: '4.75cqmin', bottom: '8.4cqmin' }} />
+      </div>
+    </div>
+  );
 
   // ---- lettering ----
   const lettering = (
@@ -231,7 +263,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
           {copy.bumperCaption1}
         </span>
       </div>
-      {variant !== 'photo' && copy.bumperCaption2 && (
+      {variant === 'desert' && copy.bumperCaption2 && (
         <p className="mt-[2.4cqmin] text-[3cqmin] uppercase" style={{ fontFamily: TYPE_FONT, letterSpacing: '0.3em', color: ink }}>
           {copy.bumperCaption2}
         </p>
@@ -328,11 +360,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
           <path d="M0 360 C260 335 480 375 760 352 S1260 330 1600 355 V400 H0Z" fill={brown} />
         </svg>
         <Cactus color={leather} className="absolute bottom-[4%] left-[1%] h-[18%]" />
-        <Cactus
-          color={leather}
-          className={`absolute bottom-[2%] ${portrait ? 'right-[1%] h-[17%]' : 'right-[6%] h-[34%]'}`}
-          style={{ transform: 'scaleX(-1)' }}
-        />
+        {!portrait && <Cactus color={leather} className="absolute bottom-[2%] right-[6%] h-[34%]" style={{ transform: 'scaleX(-1)' }} />}
         {!portrait && <Cactus color={withAlpha(leather, 0.8)} className="absolute bottom-[3%] right-[20%] h-[16%]" />}
       </>
     ) : (
@@ -380,7 +408,10 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
 
       {portrait ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-[4cqh] px-[8cqw] py-[7cqh]">
-          <div className="relative w-[min(78cqw,50cqh)] shrink-0" style={{ aspectRatio: '4 / 3' }}>
+          <div
+            className="relative shrink-0"
+            style={{ width: variant === 'poster' ? 'min(76cqw,44cqh)' : 'min(78cqw,50cqh)', aspectRatio: variant === 'poster' ? '1 / 1.05' : '4 / 3' }}
+          >
             {windowFrame}
           </div>
           {textBlock}
@@ -389,12 +420,17 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       ) : (
         <>
           <div className="absolute left-[7cqw] top-1/2 w-[40cqw] -translate-y-1/2">{textBlock}</div>
-          <div className="absolute right-[7cqw] top-1/2 w-[min(46cqw,76cqh)] -translate-y-1/2" style={{ aspectRatio: '4 / 3' }}>
+          <div
+            className="absolute right-[7cqw] top-1/2 -translate-y-1/2"
+            style={{ width: variant === 'poster' ? 'min(40cqw,66cqh)' : 'min(46cqw,76cqh)', aspectRatio: variant === 'poster' ? '1 / 1.05' : '4 / 3' }}
+          >
             {windowFrame}
           </div>
           <div className="absolute bottom-[5cqh] left-[8cqw] z-20">{vendorMark}</div>
         </>
       )}
+
+      {barrels}
 
       <SetupGearButton onOpenPin={onOpenPin} color={isPhoto ? cream : ink} border={withAlpha(isPhoto ? cream : ink, 0.4)} />
     </div>
