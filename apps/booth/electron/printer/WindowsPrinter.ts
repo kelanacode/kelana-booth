@@ -18,14 +18,16 @@ const SCRIPT_HEADER = `$ErrorActionPreference = 'Stop'
 
 /**
  * Sets $printerName from PB_PRINTER. A booth set up on Ubuntu stores its CUPS
- * queue name (e.g. SELPHY_CP1000), which Windows names "Canon SELPHY CP1000":
- * when the configured printer is not installed but exactly one SELPHY is, use it.
+ * queue name (e.g. EPSON_L8050 or SELPHY_CP1000), which Windows names "EPSON
+ * L8050 Series" / "Canon SELPHY CP1000": when the configured printer is not
+ * installed but exactly one printer of that model is, use it.
  */
 const RESOLVE_PRINTER = `
 $printerName = $env:PB_PRINTER
 if (-not (Get-Printer -Name $printerName -ErrorAction SilentlyContinue)) {
-  $selphy = @(Get-Printer | Where-Object { $_.Name -match 'SELPHY' })
-  if ($selphy.Count -eq 1) { $printerName = $selphy[0].Name }
+  $model = if ($printerName -match 'L8050') { 'L8050' } else { 'SELPHY' }
+  $found = @(Get-Printer | Where-Object { $_.Name -match $model })
+  if ($found.Count -eq 1) { $printerName = $found[0].Name }
 }
 `;
 

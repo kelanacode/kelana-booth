@@ -129,7 +129,7 @@ export type PrintMode = 'manual' | 'auto';
 
 export interface BoothPrinterSettings {
   enabled: boolean;
-  /** CUPS queue / printer name (e.g. SELPHY_CP1000). */
+  /** CUPS queue / printer name (e.g. EPSON_L8050). */
   queueName: string;
   /**
    * `manual` (default) stages each session as a queued print job the operator
@@ -157,9 +157,12 @@ export interface BoothPrinterSettings {
 const IS_LINUX_DESKTOP =
   typeof navigator !== 'undefined' && /Linux/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent);
 
+/** Default CUPS queue: the Epson L8050 (Windows names it "EPSON L8050 Series"; main resolves that). */
+export const DEFAULT_PRINTER_QUEUE = 'EPSON_L8050';
+
 export const DEFAULT_PRINTER: BoothPrinterSettings = {
   enabled: false,
-  queueName: '',
+  queueName: DEFAULT_PRINTER_QUEUE,
   printMode: 'manual',
   copies: 1,
   paperSize: '100x148mm',
