@@ -9,9 +9,9 @@ import CowboyCouple from './CowboyCouple';
 /**
  * "Last Rodeo" start screen: an American-western wedding attract loop in the
  * client's palette (cream + khaki brown). Three looks share one layout:
- *  - poster: a paper poster with a rope border and wood-type lettering
- *  - desert: flat illustrated sun, mesas and cacti, the camera in an arched window
- *  - photo:  a real photo (the appearance background) graded to the palette
+ *  - light:   sunset desert, brass belt-buckle camera frame (warm, bright)
+ *  - dark:    night desert under string lights, saloon-sign camera frame
+ *  - neutral: white paper with a WANTED-poster camera frame (white dominant)
  *
  * Copy mapping:
  *   bumperBrand    → "RnY" (big, on top)
@@ -20,7 +20,7 @@ import CowboyCouple from './CowboyCouple';
  *   bumperCaption3 → optional date line
  */
 
-export type CowboyVariant = 'poster' | 'desert' | 'photo';
+export type CowboyVariant = 'light' | 'dark' | 'neutral';
 
 export interface CowboyViewProps {
   variant: CowboyVariant;
@@ -30,7 +30,7 @@ export interface CowboyViewProps {
   photos: string[];
   /** Live camera shown in the window (the booth passes StartCameraFeed). */
   cameraFeed?: React.ReactNode;
-  /** The appearance background; the photo look uses its image. */
+  /** Unused by the cowboy looks (they paint their own backdrop); kept for the shared start-screen props. */
   background?: BoothBackground;
   onAdvance?: () => void;
   onOpenPin?: () => void;
@@ -66,17 +66,39 @@ const Cactus: React.FC<{ color: string; className?: string; style?: React.CSSPro
   </svg>
 );
 
+/** A reproducible spread of numbers in [0, 1) so decor never jumps between renders. */
+const seq = (n: number, seed: number): number[] => {
+  let s = seed;
+  return Array.from({ length: n }, () => {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  });
+};
+const SR = seq(120, 17);
+const STARS: Array<[number, number, number]> = Array.from({ length: 40 }, (_, i) => [SR[i * 3] * 100, SR[i * 3 + 1] * 100, SR[i * 3 + 2]]);
+
+/** Bulbs along two sagging wires (quadratic curves matching the SVG path). */
+const quad = (p0: [number, number], p1: [number, number], p2: [number, number], t: number): [number, number] => [
+  (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t ** 2 * p2[0],
+  (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t ** 2 * p2[1],
+];
+const LIGHT_BULBS: Array<[number, number]> = [
+  ...Array.from({ length: 9 }, (_, i) => quad([-20, 14], [400, 150], [820, 22], (i + 0.5) / 9)),
+  ...Array.from({ length: 9 }, (_, i) => quad([820, 22], [1220, 150], [1620, 14], (i + 0.5) / 9)),
+];
+
 export const CowboyView: React.FC<CowboyViewProps> = ({
-  variant,
+  variant: tone,
   copy,
   theme,
   photos,
   cameraFeed,
-  background,
   onAdvance,
   onOpenPin,
 }) => {
   useCowboyFonts();
+  // Internal looks: light = desert sunset, neutral = poster, dark = night.
+  const variant = tone === 'light' ? 'desert' : tone === 'neutral' ? 'poster' : 'photo';
   const rootRef = useRef<HTMLDivElement>(null);
   const [portrait, setPortrait] = useState(false);
   const [slide, setSlide] = useState(0);
@@ -104,15 +126,14 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
   const sand = theme.surface;
   const deep = theme.deep;
   const isPhoto = variant === 'photo';
-  // Placeholder scene until the real western photo is set as the appearance background.
-  const bgImage =
-    background?.type === 'image' && background.imageUrl ? background.imageUrl : `${import.meta.env.BASE_URL}photos/western-1.jpg`;
+  /** Lettering colour on the night backdrop (the dark theme's own background is dark). */
+  const onDark = '#F5EFE0';
 
   // Text colour sits on paper (poster/photo card) or on the pale desert sky.
   const clay = theme.tertiary; // #C97B4A
   const apricot = theme.accent; // #E3A56A
   // On the pale-peach desert sky the darker brown keeps the lettering at 6:1.
-  const ink = variant === 'desert' ? leather : brown;
+  const ink = variant === 'desert' ? leather : isPhoto ? onDark : brown;
 
   const windowShape: React.CSSProperties =
     variant === 'desert'
@@ -157,7 +178,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       <div className="relative h-full w-full" style={{ filter: `drop-shadow(0 1.6cqmin 2.2cqmin ${withAlpha(deep, 0.35)})` }}>
         <div
           className="absolute inset-0 flex flex-col items-center"
-          style={{ backgroundColor: '#F8EBCB', border: `0.7cqmin solid ${ink}`, padding: '1.6cqmin 1.8cqmin 1.4cqmin', boxShadow: `inset 0 0 4cqmin ${withAlpha('#9A6B3E', 0.35)}` }}
+          style={{ backgroundColor: '#FBF3DE', border: `0.7cqmin solid ${ink}`, padding: '1.6cqmin 1.8cqmin 1.4cqmin', boxShadow: `inset 0 0 4cqmin ${withAlpha('#9A6B3E', 0.35)}` }}
         >
           <Grain kind="paper" opacity={0.35} />
           <div className="flex items-center gap-[1.4cqmin]">
@@ -290,9 +311,10 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       style={portrait ? { left: '1cqw', bottom: '1.5cqh' } : { left: '35cqw', bottom: '2.5cqh' }}
     >
       <CowboyCouple
-        width={portrait ? '28cqmin' : '36cqmin'}
+        width={portrait ? '29cqmin' : '38cqmin'}
         brown={brown}
         leather={leather}
+        rim={isPhoto ? '#FFC77A' : variant === 'poster' ? '#FFFFFF' : '#FFE2A6'}
         style={{ filter: `drop-shadow(0.6cqmin 0.9cqmin 1cqmin ${withAlpha(deep, 0.35)})` }}
       />
     </div>
@@ -326,7 +348,9 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
           fontSize: portrait ? '24cqmin' : '21cqmin',
           color: ink,
           letterSpacing: '0.02em',
-          textShadow: `0.5cqmin 0.5cqmin 0 ${withAlpha(sand, 0.9)}`,
+          textShadow: isPhoto
+            ? `0 0 4cqmin ${withAlpha(apricot, 0.5)}, 0.4cqmin 0.5cqmin 0 ${withAlpha('#000000', 0.5)}`
+            : `0.5cqmin 0.5cqmin 0 ${withAlpha(sand, 0.9)}`,
         }}
       >
         {copy.bumperBrand}
@@ -334,11 +358,11 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       {/* ribbon: the second line, below the monogram */}
       <div
         className="relative mt-[2cqmin] px-[4cqmin] py-[1.4cqmin]"
-        style={{ backgroundColor: ink, clipPath: 'polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%)' }}
+        style={{ backgroundColor: isPhoto ? apricot : ink, clipPath: 'polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%)' }}
       >
         <span
           className="block text-[5.4cqmin] uppercase leading-none"
-          style={{ fontFamily: variant === 'desert' ? HEAD_FONT : SLAB_FONT, color: cream, letterSpacing: '0.12em' }}
+          style={{ fontFamily: variant === 'desert' ? HEAD_FONT : SLAB_FONT, color: isPhoto ? '#2B2418' : cream, letterSpacing: '0.12em' }}
         >
           {copy.bumperCaption1}
         </span>
@@ -361,7 +385,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
           color: theme.actionForeground,
           backgroundColor: theme.action,
           borderRadius: '0.6cqmin',
-          boxShadow: `0 0 0 0.4cqmin ${cream}, 0 0 0 0.8cqmin ${theme.action}, 0 1.4cqmin 2.4cqmin ${withAlpha(deep, 0.35)}`,
+          boxShadow: `0 0 0 0.4cqmin ${isPhoto ? deep : cream}, 0 0 0 0.8cqmin ${theme.action}, 0 1.4cqmin 2.4cqmin ${withAlpha(deep, 0.35)}`,
         }}
       >
         <Star size="2.6cqmin" color={theme.actionForeground} />
@@ -372,10 +396,10 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
 
   const vendorMark = (
     <div className="relative z-20 flex items-center gap-[1.2cqmin] opacity-70">
-      <span className="text-[1.8cqmin] uppercase" style={{ fontFamily: TYPE_FONT, letterSpacing: '0.3em', color: isPhoto || variant === 'desert' ? cream : ink }}>
+      <span className="text-[1.8cqmin] uppercase" style={{ fontFamily: TYPE_FONT, letterSpacing: '0.3em', color: isPhoto ? onDark : variant === 'desert' ? cream : ink }}>
         photobooth by
       </span>
-      <KelanaLogo className="h-[3.2cqmin] w-auto" ink={isPhoto || variant === 'desert' ? cream : ink} light={isPhoto || variant === 'desert' ? deep : cream} />
+      <KelanaLogo className="h-[3.2cqmin] w-auto" ink={isPhoto ? onDark : variant === 'desert' ? cream : ink} light={isPhoto || variant === 'desert' ? deep : cream} />
     </div>
   );
 
@@ -395,7 +419,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       <>
         <div
           className="absolute inset-0"
-          style={{ background: `radial-gradient(120% 90% at 50% 30%, ${paper} 0%, ${cream} 50%, ${withAlpha(apricot, 0.45)} 100%)` }}
+          style={{ background: `radial-gradient(120% 90% at 50% 30%, #FFFFFF 0%, ${cream} 55%, ${withAlpha(sand, 0.9)} 100%)` }}
         />
         {paperGrain}
         {/* rope border: a twisted-stripe band inside a double rule */}
@@ -463,37 +487,61 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       </>
     ) : (
       <>
-        {/* a real photo, desaturated and toned to the palette */}
-        <img
-          src={bgImage}
-          alt=""
-          draggable={false}
-          className="pb-kenburns absolute inset-0 h-full w-full object-cover"
-          style={{ filter: 'sepia(0.55) saturate(0.7) contrast(1.05) brightness(1)' }}
-        />
-        <div className="absolute inset-0" style={{ backgroundColor: withAlpha(apricot, 0.35), mixBlendMode: 'multiply' }} />
+        {/* night sky */}
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, #100B08 0%, #1D140D 40%, #36251A 74%, #5A3A24 100%)' }} />
+        {STARS.map(([x, y, r], i) => (
+          <span
+            key={i}
+            className="absolute rounded-full"
+            style={{ left: `${x}%`, top: `${y * 0.55}%`, width: `${0.25 + r * 0.45}cqmin`, height: `${0.25 + r * 0.45}cqmin`, backgroundColor: '#FFF1CF', opacity: 0.35 + r * 0.55 }}
+          />
+        ))}
+        {/* moon (landscape only: in portrait the sign hangs where it would be) */}
         <div
-          className="absolute inset-0"
+          className={`absolute rounded-full ${portrait ? 'hidden' : ''}`}
           style={{
-            background: portrait
-              ? `linear-gradient(180deg, ${withAlpha(deep, 0.05)} 0%, ${withAlpha(deep, 0.05)} 40%, ${withAlpha(deep, 0.5)} 100%)`
-              : `linear-gradient(90deg, ${withAlpha(deep, 0.45)} 0%, ${withAlpha(deep, 0.15)} 48%, ${withAlpha(deep, 0.05)} 100%)`,
+            left: portrait ? '74%' : '20%',
+            top: portrait ? '15%' : '22%',
+            width: '13cqmin',
+            height: '13cqmin',
+            transform: 'translate(-50%, -50%)',
+            background: 'radial-gradient(circle at 38% 34%, #FFF6DC 0 55%, #F0D9A8 100%)',
+            boxShadow: `0 0 6cqmin 2cqmin ${withAlpha('#FFE2A6', 0.35)}`,
           }}
         />
+        {/* dark mesas with a warm rim light on their upper edges */}
+        <svg className="absolute inset-x-0 bottom-0 h-[50%] w-full" viewBox="0 0 1600 500" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="cw-n1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4A3322" /><stop offset="1" stopColor="#2A1C13" /></linearGradient>
+            <linearGradient id="cw-n2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2F2016" /><stop offset="1" stopColor="#1A100A" /></linearGradient>
+            <linearGradient id="cw-n3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1E140D" /><stop offset="1" stopColor="#0E0805" /></linearGradient>
+          </defs>
+          <path d="M0 290 L60 290 L90 180 L130 140 L170 190 L200 290 L420 290 L470 200 L500 120 L540 210 L590 290 L860 290 L900 210 L940 160 L990 220 L1030 290 L1300 290 L1340 190 L1380 100 L1430 200 L1470 290 L1600 290 V500 H0Z" fill="url(#cw-n1)" />
+          <path d="M90 180 L130 140 L170 190 M470 200 L500 120 L540 210 M900 210 L940 160 L990 220 M1340 190 L1380 100 L1430 200" stroke="#E3A56A" strokeOpacity=".4" strokeWidth="2" fill="none" />
+          <path d="M0 350 L230 350 L270 262 L520 262 L560 350 L800 350 L850 290 L1010 290 L1060 350 L1290 350 L1330 240 L1520 240 L1560 350 L1600 350 V500 H0Z" fill="url(#cw-n2)" />
+          <path d="M0 420 C260 380 520 440 820 410 S1340 380 1600 420 V500 H0Z" fill="url(#cw-n3)" />
+        </svg>
+        {!portrait && <Cactus color="#120B07" className="absolute bottom-[4%] left-[1%] h-[22%]" />}
+        {/* warm ground glow from the string lights */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ background: `radial-gradient(60% 34% at ${portrait ? '50% 100%' : '48% 100%'}, ${withAlpha(apricot, 0.32)}, transparent 70%)` }}
+        />
+        {/* string lights across the top */}
+        <svg className="pointer-events-none absolute inset-x-0 top-0 h-[16%] w-full" viewBox="0 0 1600 160" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-20 14 Q 400 150 820 22 Q 1220 150 1620 14" stroke="#2A1C13" strokeWidth="3" fill="none" />
+          {LIGHT_BULBS.map(([x, y], i) => (
+            <g key={i}>
+              <circle cx={x} cy={y + 8} r="22" fill="#E3A56A" opacity=".22" />
+              <circle cx={x} cy={y + 8} r="8" fill="#FFE2A6" />
+            </g>
+          ))}
+        </svg>
       </>
     );
 
-  // The photo look puts the lettering on a paper card so it stays legible on any photo.
-  const textBlock = isPhoto ? (
-    <div
-      className="relative z-20 px-[5cqmin] py-[4cqmin]"
-      style={{ backgroundColor: withAlpha(paper, 0.94), border: `0.5cqmin solid ${ink}`, boxShadow: `0 0 0 0.9cqmin ${withAlpha(paper, 0.94)}, 0 2cqmin 3cqmin ${withAlpha(deep, 0.5)}` }}
-    >
-      {lettering}
-    </div>
-  ) : (
-    lettering
-  );
+  // Lettering sits straight on every backdrop (the night sky is dark enough to carry it).
+  const textBlock = lettering;
 
   return (
     <div
@@ -533,7 +581,7 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
       {barrels}
       {couple}
 
-      <SetupGearButton onOpenPin={onOpenPin} color={isPhoto ? cream : ink} border={withAlpha(isPhoto ? cream : ink, 0.4)} />
+      <SetupGearButton onOpenPin={onOpenPin} color={isPhoto ? onDark : ink} border={withAlpha(isPhoto ? onDark : ink, 0.4)} />
     </div>
   );
 };

@@ -43,10 +43,10 @@ export const StartScreenPreview: React.FC<{
   if (resolved === 'kliwon') {
     return <KliwonNightView copy={copy} theme={theme} photos={SAMPLE_PHOTOS} background={appearance.background} />;
   }
-  if (resolved === 'cowboy-poster' || resolved === 'cowboy-desert' || resolved === 'cowboy-photo') {
+  if (resolved === 'cowboy-light' || resolved === 'cowboy-dark' || resolved === 'cowboy-neutral') {
     return (
       <CowboyView
-        variant={resolved.slice('cowboy-'.length) as 'poster' | 'desert' | 'photo'}
+        variant={resolved.slice('cowboy-'.length) as 'light' | 'dark' | 'neutral'}
         copy={copy}
         theme={theme}
         photos={SAMPLE_PHOTOS}

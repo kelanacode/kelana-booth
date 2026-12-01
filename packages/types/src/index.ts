@@ -388,9 +388,10 @@ export interface BoothBackground {
  *  - kliwon:     Indonesian ghosts (Malam Jumat Kliwon): kuntilanak, pocong,
  *                tuyul and kunang-kunang over a village graveyard, the camera
  *                in a carved teak window crowned with a gunungan
- *  - cowboy-*:   American western ("Last Rodeo"), three looks on one palette:
- *                poster (rope-bordered paper poster), desert (flat illustrated
- *                mesas and cacti) and photo (a real photo graded to the palette)
+ *  - cowboy-*:   American western ("Last Rodeo"), three tones on one palette:
+ *                light (sunset desert, belt-buckle camera frame), dark (night
+ *                under string lights, saloon-sign frame) and neutral (white
+ *                paper, WANTED-poster frame); the couple illustration on all
  */
 export type BoothStartScreenStyle =
   | 'gradient3d'
@@ -399,9 +400,9 @@ export type BoothStartScreenStyle =
   | 'wedding'
   | 'halloween'
   | 'kliwon'
-  | 'cowboy-poster'
-  | 'cowboy-desert'
-  | 'cowboy-photo';
+  | 'cowboy-light'
+  | 'cowboy-dark'
+  | 'cowboy-neutral';
 
 export interface BoothStartScreen {
   style: BoothStartScreenStyle;
@@ -452,19 +453,19 @@ export const BOOTH_START_SCREEN_PRESETS: BoothStartScreenPreset[] = [
     description: 'Indonesian ghosts: a floating kuntilanak, a hopping pocong, a peeking tuyul and kunang-kunang; the live camera in a carved teak window.',
   },
   {
-    id: 'cowboy-poster',
-    label: 'Cowboy · Poster',
-    description: 'Western paper poster: rope border, wood-type names and the live camera in a framed window.',
+    id: 'cowboy-light',
+    label: 'Cowboy · Light',
+    description: 'Sunset desert in apricot and brown; the live camera in a brass belt buckle on a leather strap.',
   },
   {
-    id: 'cowboy-desert',
-    label: 'Cowboy · Desert',
-    description: 'Flat illustrated desert: sun, mesas and cacti in browns, with the camera in an arched window.',
+    id: 'cowboy-dark',
+    label: 'Cowboy · Dark',
+    description: 'Night desert under string lights; the live camera on a hanging saloon sign.',
   },
   {
-    id: 'cowboy-photo',
-    label: 'Cowboy · Photo',
-    description: 'A real photo (set as the background) graded to the palette, with a paper card and a polaroid camera window.',
+    id: 'cowboy-neutral',
+    label: 'Cowboy · Neutral',
+    description: 'White paper, brown lettering and a clay accent; the live camera on a WANTED poster.',
   },
 ];
 
@@ -1204,15 +1205,121 @@ export const BOOTH_THEME_PRESETS: BoothThemePreset[] = [
       bumperAltOuter: '#060C09',
     },
   },
-  ...(['poster', 'desert', 'photo'] as const).map(
-    (variant): BoothThemePreset => ({
-      id: `last-rodeo-${variant}`,
-      label: `Last Rodeo · ${variant[0].toUpperCase()}${variant.slice(1)}`,
-      // Moodboard: cream, khaki brown #64563C (client's colour), darker leather, sand.
-      swatches: ['#F5EFE0', '#64563C', '#4A3F2C', '#E3A56A', '#C97B4A'],
-      backgroundColor: '#F5EFE0',
-      // The start screen paints its own backdrop; the photo look uses the
-      // background image an operator sets (placeholder until the real photo).
+  ...(
+    [
+      {
+        tone: 'light',
+        backgroundColor: '#F5EFE0',
+        swatches: ['#F5EFE0', '#64563C', '#4A3F2C', '#E3A56A', '#C97B4A'],
+        theme: {
+          // Khaki brown #64563C carries text and fills on the cream (6.2:1); apricot + clay add warmth.
+          primary: '#64563C',
+          primaryForeground: '#F5EFE0',
+          secondary: '#4A3F2C',
+          secondaryForeground: '#F5EFE0',
+          tertiary: '#C97B4A',
+          tertiaryForeground: '#2B2418',
+          accent: '#E3A56A',
+          accentForeground: '#2B2418',
+          action: '#64563C',
+          actionForeground: '#F5EFE0',
+          background: '#F5EFE0',
+          foreground: '#64563C',
+          card: '#FBF7EC',
+          cardForeground: '#3F3626',
+          surface: '#EDE4CF',
+          surfaceForeground: '#3F3626',
+          muted: '#B5A98C',
+          mutedForeground: '#3F3626',
+          destructive: '#9B3B2E',
+          destructiveForeground: '#F5EFE0',
+          deep: '#2B2418',
+          bumperInner: '#E3A56A',
+          bumperMid: '#64563C',
+          bumperOuter: '#2B2418',
+          bumperAltInner: '#C97B4A',
+          bumperAltMid: '#64563C',
+          bumperAltOuter: '#2B2418',
+        },
+      },
+      {
+        tone: 'dark',
+        backgroundColor: '#241C14',
+        swatches: ['#241C14', '#64563C', '#3A2E21', '#E3A56A', '#F5EFE0'],
+        theme: {
+          // Night: the client's brown becomes the panel colour (cream on it is 6.2:1), apricot is the glow and the call to action.
+          primary: '#64563C',
+          primaryForeground: '#F5EFE0',
+          secondary: '#4A3F2C',
+          secondaryForeground: '#F5EFE0',
+          tertiary: '#C97B4A',
+          tertiaryForeground: '#1A130D',
+          accent: '#E3A56A',
+          accentForeground: '#1A130D',
+          action: '#E3A56A',
+          actionForeground: '#1A130D',
+          background: '#241C14',
+          foreground: '#F5EFE0',
+          card: '#3A2E21',
+          cardForeground: '#F5EFE0',
+          surface: '#2F251B',
+          surfaceForeground: '#F5EFE0',
+          muted: '#5A4B38',
+          mutedForeground: '#F5EFE0',
+          destructive: '#C25B45',
+          destructiveForeground: '#F5EFE0',
+          deep: '#140F0B',
+          bumperInner: '#C97B4A',
+          bumperMid: '#64563C',
+          bumperOuter: '#140F0B',
+          bumperAltInner: '#E3A56A',
+          bumperAltMid: '#4A3F2C',
+          bumperAltOuter: '#140F0B',
+        },
+      },
+      {
+        tone: 'neutral',
+        backgroundColor: '#FBF8F2',
+        swatches: ['#FBF8F2', '#64563C', '#EDE4CF', '#C97B4A', '#2B2418'],
+        theme: {
+          // White dominant: brown for type and fills, clay as the single accent.
+          primary: '#64563C',
+          primaryForeground: '#FBF8F2',
+          secondary: '#4A3F2C',
+          secondaryForeground: '#FBF8F2',
+          tertiary: '#C97B4A',
+          tertiaryForeground: '#1F1810',
+          accent: '#C97B4A',
+          accentForeground: '#1F1810',
+          action: '#64563C',
+          actionForeground: '#FBF8F2',
+          background: '#FBF8F2',
+          foreground: '#64563C',
+          card: '#FFFFFF',
+          cardForeground: '#3F3626',
+          surface: '#F1EADB',
+          surfaceForeground: '#3F3626',
+          muted: '#CFC5AE',
+          mutedForeground: '#3F3626',
+          destructive: '#9B3B2E',
+          destructiveForeground: '#FBF8F2',
+          deep: '#2B2418',
+          bumperInner: '#C97B4A',
+          bumperMid: '#64563C',
+          bumperOuter: '#2B2418',
+          bumperAltInner: '#EDE4CF',
+          bumperAltMid: '#64563C',
+          bumperAltOuter: '#2B2418',
+        },
+      },
+    ] as const
+  ).map(
+    ({ tone, backgroundColor, swatches, theme }): BoothThemePreset => ({
+      id: `last-rodeo-${tone}`,
+      label: `Last Rodeo · ${tone[0].toUpperCase()}${tone.slice(1)}`,
+      swatches: [...swatches],
+      backgroundColor,
+      // The start screen paints its own backdrop; drop any image an earlier event preset left behind.
       background: { type: 'color' },
       copy: {
         bumperBrand: 'RnY',
@@ -1221,38 +1328,8 @@ export const BOOTH_THEME_PRESETS: BoothThemePreset[] = [
         bumperCaption3: '',
         bumperTapToStart: 'Sentuh untuk mulai',
       },
-      startScreen: { style: `cowboy-${variant}` },
-      theme: {
-        // Khaki brown #64563C carries text and fills on the cream (6.2:1); no bright accent.
-        primary: '#64563C',
-        primaryForeground: '#F5EFE0',
-        secondary: '#4A3F2C',
-        secondaryForeground: '#F5EFE0',
-        // Warm sunset tones (apricot + clay) keep the palette from going flat; the brown stays the anchor.
-        tertiary: '#C97B4A',
-        tertiaryForeground: '#2B2418',
-        accent: '#E3A56A',
-        accentForeground: '#2B2418',
-        action: '#64563C',
-        actionForeground: '#F5EFE0',
-        background: '#F5EFE0',
-        foreground: '#64563C',
-        card: '#FBF7EC',
-        cardForeground: '#3F3626',
-        surface: '#EDE4CF',
-        surfaceForeground: '#3F3626',
-        muted: '#B5A98C',
-        mutedForeground: '#3F3626',
-        destructive: '#9B3B2E',
-        destructiveForeground: '#F5EFE0',
-        deep: '#2B2418',
-        bumperInner: '#E3A56A',
-        bumperMid: '#64563C',
-        bumperOuter: '#2B2418',
-        bumperAltInner: '#C97B4A',
-        bumperAltMid: '#64563C',
-        bumperAltOuter: '#2B2418',
-      },
+      startScreen: { style: `cowboy-${tone}` },
+      theme: { ...theme },
     }),
   ),
 ];

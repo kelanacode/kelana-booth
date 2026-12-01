@@ -392,11 +392,11 @@ export const ContextBumperScreen: React.FC = () => {
           onAdvance={requestStart}
           onOpenPin={openPin}
         />
-      ) : startScreen.style === 'cowboy-poster' ||
-        startScreen.style === 'cowboy-desert' ||
-        startScreen.style === 'cowboy-photo' ? (
+      ) : startScreen.style === 'cowboy-light' ||
+        startScreen.style === 'cowboy-dark' ||
+        startScreen.style === 'cowboy-neutral' ? (
         <CowboyView
-          variant={startScreen.style.slice('cowboy-'.length) as 'poster' | 'desert' | 'photo'}
+          variant={startScreen.style.slice('cowboy-'.length) as 'light' | 'dark' | 'neutral'}
           copy={copy}
           theme={theme}
           photos={PHOTOS}
