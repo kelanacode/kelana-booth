@@ -93,26 +93,34 @@ const Rule: React.FC<{ color: string; width?: string }> = ({ color, width = '34c
   </div>
 );
 
-/** The couple as a single-colour silhouette (hat, blazer and boots; a lace gown and veil), hand in hand. */
-const CoupleSilhouette: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => (
-  <svg viewBox="0 0 200 320" className={className} style={style} aria-hidden="true" fill="currentColor">
-    {/* groom */}
-    <path d="M32 46 C44 54 58 54 66 54 C74 54 88 54 100 46 C96 60 82 62 66 62 C50 62 36 60 32 46Z" />
-    <path d="M50 48 C47 30 54 18 62 18 C64 18 65 24 66 24 C67 24 68 18 70 18 C78 18 85 30 82 48Z" />
-    <ellipse cx="66" cy="70" rx="11" ry="13" />
-    <path d="M40 98 C40 88 52 84 66 84 C80 84 92 88 92 98 L98 176 H34Z" />
-    <path d="M88 92 C100 108 106 140 104 176 L96 176 C98 146 92 120 84 104Z" />
-    <path d="M36 176 H96 L92 306 H73 L66 214 L60 306 H40Z" />
-    <path d="M38 304 H63 V316 H33Z M70 304 H93 L99 316 H67Z" />
-    {/* bride */}
-    <path d="M110 54 C118 64 130 65 140 65 C150 65 162 64 170 54 C167 68 154 70 140 70 C126 70 113 68 110 54Z" />
-    <path d="M127 56 C125 40 131 30 138 30 C140 30 141 34 141 34 C141 34 142 30 144 30 C151 30 157 40 155 56Z" />
-    <ellipse cx="141" cy="78" rx="10.5" ry="12.5" />
-    <path d="M129 76 C119 98 121 116 128 130 L133 100Z M153 76 C163 98 161 116 154 130 L149 100Z" />
-    <path d="M125 100 C128 92 155 92 157 100 L159 130 C168 172 178 262 192 316 H90 C104 262 114 172 123 130Z" />
-    <path d="M155 68 C180 104 190 210 198 304 C182 282 172 206 152 92Z" opacity=".7" />
-    <path d="M125 102 C112 124 104 150 100 174 L94 172 C100 144 112 112 122 98Z" />
-    <circle cx="160" cy="150" r="7" /><circle cx="168" cy="144" r="5.5" /><circle cx="166" cy="156" r="5.5" />
+/** The couple riding a horse, as a single-colour silhouette: the groom in front with the reins, the bride behind with her veil streaming back. */
+const RidingCouple: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => (
+  <svg viewBox="0 0 400 300" className={className} style={style} aria-hidden="true" fill="currentColor">
+    {/* horse: body, neck and head in one outline */}
+    <path d="M104 140 C100 124 104 112 120 108 C150 112 175 120 200 118 C222 116 238 114 250 110 C268 96 288 66 300 48 L298 34 L308 46 C316 50 322 58 326 64 C340 78 352 96 358 106 C362 112 356 120 348 120 C340 120 334 114 328 108 C322 104 316 98 310 100 C304 108 296 120 288 134 C282 146 276 156 270 168 C262 176 240 180 214 180 C190 182 160 182 138 178 C124 172 110 160 104 140Z" />
+    {/* mane and tail */}
+    <path d="M296 52 C284 66 272 88 256 106 L266 108 C280 92 292 72 304 56Z" />
+    <path d="M108 118 C80 122 64 156 62 206 C72 176 84 150 110 140Z" />
+    {/* legs: near fore bent and lifted, far fore, near hind pushing off, far hind reaching */}
+    <path d="M254 156 L278 160 L292 200 L304 246 L314 256 L296 262 L286 250 L272 206 L258 184Z" />
+    <path d="M232 168 L250 170 L254 214 L250 262 L258 284 L236 288 L236 258 L232 210Z" />
+    <path d="M116 150 L146 154 L152 192 L140 226 L142 262 L146 288 L124 288 L124 258 L118 232 L108 196Z" />
+    <path d="M150 160 L172 164 L176 198 L192 240 L204 262 L212 270 L196 274 L182 256 L166 228 L152 202Z" />
+    {/* groom: seated forward, reins in hand */}
+    <path d="M206 116 C204 86 208 62 220 56 C232 52 240 66 238 92 L236 116Z" />
+    <circle cx="224" cy="42" r="11" />
+    <path d="M198 36 C208 44 222 44 224 44 C226 44 240 44 250 36 C246 49 236 49 224 49 C212 49 202 49 198 36Z" />
+    <path d="M210 38 C209 22 216 14 224 14 C232 14 239 22 238 38Z" />
+    <path d="M234 62 C252 72 264 88 272 104 L265 108 C255 94 244 82 230 74Z" />
+    <path d="M210 116 L246 120 L256 152 L248 158 L234 136 L214 128Z" />
+    {/* bride behind him: veil streaming back, gown draped over the horse's flank */}
+    <path d="M150 116 C148 88 152 66 162 60 C172 56 178 68 176 94 L174 116Z" />
+    <circle cx="166" cy="46" r="10" />
+    <path d="M142 40 C152 47 164 47 166 47 C168 47 180 47 190 40 C186 52 176 52 166 52 C156 52 146 52 142 40Z" />
+    <path d="M153 42 C152 27 158 19 166 19 C174 19 180 27 179 42Z" />
+    <path d="M160 36 C130 48 104 80 82 128 C108 104 136 80 164 58Z" opacity=".7" />
+    <path d="M152 112 C142 140 138 166 142 196 C158 208 186 208 192 194 C190 166 186 138 180 112Z" />
+    <path d="M176 74 C188 80 198 90 204 104 L198 106 C190 96 182 88 172 82Z" />
   </svg>
 );
 
@@ -339,15 +347,15 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
     >
       {backdrop}
 
-      {/* the couple, as a quiet tone-on-tone silhouette standing on the horizon */}
-      <CoupleSilhouette
+      {/* the couple riding off on a horse, a tone-on-tone silhouette on the horizon */}
+      <RidingCouple
         className="pointer-events-none absolute"
         style={{
           color: dark ? '#C9A66B' : brown,
-          opacity: dark ? 0.2 : variant === 'neutral' ? 0.11 : 0.15,
-          ...(portrait ? { right: '3cqw', bottom: '3.5cqh', width: '22cqmin' } : { left: '40cqw', bottom: '7cqh', width: '30cqmin' }),
-          WebkitMaskImage: 'linear-gradient(180deg, #000 55%, transparent 100%)',
-          maskImage: 'linear-gradient(180deg, #000 55%, transparent 100%)',
+          opacity: dark ? 0.3 : variant === 'neutral' ? 0.2 : 0.24,
+          ...(portrait
+            ? { right: '3cqw', bottom: '1.6cqh', width: '27cqmin', transform: 'scaleX(-1)' }
+            : { left: '6cqw', bottom: '4.2cqh', width: '30cqmin' }),
         }}
       />
 
@@ -361,11 +369,11 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
         </div>
       ) : (
         <>
-          <div className="absolute left-[6cqw] top-1/2 w-[42cqw] -translate-y-1/2">{lettering}</div>
+          <div className="absolute left-[6cqw] top-[43%] w-[42cqw] -translate-y-1/2">{lettering}</div>
           <div className="absolute right-[9cqw] top-[55%] -translate-y-1/2" style={{ width: frameSize.w, aspectRatio: frameSize.aspect }}>
             {frame}
           </div>
-          <div className="absolute bottom-[5.5cqh] left-[8cqw] z-20">{vendorMark}</div>
+          <div className="absolute bottom-[4.6cqh] left-[58cqw] z-20">{vendorMark}</div>
         </>
       )}
 

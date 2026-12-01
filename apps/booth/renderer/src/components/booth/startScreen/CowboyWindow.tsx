@@ -3,10 +3,10 @@ import { FloralCluster, type RoseTone } from './WeddingRomanceView';
 
 /**
  * The western "window" for the live camera: a weathered-wood frame with a
- * crossbeam, a mounted steer skull on top (bone, softly shaded, with long
- * curved horns) and dried florals around it: pampas, eucalyptus and garden
- * roses. Everything is SVG/CSS, sized in `cqmin` so it scales with the booth
- * screen. The wood and bone are tinted per tone (light, dark, neutral).
+ * crossbeam, a cowboy hat resting on top with a posy in its band, and dried
+ * florals around it: pampas, eucalyptus and garden roses. Everything is
+ * SVG/CSS, sized in `cqmin` so it scales with the booth screen. The wood and
+ * felt are tinted per tone (light, dark, neutral).
  */
 
 export type WindowTone = 'light' | 'dark' | 'neutral';
@@ -14,37 +14,27 @@ export type WindowTone = 'light' | 'dark' | 'neutral';
 interface Finish {
   /** Wood: highlight, base, shadow. */
   wood: [string, string, string];
-  /** Bone: highlight, base, shadow. */
-  bone: [string, string, string];
   /** Hardware (nails, brackets). */
   metal: string;
   /** Pampas plume colours. */
   pampas: [string, string];
-  /** The dark of eye sockets and the cavities. */
-  socket: string;
 }
 
 const FINISH: Record<WindowTone, Finish> = {
   light: {
     wood: ['#CDBB9E', '#A8957A', '#6F5F49'],
-    bone: ['#FBF5E6', '#E9DEC6', '#B9A988'],
     metal: '#B08D57',
     pampas: ['#F1E4C8', '#D8C096'],
-    socket: '#4A3E30',
   },
   dark: {
     wood: ['#5A4331', '#3A2A1E', '#1E140D'],
-    bone: ['#F2E8D2', '#DDCFB0', '#A2916F'],
     metal: '#C9A66B',
     pampas: ['#EBD9B4', '#C8A56E'],
-    socket: '#150F0A',
   },
   neutral: {
     wood: ['#EFE7D8', '#D9CDB6', '#A89A80'],
-    bone: ['#FFFDF6', '#EFE7D6', '#C7BA9C'],
     metal: '#B08D57',
     pampas: ['#F6EAD0', '#E0CBA0'],
-    socket: '#5A4E3E',
   },
 };
 
@@ -54,64 +44,45 @@ const ROSES: RoseTone[] = [
   { light: '#FFF3DA', base: '#E3C79A', edge: '#A88150' },
 ];
 
-/** A longhorn steer skull, front view, with the horns sweeping out and up. */
-export const SteerSkull: React.FC<{ tone: WindowTone; className?: string; style?: React.CSSProperties }> = ({ tone, className, style }) => {
+/** A cowboy hat resting on the beam: shaded felt, a ribbon band and a small rose-and-eucalyptus posy. */
+export const BeamHat: React.FC<{ tone: WindowTone; className?: string; style?: React.CSSProperties }> = ({ tone, className, style }) => {
   const id = useId().replace(/:/g, '');
-  const f = FINISH[tone];
-  const horn = (
-    <g>
-      <path
-        d="M118 40 C86 30 54 38 30 22 C20 16 12 8 8 2 C14 14 24 24 34 30 C58 46 90 48 118 56 Z"
-        fill={`url(#${id}h)`}
-      />
-      <path d="M116 42 C88 36 60 42 34 30" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M118 56 C92 50 62 48 34 30" fill="none" stroke={f.bone[2]} strokeOpacity=".7" strokeWidth="1.4" strokeLinecap="round" />
-    </g>
-  );
+  const felt: Record<WindowTone, [string, string, string]> = {
+    light: ['#EBDDC0', '#CDB68F', '#8E7650'],
+    dark: ['#8A6C4C', '#5E4630', '#2E2015'],
+    neutral: ['#FBF4E4', '#E6DABF', '#B7A683'],
+  };
+  const c = felt[tone];
+  const band = tone === 'dark' ? '#C9A66B' : '#64563C';
   return (
-    <svg viewBox="0 0 300 170" className={className} style={style} aria-hidden="true">
+    <svg viewBox="0 0 300 150" className={className} style={style} aria-hidden="true">
       <defs>
+        <linearGradient id={`${id}c`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={c[0]} />
+          <stop offset=".5" stopColor={c[1]} />
+          <stop offset="1" stopColor={c[2]} />
+        </linearGradient>
         <linearGradient id={`${id}b`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor={f.bone[0]} />
-          <stop offset=".45" stopColor={f.bone[1]} />
-          <stop offset="1" stopColor={f.bone[2]} />
+          <stop offset="0" stopColor={c[2]} />
+          <stop offset=".28" stopColor={c[0]} />
+          <stop offset=".62" stopColor={c[1]} />
+          <stop offset="1" stopColor={c[2]} />
         </linearGradient>
-        <linearGradient id={`${id}h`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor={f.bone[2]} />
-          <stop offset=".5" stopColor={f.bone[1]} />
-          <stop offset="1" stopColor={f.bone[0]} />
-        </linearGradient>
-        <radialGradient id={`${id}s`} cx=".5" cy=".4" r=".7">
-          <stop offset="0" stopColor={f.socket} />
-          <stop offset="1" stopColor="#000" />
-        </radialGradient>
-        <filter id={`${id}d`} x="-10%" y="-10%" width="120%" height="130%">
+        <filter id={`${id}d`} x="-10%" y="-10%" width="120%" height="140%">
           <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#000" floodOpacity=".4" />
         </filter>
       </defs>
       <g filter={`url(#${id}d)`}>
-        {/* left horn, right horn mirrored */}
-        {horn}
-        <g transform="translate(300 0) scale(-1 1)">{horn}</g>
-        {/* skull */}
-        <path
-          d="M150 14 C128 14 112 28 110 50 C108 66 114 80 120 92 C124 104 126 118 132 132 C136 142 144 150 150 150 C156 150 164 142 168 132 C174 118 176 104 180 92 C186 80 192 66 190 50 C188 28 172 14 150 14Z"
-          fill={`url(#${id}b)`}
-        />
-        {/* brow ridge + cheek shading */}
-        <path d="M118 48 C130 40 170 40 182 48" fill="none" stroke={f.bone[2]} strokeOpacity=".55" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M122 90 C126 108 130 126 138 140 M178 90 C174 108 170 126 162 140" fill="none" stroke={f.bone[2]} strokeOpacity=".45" strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M150 22 V44" stroke={f.bone[2]} strokeOpacity=".5" strokeWidth="1.4" strokeLinecap="round" />
-        <path d="M134 22 C128 30 124 40 124 46" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="3" strokeLinecap="round" />
-        {/* eye sockets */}
-        <ellipse cx="130" cy="64" rx="10.5" ry="13.5" transform="rotate(-8 130 64)" fill={`url(#${id}s)`} />
-        <ellipse cx="170" cy="64" rx="10.5" ry="13.5" transform="rotate(8 170 64)" fill={`url(#${id}s)`} />
-        {/* nasal opening + nostrils */}
-        <path d="M150 88 C143 98 142 108 146 114 H154 C158 108 157 98 150 88Z" fill={`url(#${id}s)`} />
-        <ellipse cx="143" cy="132" rx="4" ry="6" fill={f.socket} opacity=".9" />
-        <ellipse cx="157" cy="132" rx="4" ry="6" fill={f.socket} opacity=".9" />
-        {/* a hairline crack for character */}
-        <path d="M168 24 C164 30 166 36 162 42" fill="none" stroke={f.bone[2]} strokeOpacity=".6" strokeWidth="1" strokeLinecap="round" />
+        {/* brim: rolled up at the sides, shadowed under the crown */}
+        <path d="M8 84 C26 130 90 138 150 138 C210 138 274 130 292 84 C296 134 220 150 150 150 C80 150 4 134 8 84Z" fill={c[2]} opacity=".55" />
+        <path d="M6 80 C24 120 90 126 150 126 C210 126 276 120 294 80 C298 128 222 142 150 142 C78 142 2 128 6 80Z" fill={`url(#${id}b)`} />
+        {/* crown with a cattleman crease */}
+        <path d="M76 120 C64 70 78 22 116 20 C130 19 138 38 150 38 C162 38 170 19 184 20 C222 22 236 70 224 120Z" fill={`url(#${id}c)`} />
+        <path d="M116 20 C108 52 108 88 112 118 M184 20 C192 52 192 88 188 118" stroke="#000" strokeOpacity=".16" strokeWidth="2.4" fill="none" />
+        <path d="M92 104 C86 74 92 44 112 30" stroke="#fff" strokeOpacity=".5" strokeWidth="4" fill="none" strokeLinecap="round" />
+        {/* ribbon band */}
+        <path d="M75 100 H225 L223 120 H77Z" fill={band} />
+        <path d="M75 100 H225" stroke="#fff" strokeOpacity=".3" strokeWidth="1.4" />
       </g>
     </svg>
   );
@@ -220,8 +191,9 @@ export const RustWindow: React.FC<{
       {/* pampas behind the skull and the roses */}
       <PampasSpray tone={tone} className="pointer-events-none absolute" style={{ left: '-13%', top: '-30%', width: '34%', transform: 'rotate(-14deg)' }} />
       <PampasSpray tone={tone} flip className="pointer-events-none absolute" style={{ right: '-13%', top: '-30%', width: '34%', transform: 'rotate(14deg)' }} />
-      {/* the skull, centred on the beam */}
-      <SteerSkull tone={tone} className="pointer-events-none absolute left-1/2" style={{ top: '-37.5%', width: '58%', transform: 'translateX(-50%)' }} />
+      {/* a cowboy hat resting on the beam, a small posy tucked into its band */}
+      <BeamHat tone={tone} className="pointer-events-none absolute left-1/2" style={{ top: '-37%', width: '50%', transform: 'translateX(-50%) rotate(-2deg)' }} />
+      <FloralCluster tones={ROSES} className="pointer-events-none absolute" style={{ left: '50%', top: '-17%', width: '17%', transform: 'translateX(18%) rotate(8deg)' }} />
       {/* florals tucked at the beam ends and one low corner */}
       <FloralCluster tones={ROSES} className="pointer-events-none absolute" style={{ left: '-17%', top: '-14%', width: '38%', transform: 'rotate(-18deg)' }} />
       <FloralCluster tones={ROSES} flip className="pointer-events-none absolute" style={{ right: '-17%', top: '-14%', width: '38%', transform: 'rotate(18deg)' }} />
