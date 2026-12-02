@@ -4,8 +4,8 @@ D = os.path.dirname(os.path.abspath(__file__))
 rider = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(D, '..', '..', '..', 'apps', 'booth', 'renderer', 'public', 'art', 'rider-ink.png'), 'rb').read()).decode()
 # geometry in mm on the 335 x 489 bleed page
 PW, PH = 426, 600
-HX, HY, HW, HH, HR = 58, 134, 310, 328, 5
-BAN_T, BAN_B = 462, 568
+HX, HY, HW, HH, HR = 58, 134, 310, 346, 5
+BAN_T, BAN_B = 480, 568
 CAC = '<rect x="24" y="8" width="13" height="108" rx="6.5"/><path d="M24 70 H14 a5 5 0 0 1 -5 -5 V44 a6 6 0 0 1 12 0 V58 H24z"/><path d="M37 56 H47 a5 5 0 0 0 5 -5 V30 a6 6 0 0 0 -12 0 V44 H37z"/>'
 
 def cactus_svg(left, top, w, h):
@@ -45,10 +45,10 @@ html = f'''<!doctype html><html lang="id"><head><meta charset="utf-8"><title>WAN
 .hole{{left:{HX}mm;top:{HY}mm;width:{HW}mm;height:{HH}mm;border-radius:{HR}mm {HR}mm 0 0}}
 .holePaper{{background:var(--paper)}}.holePreview{{background:linear-gradient(180deg,#8FA67C,#5E7352);box-shadow:inset 0 0 14mm rgba(0,0,0,.45)}}
 .holeCut{{border:.4mm dashed #e6007e;background:transparent}}.holeLabel{{color:#fff;font-family:'Special Elite',monospace;font-size:9mm;letter-spacing:2.4mm;text-align:center;padding-top:110mm;opacity:.85}}
-.banner{{left:18mm;right:18mm;top:{BAN_T}mm;height:{BAN_B-BAN_T}mm;background:linear-gradient(180deg,#A93431,#8B2624);box-shadow:inset 0 0 10mm rgba(60,10,10,.55)}}
+.banner{{left:14.5mm;right:14.5mm;top:{BAN_T}mm;height:{PH-14.5-BAN_T}mm;background:linear-gradient(180deg,#A93431,#8B2624);box-shadow:inset 0 0 10mm rgba(60,10,10,.55)}}
 .banner::before{{content:'';position:absolute;left:2.4mm;right:2.4mm;top:2.4mm;bottom:2.4mm;border:.6mm solid rgba(244,226,184,.55)}}
-.reward{{left:0;right:0;top:{BAN_T+9}mm;text-align:center;font-family:'Alfa Slab One',serif;font-size:46mm;line-height:1;color:var(--cream);letter-spacing:1.2mm;text-shadow:1mm 1mm 0 rgba(60,10,10,.55)}}
-.rsub{{left:0;right:0;top:{BAN_T+66}mm;text-align:center;font-family:'Playfair Display',serif;font-weight:700;font-size:20mm;letter-spacing:1.4mm;color:var(--cream)}}
+.reward{{left:0;right:0;top:{BAN_T+12}mm;text-align:center;font-family:'Alfa Slab One',serif;font-size:46mm;line-height:1;color:var(--cream);letter-spacing:1.2mm;text-shadow:1mm 1mm 0 rgba(60,10,10,.55)}}
+.rsub{{left:0;right:0;top:{BAN_T+71}mm;text-align:center;font-family:'Playfair Display',serif;font-weight:700;font-size:20mm;letter-spacing:1.4mm;color:var(--cream)}}
 .rsub::before,.rsub::after{{content:'';display:inline-block;width:34mm;height:.7mm;background:var(--cream);vertical-align:middle;margin:0 8mm;opacity:.8}}
 .canyon{{top:{BAN_T-92}mm;height:92mm}}
 .cutSheet{{background:#fff}}.guide{{border:.25mm solid #00aeef}}.cutText{{font-family:'Special Elite',monospace;font-size:5.2mm;color:#333}}
@@ -63,8 +63,8 @@ html = f'''<!doctype html><html lang="id"><head><meta charset="utf-8"><title>WAN
 <svg class="abs canyon" style="right:19mm;width:{HX-19-5}mm;transform:scaleX(-1)" viewBox="0 0 40 80" preserveAspectRatio="none"><path d="M0 80 V34 L8 30 L11 12 L24 10 L27 36 L40 40 V80Z" fill="#B24A2C"/><path d="M0 80 V54 L12 52 L16 38 L28 38 L31 58 L40 60 V80Z" fill="#D2713B"/><path d="M0 80 V68 L40 64 V80Z" fill="#E59A4E"/></svg>
 <div class="abs holeFrame"></div><div class="abs hole holePaper" id="hole"></div>
 <div class="abs banner"></div>
-{cactus_svg(22, BAN_T-14, 68, 116)}
-<div class="abs" style="right:26mm;top:{BAN_T-6}mm;height:66mm;aspect-ratio:1103/1030;background:#F4E2B8;-webkit-mask:url({rider}) center/100% 100% no-repeat;mask:url({rider}) center/100% 100% no-repeat;transform:scaleX(-1)"></div>
+{cactus_svg(22, BAN_T-12, 68, 116)}
+<div class="abs" style="right:26mm;top:{BAN_T-2}mm;height:66mm;aspect-ratio:1103/1030;background:#F4E2B8;-webkit-mask:url({rider}) center/100% 100% no-repeat;mask:url({rider}) center/100% 100% no-repeat;transform:scaleX(-1)"></div>
 <div class="abs reward">REWARD</div><div class="abs rsub">$1000</div>
 </div>
 <div class="sheet cutSheet" id="cut" style="display:none">
