@@ -47,8 +47,8 @@ html = f'''<!doctype html><html lang="id"><head><meta charset="utf-8"><title>WAN
 .holeCut{{border:.4mm dashed #e6007e;background:transparent}}.holeLabel{{color:#fff;font-family:'Special Elite',monospace;font-size:9mm;letter-spacing:2.4mm;text-align:center;padding-top:110mm;opacity:.85}}
 .banner{{left:14.5mm;right:14.5mm;top:{BAN_T}mm;height:{PH-14.5-BAN_T}mm;background:linear-gradient(180deg,#A93431,#8B2624);box-shadow:inset 0 0 10mm rgba(60,10,10,.55)}}
 .banner::before{{content:'';position:absolute;left:2.4mm;right:2.4mm;top:2.4mm;bottom:2.4mm;border:.6mm solid rgba(244,226,184,.55)}}
-.reward{{left:0;right:0;top:{BAN_T+16}mm;text-align:center;font-family:'Alfa Slab One',serif;font-size:40mm;line-height:1;color:var(--cream);letter-spacing:1.2mm;text-shadow:1mm 1mm 0 rgba(60,10,10,.55)}}
-.rsub{{left:0;right:0;top:{BAN_T+71}mm;text-align:center;font-family:'Playfair Display',serif;font-weight:700;font-size:20mm;letter-spacing:1.4mm;color:var(--cream)}}
+.reward{{left:0;right:0;top:{BAN_T+20}mm;text-align:center;font-family:'Alfa Slab One',serif;font-size:40mm;line-height:1;color:var(--cream);letter-spacing:1.2mm;text-shadow:1mm 1mm 0 rgba(60,10,10,.55)}}
+.rsub{{left:0;right:0;top:{BAN_T+58}mm;text-align:center;font-family:'Playfair Display',serif;font-weight:700;font-size:20mm;letter-spacing:1.4mm;color:var(--cream)}}
 .rsub::before,.rsub::after{{content:'';display:inline-block;width:34mm;height:.7mm;background:var(--cream);vertical-align:middle;margin:0 8mm;opacity:.8}}
 .canyon{{top:{BAN_T-92}mm;height:92mm}}
 .cutSheet{{background:#fff}}.guide{{border:.25mm solid #00aeef}}.cutText{{font-family:'Special Elite',monospace;font-size:5.2mm;color:#333}}
