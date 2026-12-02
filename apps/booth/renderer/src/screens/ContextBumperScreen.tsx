@@ -11,8 +11,7 @@ import StartCameraFeed from '../components/booth/startScreen/StartCameraFeed';
 import WeddingRomanceView from '../components/booth/startScreen/WeddingRomanceView';
 import HauntedNightView from '../components/booth/startScreen/HauntedNightView';
 import KliwonNightView from '../components/booth/startScreen/KliwonNightView';
-import CowboyView from '../components/booth/startScreen/CowboyView';
-import CowboyFlatView from '../components/booth/startScreen/CowboyFlatView';
+import RodeoView, { type RodeoVariant } from '../components/booth/startScreen/RodeoView';
 import QueuePanel from '../components/booth/QueuePanel';
 import { skipQueueTicket, useQueueState } from '../lib/queue';
 
@@ -393,23 +392,9 @@ export const ContextBumperScreen: React.FC = () => {
           onAdvance={requestStart}
           onOpenPin={openPin}
         />
-      ) : startScreen.style === 'cowboy-poster' ||
-        startScreen.style === 'cowboy-desert' ||
-        startScreen.style === 'cowboy-photo' ? (
-        <CowboyFlatView
-          variant={startScreen.style.slice('cowboy-'.length) as 'poster' | 'desert' | 'photo'}
-          copy={copy}
-          theme={theme}
-          cameraFeed={<StartCameraFeed />}
-          background={background}
-          onAdvance={requestStart}
-          onOpenPin={openPin}
-        />
-      ) : startScreen.style === 'cowboy-light' ||
-        startScreen.style === 'cowboy-dark' ||
-        startScreen.style === 'cowboy-neutral' ? (
-        <CowboyView
-          variant={startScreen.style.slice('cowboy-'.length) as 'light' | 'dark' | 'neutral'}
+      ) : startScreen.style.startsWith('cowboy-') ? (
+        <RodeoView
+          variant={startScreen.style.slice('cowboy-'.length) as RodeoVariant}
           copy={copy}
           theme={theme}
           cameraFeed={<StartCameraFeed />}
