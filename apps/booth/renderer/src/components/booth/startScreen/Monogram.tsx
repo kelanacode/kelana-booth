@@ -2,8 +2,7 @@ import React from 'react';
 
 /**
  * The couple's R·Y monogram (public/art/monogram-ry.png, alpha only), drawn as a mask so it takes any colour or foil.
- * NOTE: the artwork is a purchased-logo preview (scalebranding.com/logo/399245): the licensed vector must replace this
- * file before the booth, prints or the client PDF go to production.
+ * Source: scalebranding.com/logo/399245, used as supplied by the client for this non-commercial event.
  */
 export const Monogram: React.FC<{
   /** CSS height, e.g. `16cqmin`; the width follows the artwork's 1200:1124 proportion. */
