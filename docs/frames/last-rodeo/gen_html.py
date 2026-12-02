@@ -195,7 +195,7 @@ b += el('base', f'left:26px;right:26px;top:1696px;height:42px;background:{INK};d
                 f"color:#F0E2B8;font-family:'Special Elite',monospace;font-size:21px;letter-spacing:3px", '★ REWARD: SELAMANYA BERSAMA ★')
 frames.append(dict(id=2, name='Wanted Times', html=page(b, '#D3B97B'), slots=slots))
 
-# ---------------------------------------------------------------- 3. SUNSET RODEO (dusk sky, bulbs, mesas, windmill, rider)
+# ---------------------------------------------------------------- 3. SUNSET RODEO (dusk sky, bulbs, mesas, barrels, rider)
 slots = sl3(214, 388, 26)
 CAC = '<rect x="24" y="8" width="13" height="108" rx="6.5"/><path d="M24 70 H14 a5 5 0 0 1 -5 -5 V44 a6 6 0 0 1 12 0 V58 H24z"/><path d="M37 56 H47 a5 5 0 0 0 5 -5 V30 a6 6 0 0 0 -12 0 V44 H37z"/>'
 import math
@@ -210,7 +210,11 @@ for i in range(13):
 bulb_wire = 'M-6 22 Q 300 74 606 22'
 fence = ''.join(f'<rect x="{x}" y="{1686-(i%2)*4}" width="7" height="58" rx="2" fill="#1B0818"/>' for i, x in enumerate(range(14, 600, 58)))
 grass = ''.join(f'<path d="M{x} 1766 q-5 -20 -9 -26 M{x} 1766 q2 -22 3 -32 M{x} 1766 q6 -16 12 -22" fill="none" stroke="#1B0818" stroke-width="2.4" stroke-linecap="round"/>' for x in range(10, 600, 36))
-blades = ''.join(f'<rect x="496" y="1506" width="6" height="46" transform="rotate({i*30} 499 1552)" fill="#2A0F26"/>' for i in range(12))
+def barrel(x, y, w=62, h=80):
+    return (f'<path d="M{x+5} {y} C{x-4} {y+22} {x-4} {y+56} {x+5} {y+h} H{x+w-5} C{x+w+4} {y+56} {x+w+4} {y+22} {x+w-5} {y} Z" fill="#2A0F26"/>'
+            f'<path d="M{x-1} {y+18} Q{x+w/2} {y+26} {x+w+1} {y+18} M{x-1} {y+h-18} Q{x+w/2} {y+h-10} {x+w+1} {y+h-18}" fill="none" stroke="#6A2E55" stroke-width="3.4"/>'
+            f'<ellipse cx="{x+w/2}" cy="{y}" rx="{w/2-4}" ry="5" fill="#5A2548"/>')
+barrels = barrel(150, 1606) + barrel(214, 1606) + barrel(182, 1528)
 scene = f"""<svg class="a base" style="left:0;top:0" width="600" height="1800" viewBox="0 0 600 1800"><defs>
 <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F2152"/><stop offset=".14" stop-color="#5A2A5E"/><stop offset=".4" stop-color="#B8514F"/><stop offset=".66" stop-color="#F08C45"/><stop offset=".82" stop-color="#FBC878"/><stop offset=".9" stop-color="#FFE2A0"/></linearGradient>
 <radialGradient id="sn"><stop offset="0" stop-color="#FFFBE6"/><stop offset=".35" stop-color="#FFE9A8"/><stop offset=".62" stop-color="#FFC067" stop-opacity=".7"/><stop offset="1" stop-color="#FF9A3C" stop-opacity="0"/></radialGradient>
@@ -226,8 +230,7 @@ scene = f"""<svg class="a base" style="left:0;top:0" width="600" height="1800" v
 <g transform="translate(0 -46)"><path d="M0 1612 L0 1560 L60 1556 L84 1530 L196 1528 L220 1558 L330 1562 L352 1546 L440 1544 L464 1570 L600 1574 V1630Z" fill="#B5506A" opacity=".85"/>
 <path d="M0 1640 L0 1598 L110 1594 L140 1572 L250 1570 L276 1598 L400 1604 L440 1640 L520 1620 L560 1600 L600 1602 V1660Z" fill="#8A3A58"/>
 <path d="M0 1676 C120 1654 240 1664 360 1674 S520 1668 600 1654 V1800 H0Z" fill="#552245"/>
-<g fill="#2A0F26"><polygon points="490,1700 508,1700 504,1560 494,1560"/><rect x="482" y="1696" width="34" height="6"/><polygon points="499,1552 548,1544 548,1562"/>{blades}<circle cx="499" cy="1552" r="6"/>
-<g transform="translate(36 1560) scale(1.5)">{CAC}</g><g transform="translate(110 1620) scale(.9)">{CAC}</g><g transform="translate(548 1590) scale(1.1)">{CAC}</g></g></g>
+<g fill="#2A0F26">{barrels}<g transform="translate(36 1560) scale(1.5)">{CAC}</g><g transform="translate(110 1620) scale(.9)">{CAC}</g><g transform="translate(548 1590) scale(1.1)">{CAC}</g></g></g>
 <path d="M0 1700 C150 1684 300 1706 600 1688 V1800 H0Z" fill="url(#gr)"/>
 {grass}
 <g fill="#FFD9A0">{''.join(f'<circle cx="{(i*79+40)%600}" cy="{1560+(i*37)%160}" r="{2+(i%3)}" opacity=".6"/>' for i in range(10))}</g>

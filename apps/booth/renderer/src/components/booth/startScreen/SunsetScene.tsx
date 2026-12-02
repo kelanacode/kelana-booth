@@ -2,7 +2,7 @@ import React from 'react';
 
 /**
  * The living desert sunset behind the "Sunset Rodeo" start screen: a dusk sky with stars, a slowly turning sun halo,
- * drifting clouds and birds, three layers of mesas, a windmill with turning blades, saguaros, a fence, a tumbleweed,
+ * drifting clouds and birds, three layers of mesas, a stack of barrels and a wagon wheel, saguaros, a fence, a tumbleweed,
  * dust motes and the couple riding across the horizon. Everything moves with CSS only (pb-sr-* keyframes in index.css).
  */
 
@@ -23,6 +23,16 @@ const stars = Array.from({ length: 34 }, (_, i) => {
 const motes = Array.from({ length: 16 }, (_, i) => ({ x: (i * 101 + 40) % 1600, y: 640 + ((i * 53) % 220), d: (i % 8) * 1.3, s: 3 + (i % 3) * 1.4 }));
 
 const posts = Array.from({ length: 9 }, (_, i) => 30 + i * 74);
+
+/** One whiskey barrel (84 x 104) with its hoops and a lit top. */
+const Barrel: React.FC<{ x: number; y: number }> = ({ x, y }) => (
+  <g>
+    <path d={`M${x + 6} ${y} C${x - 6} ${y + 30} ${x - 6} ${y + 74} ${x + 6} ${y + 104} H${x + 78} C${x + 90} ${y + 74} ${x + 90} ${y + 30} ${x + 78} ${y} Z`} fill="#2A0F26" />
+    <path d={`M${x - 2} ${y + 24} Q${x + 42} ${y + 34} ${x + 86} ${y + 24} M${x - 2} ${y + 80} Q${x + 42} ${y + 90} ${x + 86} ${y + 80}`} fill="none" stroke="#6A2E55" strokeWidth="4" />
+    <path d={`M${x + 24} ${y + 6} V${y + 100} M${x + 42} ${y + 8} V${y + 102} M${x + 60} ${y + 6} V${y + 100}`} stroke="#5A2548" strokeWidth="1.6" opacity=".6" />
+    <ellipse cx={x + 42} cy={y} rx="36" ry="7" fill="#5A2548" />
+  </g>
+);
 
 const Wing: React.FC<{ x: number; y: number; delay: number; scale?: number }> = ({ x, y, delay, scale = 1 }) => (
   <g transform={`translate(${x} ${y}) scale(${scale})`}>
@@ -106,16 +116,17 @@ export const SunsetScene: React.FC<{ portrait?: boolean }> = ({ portrait = false
       <path d="M0 672 L0 618 L180 612 L232 576 L402 574 L446 618 L650 628 L720 672 L1000 672 L1060 626 L1240 620 L1292 586 L1470 584 L1512 624 L1600 628 L1600 672Z" fill="#8A3A58" />
       <path d="M0 740 C200 704 380 712 560 728 S900 748 1100 724 S1450 702 1600 730 V900 H0Z" fill="#552245" />
 
-      {/* windmill */}
-      <g fill="#2A0F26" stroke="#2A0F26">
-        <polygon points="1316,742 1344,742 1336,590 1324,590" />
-        <rect x="1300" y="738" width="60" height="8" />
-        <polygon points="1330,586 1420,574 1420,602" opacity=".95" />
-        <g className="pb-sr-blades" style={{ transformOrigin: '1330px 584px' }}>
-          {Array.from({ length: 12 }, (_, i) => (
-            <rect key={i} x="1326" y="520" width="8" height="64" transform={`rotate(${i * 30} 1330 584)`} />
+      {/* a stack of whiskey barrels with a wagon wheel leaning on them */}
+      <g>
+        <Barrel x={1262} y={640} />
+        <Barrel x={1352} y={640} />
+        <Barrel x={1307} y={540} />
+        <g transform="translate(1196 698)" fill="none" stroke="#2A0F26" strokeWidth="5">
+          <circle r="46" />
+          <circle r="9" fill="#2A0F26" />
+          {Array.from({ length: 8 }, (_, i) => (
+            <line key={i} x1="0" y1="0" x2="0" y2="-46" transform={`rotate(${i * 45})`} strokeWidth="4" />
           ))}
-          <circle cx="1330" cy="584" r="9" />
         </g>
       </g>
 
