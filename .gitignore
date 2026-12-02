@@ -41,3 +41,9 @@ pnpm-debug.log*
 .gemini/
 .system_generated/
 scratch/
+
+# Generated client deliverables (rendered on demand; not part of the app)
+docs/frames/last-rodeo/export/
+docs/last-rodeo-options.pdf
+docs/props/wanted-reward/*.pdf
+docs/props/wanted-reward/*.jpg

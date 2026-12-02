@@ -4,7 +4,8 @@ import json, os, sys
 from PIL import Image, ImageDraw, ImageChops, ImageFont
 
 D = os.path.dirname(os.path.abspath(__file__))
-i = int(sys.argv[1]) if len(sys.argv) > 1 else 3
+i = int([a for a in sys.argv[1:] if not a.startswith('--')][0]) if len([a for a in sys.argv[1:] if not a.startswith('--')]) else 3
+NUMBERS = '--numbers' in sys.argv   # slot numbers are off by default: the colour-coded file is meant for the booth
 F = 2                       # render scale: strip 600 x 1800 css px -> 1200 x 3600 px
 SS = 4                      # supersampling for the hole mask
 SW, H = 600 * F, 1800 * F
@@ -33,7 +34,7 @@ def sheet_of(strip):
 final = sheet_of(base)
 final.save(f'{D}/export/last-rodeo-{slug}-2400x3600.png', optimize=True)
 
-# slots coloured: one flat colour per slot number, numbered, so the six positions are obvious
+# slots coloured: one flat colour per slot (optionally numbered with --numbers)
 cols = [(255, 0, 170), (0, 200, 255), (255, 200, 0)]
 under = Image.new('RGBA', (SW * 2, H), (255, 255, 255, 255))
 ud = ImageDraw.Draw(under)
@@ -45,7 +46,8 @@ for n, ox in enumerate((0, SW)):
     for k, s in enumerate(spec['slots']):
         x0, y0, x1, y1 = s['x'] * F + ox, s['y'] * F, (s['x'] + s['width']) * F + ox, (s['y'] + s['height']) * F
         ud.rectangle([x0, y0, x1 - 1, y1 - 1], fill=cols[k] + (255,))
-        ud.text(((x0 + x1) / 2, (y0 + y1) / 2), str(n * 3 + k + 1), fill=(255, 255, 255, 255), font=font, anchor='mm')
+        if NUMBERS:
+            ud.text(((x0 + x1) / 2, (y0 + y1) / 2), str(n * 3 + k + 1), fill=(255, 255, 255, 255), font=font, anchor='mm')
 under.alpha_composite(final)
 under.convert('RGB').save(f'{D}/export/last-rodeo-{slug}-2400x3600-slots-colored.png', optimize=True)
 print(final.size, [(s['x'] * F, s['y'] * F, s['width'] * F, s['height'] * F) for s in spec['slots']])
