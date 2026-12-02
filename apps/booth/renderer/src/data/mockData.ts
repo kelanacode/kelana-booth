@@ -1,4 +1,5 @@
 import { LayoutConfig, FrameConfig } from '@photo-booth/types';
+import { LAST_RODEO_FRAMES } from './lastRodeoFrames';
 
 const publicAsset = (path: string) => `${import.meta.env.DEV ? '/' : import.meta.env.BASE_URL}${path}`;
 
@@ -137,6 +138,7 @@ export const MOCK_LAYOUTS: LayoutConfig[] = [
 ];
 
 export const MOCK_FRAMES: FrameConfig[] = [
+  ...LAST_RODEO_FRAMES,
   {
     id: 'frame-static-3-photo',
     name: 'Biru Culture',
