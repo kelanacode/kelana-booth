@@ -158,6 +158,18 @@ function createWindow() {
     autoHideMenuBar: true,
   });
 
+  mainWindow.webContents.on('did-fail-load', (_event, code, description, url) => {
+    console.error(`[electron] Renderer load failed (${code}): ${description} — ${url}`);
+  });
+  mainWindow.webContents.on('console-message', (_event, level, message, line, sourceId) => {
+    if (level >= 2) {
+      console.error(`[renderer] ${message} (${sourceId}:${line})`);
+    }
+  });
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    console.error(`[electron] Renderer process exited: ${details.reason} (exit ${details.exitCode})`);
+  });
+
   if (isDev) {
     mainWindow.loadURL(`http://localhost:${rendererPort}`);
     // A fullscreen window cannot dock DevTools, so `openDevTools()` makes
