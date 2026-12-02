@@ -473,13 +473,13 @@ export const RodeoView: React.FC<RodeoViewProps> = ({ variant, copy, cameraFeed,
       {backdrop[variant]}
 
       {portrait ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-[4cqh] px-[6cqw] pb-[4cqh]" style={{ paddingTop: variant === 'wanted' ? '24cqw' : '5cqh' }}>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-[4cqh] px-[6cqw]" style={{ paddingTop: variant === 'wanted' ? '24cqw' : '5cqh', paddingBottom: variant === 'sunset' ? '17cqh' : '4cqh' }}>
           <div className="relative shrink-0" style={{ width: camW, aspectRatio: '4 / 3.2' }}>{frame[variant]}</div>
           <div className={sheriffPortrait ? 'mt-[4cqmin]' : ''}>{lettering[variant]}</div>
         </div>
       ) : (
         <>
-          <div className="absolute top-1/2 -translate-y-1/2" style={{ left: lettersLeft, width: '42cqw', marginTop: variant === 'wanted' ? '14cqh' : 0 }}>
+          <div className="absolute top-1/2 -translate-y-1/2" style={{ left: lettersLeft, width: variant === 'sunset' ? '38cqw' : '42cqw', marginTop: variant === 'wanted' ? '14cqh' : 0 }}>
             <div className="flex justify-center">{lettering[variant]}</div>
           </div>
           <div className="absolute right-[7cqw] top-1/2 -translate-y-1/2" style={{ width: camW, aspectRatio: '4 / 3.2', marginTop: variant === 'wanted' ? '14cqh' : variant === 'sheriff' ? '-2cqh' : variant === 'sunset' ? '-7cqh' : 0 }}>

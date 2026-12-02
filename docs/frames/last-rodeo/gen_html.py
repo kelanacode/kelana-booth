@@ -166,10 +166,10 @@ b += mono(78, 150, GOLDG)
 b += ''.join(gold_frame(s) for s in slots)
 b += horseshoe(78, 1530, 0.9, -18) + nail(24, 24) + nail(576, 24)
 b += parchment(1556, 244)
-b += text('LAST RODEO', 1578, 66, 'rye', '#4A2514', 'letter-spacing:1px;text-shadow:1px 1px 0 rgba(255,245,215,.6)')
-b += text('RALE &amp; YODI', 1654, 30, 'osw', '#4A2514', 'letter-spacing:7px')
-b += text('6 NOVEMBER 2026', 1696, 22, 'cls', '#4A2514', 'letter-spacing:3px')
-b += text(IG, 1736, 21, 'cls', '#6B4622', 'letter-spacing:1px')
+b += text('LAST RODEO', 1570, 66, 'rye', '#4A2514', 'letter-spacing:1px;text-shadow:1px 1px 0 rgba(255,245,215,.6)')
+b += text('RALE &amp; YODI', 1644, 30, 'osw', '#4A2514', 'letter-spacing:7px')
+b += text('6 NOVEMBER 2026', 1684, 22, 'cls', '#4A2514', 'letter-spacing:3px')
+b += text(IG, 1720, 21, 'cls', '#6B4622', 'letter-spacing:1px')
 b += sheriff_badge(520, 1530, 52)
 frames.append(dict(id=1, name='Saloon Wood', html=page(b, '#4A301A'), slots=slots))
 
@@ -186,12 +186,12 @@ b += el('base', f'left:26px;right:26px;top:122px;height:2px;background:{INK}')
 b += text('WANTED', 138, 168, 'anton', INK, 'letter-spacing:6px;transform:scaleY(1.05)')
 b += el('base', f'left:26px;right:26px;top:324px;height:3px;background:{INK}')
 b += ''.join(el('base', f'left:{s["x"]-9}px;top:{s["y"]-9}px;width:{s["width"]+18}px;height:{s["height"]+18}px;border:3px solid {INK};box-shadow:0 0 0 2px rgba(43,38,32,.35)') for s in slots)
-b += el('base', f'left:26px;right:26px;top:1566px;height:2px;background:{INK}')
-b += mono(1590, 138, INK, 40)
-b += text('RALE &amp; YODI', 1606, 36, 'osw', INK, 'letter-spacing:4px;font-size:36px', left=200, width=360, align='left')
-b += text('6 NOVEMBER 2026', 1652, 21, 'cls', INK, 'letter-spacing:2px', left=200, width=360, align='left')
-b += text(IG, 1688, 20, 'cls', '#5A4A2A', 'letter-spacing:1px', left=200, width=360, align='left')
-b += el('base', f'left:26px;right:26px;top:1736px;height:44px;background:{INK};display:flex;align-items:center;justify-content:center;'
+b += el('base', f'left:26px;right:26px;top:1540px;height:2px;background:{INK}')
+b += mono(1562, 130, INK, 40)
+b += text('RALE &amp; YODI', 1578, 36, 'osw', INK, 'letter-spacing:4px;font-size:36px', left=200, width=360, align='left')
+b += text('6 NOVEMBER 2026', 1624, 21, 'cls', INK, 'letter-spacing:2px', left=200, width=360, align='left')
+b += text(IG, 1660, 20, 'cls', '#5A4A2A', 'letter-spacing:1px', left=200, width=360, align='left')
+b += el('base', f'left:26px;right:26px;top:1696px;height:42px;background:{INK};display:flex;align-items:center;justify-content:center;'
                 f"color:#F0E2B8;font-family:'Special Elite',monospace;font-size:21px;letter-spacing:3px", '★ REWARD: SELAMANYA BERSAMA ★')
 frames.append(dict(id=2, name='Wanted Times', html=page(b, '#D3B97B'), slots=slots))
 
@@ -223,13 +223,13 @@ scene = f"""<svg class="a base" style="left:0;top:0" width="600" height="1800" v
 <path d="M360 100 q60 -14 130 -4 q70 -12 120 6 q-70 14 -130 10 q-70 6 -120 -12z" fill="url(#cl)" opacity=".8"/>
 <path d="M10 1480 q50 -10 110 -2 q50 -8 90 4 q-50 10 -100 8 q-60 4 -100 -10z" fill="url(#cl)" opacity=".7"/>
 <g fill="none" stroke="#3A1630" stroke-width="2.4" stroke-linecap="round"><path d="M420 1470 q7 -9 14 0 q7 -9 14 0"/><path d="M450 1490 q5 -7 10 0 q5 -7 10 0"/><path d="M392 1495 q5 -7 10 0 q5 -7 10 0"/></g>
-<path d="M0 1612 L0 1560 L60 1556 L84 1530 L196 1528 L220 1558 L330 1562 L352 1546 L440 1544 L464 1570 L600 1574 V1630Z" fill="#B5506A" opacity=".85"/>
+<g transform="translate(0 -46)"><path d="M0 1612 L0 1560 L60 1556 L84 1530 L196 1528 L220 1558 L330 1562 L352 1546 L440 1544 L464 1570 L600 1574 V1630Z" fill="#B5506A" opacity=".85"/>
 <path d="M0 1640 L0 1598 L110 1594 L140 1572 L250 1570 L276 1598 L400 1604 L440 1640 L520 1620 L560 1600 L600 1602 V1660Z" fill="#8A3A58"/>
 <path d="M0 1676 C120 1654 240 1664 360 1674 S520 1668 600 1654 V1800 H0Z" fill="#552245"/>
 <g fill="#2A0F26"><polygon points="490,1700 508,1700 504,1560 494,1560"/><rect x="482" y="1696" width="34" height="6"/><polygon points="499,1552 548,1544 548,1562"/>{blades}<circle cx="499" cy="1552" r="6"/>
-<g transform="translate(36 1560) scale(1.5)">{CAC}</g><g transform="translate(110 1620) scale(.9)">{CAC}</g><g transform="translate(548 1590) scale(1.1)">{CAC}</g></g>
-<path d="M0 1730 C150 1716 300 1742 600 1722 V1800 H0Z" fill="url(#gr)"/>
-{fence}<path d="M14 1704 C150 1716 300 1696 590 1708" fill="none" stroke="#1B0818" stroke-width="2"/><path d="M14 1726 C150 1738 300 1718 590 1730" fill="none" stroke="#1B0818" stroke-width="2"/>{grass}
+<g transform="translate(36 1560) scale(1.5)">{CAC}</g><g transform="translate(110 1620) scale(.9)">{CAC}</g><g transform="translate(548 1590) scale(1.1)">{CAC}</g></g></g>
+<path d="M0 1700 C150 1684 300 1706 600 1688 V1800 H0Z" fill="url(#gr)"/>
+{grass}
 <g fill="#FFD9A0">{''.join(f'<circle cx="{(i*79+40)%600}" cy="{1560+(i*37)%160}" r="{2+(i%3)}" opacity=".6"/>' for i in range(10))}</g>
 </svg>"""
 b = el('base', 'inset:0;background:#2F2152') + scene
@@ -238,11 +238,11 @@ b += mono(84, 104, GOLDG)
 b += ''.join(el('base', f'left:{s["x"]-12}px;top:{s["y"]-12}px;width:{s["width"]+24}px;height:{s["height"]+24}px;background:#5A2240;border:3px solid #F6D08A;'
                         'box-shadow:0 0 0 3px #5A2240,0 0 28px rgba(255,170,80,.45),0 6px 10px rgba(30,8,28,.6)') for s in slots)
 b += ''.join(el('base', f'left:{s["x"]-5}px;top:{s["y"]-5}px;width:{s["width"]+10}px;height:{s["height"]+10}px;border:3px solid #F6D08A') for s in slots)
-b += mask(RIDER_URL, 312, 1510, 190, 178, '#2A0E26', 'base', 'transform:scaleX(-1)')
+b += mask(RIDER_URL, 312, 1462, 190, 178, '#2A0E26', 'base', 'transform:scaleX(-1)')
 b += el('base', 'left:0;top:1706px;width:600px;height:94px;background:linear-gradient(180deg,rgba(27,8,24,0),rgba(27,8,24,.55))')
-b += text('LAST RODEO', 1692, 54, 'rye', '#FFF1CC', 'letter-spacing:1px;text-shadow:3px 3px 0 #3A1230')
-b += text('★ RALE &amp; YODI &nbsp;·&nbsp; 06.11.2026 ★', 1752, 20, 'osw', '#FFE2A8', 'letter-spacing:3px')
-b += text(IG, 1778, 17, 'cls', '#FFD9A0', 'letter-spacing:1px')
+b += text('LAST RODEO', 1634, 52, 'rye', '#FFF1CC', 'letter-spacing:1px;text-shadow:3px 3px 0 #3A1230')
+b += text('★ RALE &amp; YODI &nbsp;·&nbsp; 06.11.2026 ★', 1696, 20, 'osw', '#FFE2A8', 'letter-spacing:3px')
+b += text(IG, 1724, 17, 'cls', '#FFD9A0', 'letter-spacing:1px')
 b += el('base', 'inset:0;box-shadow:inset 0 0 70px rgba(30,8,28,.5);pointer-events:none')
 frames.append(dict(id=3, name='Sunset Rodeo', html=page(b, '#2F2152'), slots=slots))
 
@@ -260,12 +260,12 @@ b += text('LAST RODEO', 172, 56, 'rye', '#F4E1B0', 'letter-spacing:1px;text-shad
 b += rope_h(60, 252, 480, 12)
 b += ''.join(rope_frame(s, 12, 12) for s in slots)
 b += ''.join(nail(x, y, 6) for x in (30, 570) for y in (300, 760, 1220))
-b += el('base', 'left:44px;top:1528px;width:512px;height:232px;background:#EFE0B8;border:6px double #3A2616;box-shadow:0 6px 12px rgba(0,0,0,.6)')
-b += el('base', 'left:58px;top:1542px;width:484px;height:204px;border:2px solid #3A2616')
-b += text('RALE &amp; YODI', 1566, 44, 'rye', '#3A2616', 'letter-spacing:1px')
-b += text('FIRST RODEO PARTY', 1630, 22, 'osw', '#5A3A1C', 'letter-spacing:6px')
-b += text('6 NOVEMBER 2026', 1672, 22, 'cls', '#3A2616', 'letter-spacing:3px')
-b += text(IG, 1708, 20, 'cls', '#6B4622', 'letter-spacing:1px')
+b += el('base', 'left:44px;top:1520px;width:512px;height:214px;background:#EFE0B8;border:6px double #3A2616;box-shadow:0 6px 12px rgba(0,0,0,.6)')
+b += el('base', 'left:58px;top:1534px;width:484px;height:186px;border:2px solid #3A2616')
+b += text('RALE &amp; YODI', 1550, 44, 'rye', '#3A2616', 'letter-spacing:1px')
+b += text('FIRST RODEO PARTY', 1612, 22, 'osw', '#5A3A1C', 'letter-spacing:6px')
+b += text('6 NOVEMBER 2026', 1652, 22, 'cls', '#3A2616', 'letter-spacing:3px')
+b += text(IG, 1686, 20, 'cls', '#6B4622', 'letter-spacing:1px')
 b += sheriff_badge(534, 1520, 46)
 frames.append(dict(id=4, name='Barn Night', html=page(b, '#2A1B0E'), slots=slots))
 
@@ -286,7 +286,7 @@ b += rope_h(18, 1552, 564, 12, 'base', '#EDEDED', '#333')
 b += text('RALE &amp; YODI', 1596, 40, 'slab', '#F4F0E6', 'letter-spacing:4px')
 b += text('6 NOVEMBER 2026', 1652, 22, 'cls', '#D8D4C8', 'letter-spacing:4px')
 b += text(IG, 1698, 21, 'cls', '#BEBAAE', 'letter-spacing:1px')
-b += el('base', 'left:18px;top:1770px;width:564px;height:12px;background:repeating-linear-gradient(60deg,#333 0 4px,#EDEDED 4px 8px);border-radius:6px')
+b += el('base', 'left:18px;top:1740px;width:564px;height:12px;background:repeating-linear-gradient(60deg,#333 0 4px,#EDEDED 4px 8px);border-radius:6px')
 b += sheriff_badge(300, 1540, 40, 'fg')
 frames.append(dict(id=5, name='Sheriff B&amp;W', html=page(b, '#F4F0E6'), slots=slots))
 

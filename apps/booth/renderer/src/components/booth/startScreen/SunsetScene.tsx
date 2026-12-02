@@ -158,10 +158,11 @@ export const SunsetScene: React.FC<{ portrait?: boolean }> = ({ portrait = false
       ))}
     </svg>
 
-    {/* the couple riding across the horizon, trailing a little dust */}
-    <div className="pb-sr-ride absolute left-0" style={{ bottom: portrait ? '3%' : '3.5%', height: portrait ? '14cqmin' : '17cqmin', aspectRatio: '1103 / 1030' }}>
+    {/* the bride and groom on horseback, centred in front of the setting sun, a little dust kicking up behind them */}
+    <div className="absolute" style={{ left: '50%', bottom: portrait ? '2%' : '3%', height: portrait ? '26cqmin' : '27cqmin', aspectRatio: '1103 / 1030', transform: 'translateX(-50%)', filter: 'drop-shadow(0 0 3cqmin rgba(255,200,120,.55))' }}>
       <div className="pb-sr-bob h-full w-full" style={{ background: '#2A0E26', WebkitMaskImage: `url(${import.meta.env.BASE_URL}art/rider-ink.png)`, maskImage: `url(${import.meta.env.BASE_URL}art/rider-ink.png)`, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', transform: 'scaleX(-1)' }} />
-      <span className="pb-sr-puff absolute" style={{ left: '-6%', bottom: '2%', width: '24%', aspectRatio: '1', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,214,160,.7), rgba(255,214,160,0) 70%)' }} />
+      <span className="pb-sr-puff absolute" style={{ left: '-4%', bottom: '2%', width: '24%', aspectRatio: '1', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,214,160,.7), rgba(255,214,160,0) 70%)' }} />
+      <span className="pb-sr-puff absolute" style={{ left: '4%', bottom: '0%', width: '18%', aspectRatio: '1', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,214,160,.6), rgba(255,214,160,0) 70%)', animationDelay: '-0.5s' }} />
     </div>
 
     <div className="absolute inset-0" style={{ boxShadow: 'inset 0 0 16cqmin rgba(30,8,28,.55)' }} />
