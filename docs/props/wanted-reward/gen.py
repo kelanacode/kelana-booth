@@ -1,0 +1,65 @@
+"""Builds poster.html: the WANTED / REWARD photo-frame prop (A3+ 329 x 483 mm trim, 3 mm bleed). Run build.js to render the PDF."""
+import base64, os
+D = os.path.dirname(os.path.abspath(__file__))
+rider = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(D, '..', '..', '..', 'apps', 'booth', 'renderer', 'public', 'art', 'rider-ink.png'), 'rb').read()).decode()
+# geometry in mm on the 335 x 489 bleed page
+HX, HY, HW, HH, HR = 60, 136, 215, 244, 4
+BAN_T, BAN_B = 380, 468
+CAC = '<rect x="24" y="8" width="13" height="108" rx="6.5"/><path d="M24 70 H14 a5 5 0 0 1 -5 -5 V44 a6 6 0 0 1 12 0 V58 H24z"/><path d="M37 56 H47 a5 5 0 0 0 5 -5 V30 a6 6 0 0 0 -12 0 V44 H37z"/>'
+html = f'''<!doctype html><html lang="id"><head><meta charset="utf-8"><title>WANTED Reward Frame A3+ (properti foto tamu)</title>
+<!-- Properti foto "WANTED / REWARD": jadi A3+ = 329 x 483 mm, bleed 3 mm (halaman 335 x 489 mm). Lubang foto {HW} x {HH} mm, sudut {HR} mm.
+     ?mode=art (cetak) | ?mode=cut (garis potong) | ?mode=preview (contoh). Dirender oleh build.js; dihasilkan oleh gen.py. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Playfair+Display:wght@600;700&family=Special+Elite&display=swap">
+<style>
+:root{{--red:#9B2C2A;--dark:#5A1E1A;--paper:#E9BE80;--cream:#F4E2B8}}
+*{{box-sizing:border-box;margin:0;padding:0}}html,body{{background:#fff}}
+.sheet{{position:relative;width:335mm;height:489mm;overflow:hidden}}.abs{{position:absolute}}
+.paper{{inset:0;background:radial-gradient(110% 90% at 50% 34%,#F0CB92,var(--paper) 55%,#D49C5A)}}
+.rays{{inset:0;background:repeating-conic-gradient(from -90deg at 50% 36%,rgba(255,244,214,.34) 0 4deg,rgba(255,244,214,0) 4deg 8deg);-webkit-mask:linear-gradient(#000 0 70%,transparent);mask:linear-gradient(#000 0 70%,transparent)}}
+.grain{{inset:0;mix-blend-mode:multiply;opacity:.4}}.burn{{inset:0;background:radial-gradient(140% 120% at 50% 50%,transparent 60%,rgba(120,60,20,.35) 82%,rgba(70,30,10,.7))}}
+.b1{{left:11mm;top:11mm;right:11mm;bottom:11mm;border:1.2mm solid var(--dark)}}.b2{{left:15mm;top:15mm;right:15mm;bottom:15mm;border:.5mm solid var(--red)}}
+.wanted{{left:0;right:0;top:30mm;text-align:center;font-family:'Alfa Slab One',serif;font-size:46mm;line-height:1;color:var(--red);letter-spacing:1.2mm;text-shadow:1.4mm 1.4mm 0 rgba(255,236,190,.6)}}
+.star{{top:52mm;font-size:17mm;color:var(--red);line-height:1}}
+.sub{{left:0;right:0;top:92mm;text-align:center;font-family:'Playfair Display',serif;font-weight:700;font-size:10.5mm;letter-spacing:3.6mm;color:#8A3A22;padding-left:3.6mm}}
+.sub::before,.sub::after{{content:'';display:inline-block;width:30mm;height:.6mm;background:#8A3A22;vertical-align:middle;margin:0 6mm}}
+.holeFrame{{left:{HX-5}mm;top:{HY-5}mm;width:{HW+10}mm;height:{HH+5}mm;border:1.6mm solid var(--dark);border-bottom:0;border-radius:{HR+3}mm {HR+3}mm 0 0}}
+.holeFrame::after{{content:'';position:absolute;inset:1.4mm 1.4mm 0 1.4mm;border:.5mm solid var(--red);border-bottom:0;border-radius:{HR+1}mm {HR+1}mm 0 0}}
+.hole{{left:{HX}mm;top:{HY}mm;width:{HW}mm;height:{HH}mm;border-radius:{HR}mm {HR}mm 0 0}}
+.holePaper{{background:var(--paper)}}.holePreview{{background:linear-gradient(180deg,#8FA67C,#5E7352);box-shadow:inset 0 0 14mm rgba(0,0,0,.45)}}
+.holeCut{{border:.4mm dashed #e6007e;background:transparent}}.holeLabel{{color:#fff;font-family:'Special Elite',monospace;font-size:9mm;letter-spacing:2.4mm;text-align:center;padding-top:90mm;opacity:.85}}
+.banner{{left:15mm;right:15mm;top:{BAN_T}mm;height:{BAN_B-BAN_T}mm;background:linear-gradient(180deg,#A93431,#8B2624);box-shadow:inset 0 0 10mm rgba(60,10,10,.55)}}
+.banner::before{{content:'';position:absolute;left:2.4mm;right:2.4mm;top:2.4mm;bottom:2.4mm;border:.6mm solid rgba(244,226,184,.55)}}
+.reward{{left:0;right:0;top:{BAN_T+7}mm;text-align:center;font-family:'Alfa Slab One',serif;font-size:36mm;line-height:1;color:var(--cream);letter-spacing:1.2mm;text-shadow:1mm 1mm 0 rgba(60,10,10,.55)}}
+.rsub{{left:0;right:0;top:{BAN_T+56}mm;text-align:center;font-family:'Playfair Display',serif;font-weight:700;font-size:8.6mm;letter-spacing:2.4mm;color:var(--cream);padding-left:2.4mm}}
+.rsub::before,.rsub::after{{content:'★';font-size:6mm;margin:0 5mm;vertical-align:middle;color:#F0C878}}
+.canyon{{top:300mm;height:{BAN_T-300}mm}}
+.cutSheet{{background:#fff}}.guide{{border:.25mm solid #00aeef}}.cutText{{font-family:'Special Elite',monospace;font-size:5.2mm;color:#333}}
+</style></head><body><script>const mode=new URLSearchParams(location.search).get('mode')||'art';</script>
+<div class="sheet" id="art">
+<div class="abs paper"></div><div class="abs rays"></div>
+<svg class="abs grain" width="100%" height="100%"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .4  0 0 0 0 .26  0 0 0 0 .1  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
+<div class="abs burn"></div><div class="abs b1"></div><div class="abs b2"></div>
+<div class="abs star" style="left:20mm">★</div><div class="abs star" style="right:20mm">★</div>
+<div class="abs wanted">WANTED</div><div class="abs sub">FOR THE LAST RODEO</div>
+<svg class="abs canyon" style="left:16mm;width:{HX-16-5}mm" viewBox="0 0 40 80" preserveAspectRatio="none"><path d="M0 80 V30 L6 28 L9 10 L20 8 L23 34 L40 38 V80Z" fill="#B24A2C"/><path d="M0 80 V52 L14 50 L17 36 L30 36 L32 56 L40 58 V80Z" fill="#D2713B"/><path d="M0 80 V66 L40 62 V80Z" fill="#E59A4E"/></svg>
+<svg class="abs canyon" style="right:16mm;width:{HX-16-5}mm;transform:scaleX(-1)" viewBox="0 0 40 80" preserveAspectRatio="none"><path d="M0 80 V34 L8 30 L11 12 L24 10 L27 36 L40 40 V80Z" fill="#B24A2C"/><path d="M0 80 V54 L12 52 L16 38 L28 38 L31 58 L40 60 V80Z" fill="#D2713B"/><path d="M0 80 V68 L40 64 V80Z" fill="#E59A4E"/></svg>
+<div class="abs holeFrame"></div><div class="abs hole holePaper" id="hole"></div>
+<div class="abs banner"></div>
+<svg class="abs" style="left:22mm;top:{BAN_T+6}mm;width:38mm;height:76mm" viewBox="0 0 60 120" fill="#F4E2B8"><g>{CAC}</g></svg>
+<div class="abs" style="right:22mm;top:{BAN_T-4}mm;height:56mm;aspect-ratio:1103/1030;background:#F4E2B8;-webkit-mask:url({rider}) center/100% 100% no-repeat;mask:url({rider}) center/100% 100% no-repeat;transform:scaleX(-1)"></div>
+<div class="abs reward">REWARD</div><div class="abs rsub">SATU FOTO TERBAIK</div>
+</div>
+<div class="sheet cutSheet" id="cut" style="display:none">
+<div class="abs guide" style="left:0;top:0;width:335mm;height:489mm;border-color:#bbb"></div><div class="abs guide" style="left:3mm;top:3mm;width:329mm;height:483mm"></div>
+<div class="abs holeCut" style="left:{HX}mm;top:{HY}mm;width:{HW}mm;height:{HH}mm;border-radius:{HR}mm {HR}mm 0 0"></div>
+<div class="abs cutText" style="left:12mm;top:10mm">Panduan potong properti WANTED / REWARD &middot; A3+ jadi 329 x 483 mm</div>
+<div class="abs cutText" style="left:12mm;top:18mm;color:#00aeef">Biru: batas potong (trim) 329 x 483 mm &middot; abu-abu: bleed 3 mm</div>
+<div class="abs cutText" style="left:12mm;top:26mm;color:#e6007e">Magenta putus-putus: potong lubang foto {HW} x {HH} mm (atas membulat {HR} mm, bawah lurus mengikuti banner)</div>
+<div class="abs cutText" style="left:12mm;top:34mm">Lubang: {HX-3} mm dari tepi kiri trim, {HY-3} mm dari tepi atas trim</div>
+</div>
+<script>const art=document.getElementById('art'),cut=document.getElementById('cut'),hole=document.getElementById('hole');
+if(mode==='cut'){{art.style.display='none';cut.style.display='block'}}
+if(mode==='preview'){{hole.className='abs hole holePreview';hole.innerHTML='<div class="holeLabel">WAJAH<br>TAMU</div>'}}</script>
+</body></html>'''
+open(os.path.join(D, 'poster.html'), 'w').write(html)
+print('ok')
