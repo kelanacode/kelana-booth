@@ -6,6 +6,23 @@ rider = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(D, '..', '
 HX, HY, HW, HH, HR = 60, 136, 215, 244, 4
 BAN_T, BAN_B = 380, 468
 CAC = '<rect x="24" y="8" width="13" height="108" rx="6.5"/><path d="M24 70 H14 a5 5 0 0 1 -5 -5 V44 a6 6 0 0 1 12 0 V58 H24z"/><path d="M37 56 H47 a5 5 0 0 0 5 -5 V30 a6 6 0 0 0 -12 0 V44 H37z"/>'
+
+def cactus_svg(left, top, w, h):
+    """A shaded saguaro: ribbed trunk, two curved arms, spines, a blossom and a mound of red earth."""
+    ribs = ''.join(f'<path d="M{x} 22 V150" stroke="#C9AD72" stroke-width="1.3" opacity=".75"/><path d="M{x} 22 V150" stroke="#B0925A" stroke-width="2.2" stroke-dasharray="0 7" stroke-linecap="round" opacity=".8" transform="translate(1.6 0)"/>' for x in (41, 50, 59))
+    return (f'<svg class="abs" style="left:{left}mm;top:{top}mm;width:{w}mm;height:{h}mm;overflow:visible" viewBox="0 0 100 170">'
+            '<defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF3D4"/><stop offset=".4" stop-color="#F4E2B8"/><stop offset="1" stop-color="#C9AD72"/></linearGradient></defs>'
+            '<ellipse cx="50" cy="158" rx="50" ry="10" fill="#7E2C1C" opacity=".55"/><ellipse cx="50" cy="154" rx="44" ry="9" fill="#B24A2C"/><ellipse cx="50" cy="151" rx="36" ry="6" fill="#D2713B"/>'
+            '<path d="M50 112 H26 a11 11 0 0 1 -11 -11 V60" fill="none" stroke="#C9AD72" stroke-width="19" stroke-linecap="round" transform="translate(0 0)"/>'
+            '<path d="M50 92 H76 a11 11 0 0 0 11 -11 V40" fill="none" stroke="#C9AD72" stroke-width="19" stroke-linecap="round"/>'
+            '<path d="M34 148 V32 a16 16 0 0 1 32 0 V148Z" fill="url(#cg)" stroke="#C9AD72" stroke-width="1.5"/>'
+            '<path d="M50 112 H26 a11 11 0 0 1 -11 -11 V60 M50 92 H76 a11 11 0 0 0 11 -11 V40" fill="none" stroke="url(#cg)" stroke-width="15.5" stroke-linecap="round"/>'
+            '<path d="M50 112 H26 a11 11 0 0 1 -11 -11 V60 M50 92 H76 a11 11 0 0 0 11 -11 V40" fill="none" stroke="#FFF6DC" stroke-opacity=".7" stroke-width="2.8" stroke-linecap="round" transform="translate(-3 0)"/>'
+            f'{ribs}'
+            '<path d="M44 40 q-8 4 -12 12 M56 52 q8 4 12 12 M44 90 q-8 4 -12 12 M56 110 q8 2 12 8" fill="none" stroke="#B0925A" stroke-width="1.6" stroke-linecap="round"/>'
+            '<g fill="#E8794A" stroke="#9B2C2A" stroke-width="1.2"><circle cx="50" cy="19" r="4.6"/><circle cx="44" cy="23" r="3.6"/><circle cx="56" cy="23" r="3.6"/></g><circle cx="50" cy="21" r="2" fill="#F8D98E"/>'
+            '<g fill="#7E2C1C" opacity=".8"><ellipse cx="22" cy="152" rx="6" ry="3"/><ellipse cx="80" cy="150" rx="5" ry="2.6"/></g></svg>')
+
 html = f'''<!doctype html><html lang="id"><head><meta charset="utf-8"><title>WANTED Reward Frame A3+ (properti foto tamu)</title>
 <!-- Properti foto "WANTED / REWARD": jadi A3+ = 329 x 483 mm, bleed 3 mm (halaman 335 x 489 mm). Lubang foto {HW} x {HH} mm, sudut {HR} mm.
      ?mode=art (cetak) | ?mode=cut (garis potong) | ?mode=preview (contoh). Dirender oleh build.js; dihasilkan oleh gen.py. -->
@@ -45,7 +62,7 @@ html = f'''<!doctype html><html lang="id"><head><meta charset="utf-8"><title>WAN
 <svg class="abs canyon" style="right:16mm;width:{HX-16-5}mm;transform:scaleX(-1)" viewBox="0 0 40 80" preserveAspectRatio="none"><path d="M0 80 V34 L8 30 L11 12 L24 10 L27 36 L40 40 V80Z" fill="#B24A2C"/><path d="M0 80 V54 L12 52 L16 38 L28 38 L31 58 L40 60 V80Z" fill="#D2713B"/><path d="M0 80 V68 L40 64 V80Z" fill="#E59A4E"/></svg>
 <div class="abs holeFrame"></div><div class="abs hole holePaper" id="hole"></div>
 <div class="abs banner"></div>
-<svg class="abs" style="left:22mm;top:{BAN_T+6}mm;width:38mm;height:76mm" viewBox="0 0 60 120" fill="#F4E2B8"><g>{CAC}</g></svg>
+{cactus_svg(17, BAN_T-10, 52, 88)}
 <div class="abs" style="right:22mm;top:{BAN_T-4}mm;height:56mm;aspect-ratio:1103/1030;background:#F4E2B8;-webkit-mask:url({rider}) center/100% 100% no-repeat;mask:url({rider}) center/100% 100% no-repeat;transform:scaleX(-1)"></div>
 <div class="abs reward">REWARD</div><div class="abs rsub">SATU FOTO TERBAIK</div>
 </div>
