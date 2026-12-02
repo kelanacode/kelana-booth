@@ -254,7 +254,7 @@ export const useBoothConfig = create<BoothConfigState>()(
     }),
     {
       name: BOOTH_CONFIG_KEY,
-      version: 8,
+      version: 9,
       migrate: (persistedState, version) => {
         const state = persistedState as {
           flow?: Record<string, unknown>;
@@ -291,6 +291,14 @@ export const useBoothConfig = create<BoothConfigState>()(
         if (version < 8 && state.printer && state.printer.frameTopMm === undefined) {
           // v8 adds the frame's top position on the print sheet (platform default).
           state.printer.frameTopMm = DEFAULT_PRINTER.frameTopMm;
+        }
+        if (version < 9 && state.printer) {
+          // v9 makes the Epson L8050 the default printer: move saved configs off the old
+          // SELPHY / generic queue and onto the L8050 paper defaults.
+          state.printer.queueName = DEFAULT_PRINTER_QUEUE;
+          state.printer.paperSize = DEFAULT_PRINTER.paperSize;
+          state.printer.mediaType = DEFAULT_PRINTER.mediaType;
+          state.printer.quality = DEFAULT_PRINTER.quality;
         }
         return state as unknown as BoothConfigState;
       },

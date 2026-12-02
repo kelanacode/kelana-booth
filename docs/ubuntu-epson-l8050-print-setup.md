@@ -9,6 +9,14 @@ name contains `selphy` or `cp1000`.
 > **Status:** written before a Linux booth with the printer was available.
 > Items marked **VERIFY** must be confirmed on the real device (section 5).
 
+## 0. Status on the booth PC (2026-12-02)
+
+- Driver `epson-inkjet-printer-escpr2` 1.2.35 installed; queue `EPSON_L8050` (default) uses its L8050 PPD.
+- Options used by the booth (`epsonOptions` in `PrinterService.ts`): `PageSize=T4X6FULL`
+  (4x6 borderless) and `MediaType=<PSGLOS|PMMATT|PLATINA|SFINE>_<HIGH|NORMAL>`
+  (default Premium Glossy, HIGH); grayscale adds `Ink=MONO`.
+- Test print from Booth Setup confirmed working on 2026-12-02.
+
 ## 1. Install
 
 ```bash

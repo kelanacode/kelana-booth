@@ -157,6 +157,30 @@ const isSelphyQueue = (queueName?: string): boolean => /selphy|cp\d{3,4}/i.test(
 const genericMedia = (paperSize?: string): string =>
   /^[\d.]+x[\d.]+(mm|in)$/i.test(paperSize ?? '') ? `Custom.${paperSize}` : (paperSize ?? 'Custom.4x6in');
 
+const isEpsonQueue = (queueName?: string): boolean => /epson|l8050/i.test(queueName ?? '');
+
+/**
+ * Epson L8050 (escpr2 PPD) options. Names from `lpoptions -p EPSON_L8050 -l`:
+ * PageSize T4X6FULL = 4x6 in borderless (plain 4X6FULL has margins); MediaType combines paper and quality
+ * (PSGLOS = Premium Glossy, PMMATT = Matte, PLATINA = Ultra Glossy, ..._HIGH/_NORMAL).
+ */
+const epsonOptions = (payload: PrinterPrintPayload): string[] => {
+  const type = (payload.mediaType ?? '').toLowerCase();
+  const paper = /matt/.test(type)
+    ? 'PMMATT'
+    : /platina|ultra/.test(type)
+      ? 'PLATINA'
+      : /silk|semi|lustre/.test(type)
+        ? 'SFINE'
+        : 'PSGLOS';
+  const grade = (payload.quality ?? 5) >= 5 ? 'HIGH' : 'NORMAL';
+  const args = ['-o', 'PageSize=T4X6FULL', '-o', `MediaType=${paper}_${grade}`];
+  if (payload.colorMode === 'grayscale') {
+    args.push('-o', 'Ink=MONO');
+  }
+  return args;
+};
+
 const selphyPageSize = (paperSize?: string): string => SELPHY_PAGE_SIZES[paperSize ?? ''] ?? 'Postcard';
 
 /** The borderless paper names in Canon's SELPHY driver on Windows, keyed the same way. */
@@ -481,8 +505,10 @@ export class PrinterService {
       if (isSelphyQueue(payload.queueName)) {
         args.push('-o', `PageSize=${selphyPageSize(payload.paperSize)}`);
         args.push('-o', 'StpBorderless=True');
+      } else if (isEpsonQueue(payload.queueName)) {
+        args.push(...epsonOptions(payload));
       } else {
-        // Epson (and other inkjets): standard IPP media; the exact borderless
+        // Other inkjets: standard IPP media; the exact borderless
         // PPD option names are confirmed on the booth with `lpoptions -p <queue> -l`
         // and can be passed through `cupsOptions`, which replaces this branch.
         args.push('-o', `media=${genericMedia(payload.paperSize)}`);
@@ -490,13 +516,13 @@ export class PrinterService {
       args.push('-o', 'print-scaling=fill');
       args.push('-o', 'fill');
       args.push('-o', 'position=center');
-      if (payload.mediaType) {
+      if (payload.mediaType && !isEpsonQueue(payload.queueName)) {
         args.push('-o', `media-type=${payload.mediaType}`);
       }
-      if (payload.quality) {
+      if (payload.quality && !isEpsonQueue(payload.queueName)) {
         args.push('-o', `print-quality=${payload.quality}`);
       }
-      if (payload.colorMode) {
+      if (payload.colorMode && !isEpsonQueue(payload.queueName)) {
         args.push('-o', `print-color-mode=${payload.colorMode}`);
       }
     }

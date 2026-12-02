@@ -31,6 +31,13 @@ export const GUTENPRINT_FRAME_TOP_MM = 0;
 /** The frame fills the whole sheet (borderless 4R), so it has no vertical slack. */
 export const FRAME_TOP_MAX_MM = 0;
 
+/**
+ * What the L8050 driver's borderless mode cuts off at each edge, in mm
+ * (calibration print 2026-12-02: first visible ruler mark top 2, bottom ~5,
+ * left 2, right ~2.2 (its "0" label sits 3 mm in from the edge and was half cut), plus 0.5 mm safety). The framed photo is fitted inside the rest.
+ */
+export const BORDERLESS_CROP_MM = { top: 2.5, bottom: 5.5, left: 2.5, right: 2.2 };
+
 /** The frame's place on the sheet: all of it, 4R (2400 × 3600 px). */
 export const PRINT_FRAME_BOX = {
   left: 0,
@@ -65,13 +72,28 @@ export const composePrintSheet = (
   const { left, width, height } = PRINT_FRAME_BOX;
   const topMm = Number.isFinite(frameTopMm) ? frameTopMm : WINDOWS_FRAME_TOP_MM;
   const top = Math.min(sheet.height - height, Math.max(0, mmToPx(topMm)));
-  ctx.translate(left + width / 2, top + height / 2);
-  if (artwork.width > artwork.height) {
-    ctx.rotate(-Math.PI / 2);
-    ctx.drawImage(artwork, -height / 2, -width / 2, height, width);
-  } else {
-    ctx.drawImage(artwork, -width / 2, -height / 2, width, height);
-  }
+
+  const drawArt = (x: number, y: number, w: number, h: number) => {
+    ctx.save();
+    ctx.translate(x + w / 2, y + h / 2);
+    if (artwork.width > artwork.height) {
+      ctx.rotate(-Math.PI / 2);
+      ctx.drawImage(artwork, -h / 2, -w / 2, h, w);
+    } else {
+      ctx.drawImage(artwork, -w / 2, -h / 2, w, h);
+    }
+    ctx.restore();
+  };
+
+  // Layer 1: the artwork over the whole sheet. Only the strips the printer's
+  // borderless over-print pushes off the paper show this, so no white edge appears.
+  drawArt(left, top, width, height);
+  // Layer 2: the artwork scaled into the area that actually lands on the paper.
+  const l = mmToPx(BORDERLESS_CROP_MM.left);
+  const r = mmToPx(BORDERLESS_CROP_MM.right);
+  const t = mmToPx(BORDERLESS_CROP_MM.top);
+  const b = mmToPx(BORDERLESS_CROP_MM.bottom);
+  drawArt(left + l, top + t, width - l - r, height - t - b);
   return sheet;
 };
 
