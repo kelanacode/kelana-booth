@@ -97,7 +97,7 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
   const printRatio = printTemplate ? printTemplate.width / printTemplate.height : 2 / 3;
   const hasPrint = !isTimedFlow && Boolean(frame);
 
-  // Western: the couple gallops across the bottom (behind the content); once they are on the right side the print is thrown from them and lands in its place.
+  // Western: the couple gallops across the bottom behind the content. The print and QR keep the standard rise-and-pop animation.
   const bgDark = hexLuminance(theme.background) < 0.35;
   const riderInk = bgDark ? '#E9D3A1' : theme.primary;
   const riderMask = (file: string): React.CSSProperties => {
@@ -148,7 +148,7 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
         {/* Copy of the final print, as large as the screen allows */}
         {hasPrint && frame && (
           <div
-            className={`shrink-0 bg-white p-[0.6cqmin] ${western ? 'pb-west-print ' : ''}${
+            className={`shrink-0 bg-white p-[0.6cqmin] ${
               hasPrint
                 ? 'landscape:w-[min(50cqw,calc(84cqh*var(--r)))] portrait:w-[min(88cqw,calc(42cqh*var(--r)))]'
                 : ''
@@ -157,7 +157,7 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
               {
                 '--pr': '-3deg',
                 boxShadow: `0 14px 34px ${withAlpha(theme.deep, 0.35)}`,
-                animation: western ? undefined : 'pb-print-toss 1.3s linear 0.1s both',
+                animation: 'pb-print-toss 1.3s linear 0.1s both',
                 position: 'relative',
               } as React.CSSProperties
             }
@@ -184,7 +184,7 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
             style={{
               borderColor: theme.deep,
               boxShadow: `0 8px 0 ${theme.deep}`,
-              animation: western ? 'pb-west-stub 0.7s both 2.3s' : 'pb-rise-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.35s both',
+              animation: 'pb-rise-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.35s both',
             }}
             aria-label={copy.resultsQrModalTitle}
           >

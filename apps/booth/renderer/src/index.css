@@ -1211,54 +1211,8 @@
   100% { transform: translate(0, 0) rotate(var(--pr, -3deg)) scale(1); opacity: 1; }
 }
 
-/* ---- Western result screen: the couple gallops across the bottom; once they are on the right side the framed print is
-   thrown up from them in an arc and lands in its place with two small bounces. The QR then slides out like a ticket stub. ---- */
-/* The throw is split into separate channels (x, y, rotation, scale), each with its own easing, so the arc is one smooth
-   parabola instead of a chain of keyframe segments: x decelerates, y rises with ease-out and falls with ease-in, then
-   settles with two small bounces. */
-@property --tx { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --ty { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --rot { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@property --sc { syntax: '<number>'; inherits: false; initial-value: 1; }
-.pb-west-print {
-  --sx: 43cqw; --sy: 14cqh; --lift: 9cqh;
-  transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(var(--sc));
-  will-change: transform, opacity;
-  animation:
-    pb-west-x 1.15s cubic-bezier(0.22, 0.61, 0.36, 1) 1.55s both,
-    pb-west-y 1.35s linear 1.55s both,
-    pb-west-rot 1.35s ease-in-out 1.55s both,
-    pb-west-sc 1.35s linear 1.55s both,
-    pb-west-fade 0.18s ease-out 1.55s both;
-}
-@media (orientation: portrait) { .pb-west-print { --sx: 20cqw; --sy: 55cqh; --lift: 16cqh; } }
-@keyframes pb-west-x { from { --tx: var(--sx); } to { --tx: 0px; } }
-@keyframes pb-west-y {
-  0% { --ty: var(--sy); animation-timing-function: cubic-bezier(0.2, 0.62, 0.35, 1); }
-  42% { --ty: calc(var(--lift) * -1); animation-timing-function: cubic-bezier(0.55, 0.06, 0.8, 0.4); }
-  80% { --ty: 0px; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
-  88% { --ty: -2.6cqh; animation-timing-function: cubic-bezier(0.55, 0.06, 0.8, 0.4); }
-  94% { --ty: 0px; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
-  97% { --ty: -0.7cqh; animation-timing-function: cubic-bezier(0.55, 0.06, 0.8, 0.4); }
-  100% { --ty: 0px; }
-}
-@keyframes pb-west-rot {
-  0% { --rot: -32deg; }
-  55% { --rot: 7deg; }
-  82% { --rot: calc(var(--pr, -3deg) - 3deg); }
-  100% { --rot: var(--pr, -3deg); }
-}
-@keyframes pb-west-sc {
-  0% { --sc: 0.16; animation-timing-function: cubic-bezier(0.25, 0.7, 0.3, 1); }
-  60% { --sc: 1.04; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
-  82% { --sc: 1; }
-  100% { --sc: 1; }
-}
-@keyframes pb-west-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pb-west-stub {
-  0% { transform: translateY(30%) scaleY(0.6); opacity: 0; transform-origin: 50% 0; animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.15); }
-  100% { transform: translateY(0) scaleY(1); opacity: 1; transform-origin: 50% 0; }
-}
+/* ---- Western result screen: the couple gallops across the bottom behind the content; the print and QR use the standard
+   rise-and-pop animation. ---- */
 @keyframes pb-west-ride {
   0% { transform: translateX(-70%); opacity: 1; }
   100% { transform: translateX(calc(100cqw + 10%)); opacity: 1; }
