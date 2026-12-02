@@ -4,7 +4,7 @@ D = os.path.dirname(os.path.abspath(__file__))
 rider = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(D, '..', '..', '..', 'apps', 'booth', 'renderer', 'public', 'art', 'rider-ink.png'), 'rb').read()).decode()
 # geometry in mm on the 335 x 489 bleed page
 PW, PH = 426, 600
-HX, HY, HW, HH, HR = 58, 134, 310, 346, 5
+HX, HY, HW, HH, HR = 58, 134, 310, 346, 0
 BAN_T, BAN_B = 480, 568
 CAC = '<rect x="24" y="8" width="13" height="108" rx="6.5"/><path d="M24 70 H14 a5 5 0 0 1 -5 -5 V44 a6 6 0 0 1 12 0 V58 H24z"/><path d="M37 56 H47 a5 5 0 0 0 5 -5 V30 a6 6 0 0 0 -12 0 V44 H37z"/>'
 
@@ -25,7 +25,7 @@ def cactus_svg(left, top, w, h):
             '<g fill="#7E2C1C" opacity=".8"><ellipse cx="22" cy="152" rx="6" ry="3"/><ellipse cx="80" cy="150" rx="5" ry="2.6"/></g></svg>')
 
 html = f'''<!doctype html><html lang="id"><head><meta charset="utf-8"><title>WANTED Reward Frame A2 (properti foto tamu)</title>
-<!-- Properti foto "WANTED / REWARD": jadi A2 = 420 x 594 mm, bleed 3 mm (halaman 426 x 600 mm). Lubang foto {HW} x {HH} mm, sudut {HR} mm.
+<!-- Properti foto "WANTED / REWARD": jadi A2 = 420 x 594 mm, bleed 3 mm (halaman 426 x 600 mm). Lubang foto {HW} x {HH} mm, sudut siku.
      ?mode=art (cetak) | ?mode=cut (garis potong) | ?mode=preview (contoh). Dirender oleh build.js; dihasilkan oleh gen.py. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Playfair+Display:wght@600;700&family=Special+Elite&display=swap">
 <style>
@@ -40,9 +40,9 @@ html = f'''<!doctype html><html lang="id"><head><meta charset="utf-8"><title>WAN
 .star{{top:60mm;font-size:20mm;color:var(--red);line-height:1}}
 .sub{{left:0;right:0;top:99mm;text-align:center;font-family:'Playfair Display',serif;font-weight:700;font-size:14mm;letter-spacing:3.4mm;color:#8A3A22;padding-left:3.4mm}}
 .sub::before,.sub::after{{content:'';display:inline-block;width:22mm;height:.7mm;background:#8A3A22;vertical-align:middle;margin:0 7mm}}
-.holeFrame{{left:{HX-5}mm;top:{HY-5}mm;width:{HW+10}mm;height:{HH+5}mm;border:1.6mm solid var(--dark);border-bottom:0;border-radius:{HR+3}mm {HR+3}mm 0 0}}
-.holeFrame::after{{content:'';position:absolute;inset:1.4mm 1.4mm 0 1.4mm;border:.5mm solid var(--red);border-bottom:0;border-radius:{HR+1}mm {HR+1}mm 0 0}}
-.hole{{left:{HX}mm;top:{HY}mm;width:{HW}mm;height:{HH}mm;border-radius:{HR}mm {HR}mm 0 0}}
+.holeFrame{{left:{HX-5}mm;top:{HY-5}mm;width:{HW+10}mm;height:{HH+5}mm;border:1.6mm solid var(--dark);border-bottom:0;border-radius:0}}
+.holeFrame::after{{content:'';position:absolute;inset:1.4mm 1.4mm 0 1.4mm;border:.5mm solid var(--red);border-bottom:0;border-radius:0}}
+.hole{{left:{HX}mm;top:{HY}mm;width:{HW}mm;height:{HH}mm;border-radius:0}}
 .holePaper{{background:var(--paper)}}.holePreview{{background:linear-gradient(180deg,#8FA67C,#5E7352);box-shadow:inset 0 0 14mm rgba(0,0,0,.45)}}
 .holeCut{{border:.4mm dashed #e6007e;background:transparent}}.holeLabel{{color:#fff;font-family:'Special Elite',monospace;font-size:9mm;letter-spacing:2.4mm;text-align:center;padding-top:110mm;opacity:.85}}
 .banner{{left:14.5mm;right:14.5mm;top:{BAN_T}mm;height:{PH-14.5-BAN_T}mm;background:linear-gradient(180deg,#A93431,#8B2624);box-shadow:inset 0 0 10mm rgba(60,10,10,.55)}}
@@ -69,10 +69,10 @@ html = f'''<!doctype html><html lang="id"><head><meta charset="utf-8"><title>WAN
 </div>
 <div class="sheet cutSheet" id="cut" style="display:none">
 <div class="abs guide" style="left:0;top:0;width:{PW}mm;height:{PH}mm;border-color:#bbb"></div><div class="abs guide" style="left:3mm;top:3mm;width:{PW-6}mm;height:{PH-6}mm"></div>
-<div class="abs holeCut" style="left:{HX}mm;top:{HY}mm;width:{HW}mm;height:{HH}mm;border-radius:{HR}mm {HR}mm 0 0"></div>
+<div class="abs holeCut" style="left:{HX}mm;top:{HY}mm;width:{HW}mm;height:{HH}mm;border-radius:0"></div>
 <div class="abs cutText" style="left:12mm;top:10mm">Panduan potong properti WANTED / REWARD &middot; A2 jadi 420 x 594 mm</div>
 <div class="abs cutText" style="left:12mm;top:18mm;color:#00aeef">Biru: batas potong (trim) 420 x 594 mm &middot; abu-abu: bleed 3 mm</div>
-<div class="abs cutText" style="left:12mm;top:26mm;color:#e6007e">Magenta putus-putus: potong lubang foto {HW} x {HH} mm (atas membulat {HR} mm, bawah lurus mengikuti banner)</div>
+<div class="abs cutText" style="left:12mm;top:26mm;color:#e6007e">Magenta putus-putus: potong lubang foto {HW} x {HH} mm (persegi, sudut siku)</div>
 <div class="abs cutText" style="left:12mm;top:34mm">Lubang: {HX-3} mm dari tepi kiri trim, {HY-3} mm dari tepi atas trim</div>
 </div>
 <script>const art=document.getElementById('art'),cut=document.getElementById('cut'),hole=document.getElementById('hole');
