@@ -1350,3 +1350,44 @@
 .voucher-card-code { font-family: ui-monospace, Consolas, monospace; font-size: 5.2mm; font-weight: 800; letter-spacing: 0.6mm; }
 .voucher-card-meta { margin-top: 1mm; font-size: 2.6mm; font-weight: 600; }
 .voucher-card-hint { margin-top: 1mm; font-size: 2.3mm; opacity: 0.65; }
+
+/* ---- Sunset Rodeo start screen (SunsetScene.tsx): all motion is slow and ambient ---- */
+.pb-sr-rays { animation: pb-sr-spin 90s linear infinite; }
+.pb-sr-blades { animation: pb-sr-spin 9s linear infinite; }
+.pb-sr-weedspin { animation: pb-sr-spin 2.4s linear infinite; }
+.pb-sr-sun { animation: pb-sr-sunpulse 7s ease-in-out infinite; }
+.pb-sr-cloud { animation: pb-sr-cloud 50s ease-in-out infinite alternate; }
+.pb-sr-bird { animation: pb-sr-bird 30s linear infinite; }
+.pb-sr-weed { animation: pb-sr-weed 20s linear infinite; }
+.pb-sr-twinkle { animation: pb-sr-twinkle 3.6s ease-in-out infinite; }
+.pb-sr-mote { animation: pb-sr-mote 9s ease-in-out infinite; opacity: 0; }
+.pb-sr-bulb { animation: pb-sr-bulb 2.6s ease-in-out infinite; }
+.pb-sr-ride { animation: pb-sr-ride 34s linear infinite; }
+.pb-sr-bob { animation: pb-sr-bob 0.55s ease-in-out infinite; }
+.pb-sr-puff { animation: pb-sr-puff 1.1s ease-out infinite; }
+@keyframes pb-sr-spin { to { transform: rotate(360deg); } }
+@keyframes pb-sr-sunpulse { 0%, 100% { transform: scale(1); opacity: 0.95; } 50% { transform: scale(1.06); opacity: 1; } }
+@keyframes pb-sr-cloud { from { transform: translateX(-60px); } to { transform: translateX(110px); } }
+@keyframes pb-sr-bird {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(480px, -26px); }
+  50% { transform: translate(960px, 6px); }
+  75% { transform: translate(1440px, -22px); }
+  100% { transform: translate(1920px, 0); }
+}
+@keyframes pb-sr-weed { from { transform: translate(-100px, 852px); } to { transform: translate(1720px, 852px); } }
+@keyframes pb-sr-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes pb-sr-mote {
+  0% { opacity: 0; transform: translateY(0); }
+  25% { opacity: 0.85; }
+  100% { opacity: 0; transform: translateY(-140px); }
+}
+@keyframes pb-sr-bulb { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+@keyframes pb-sr-ride { from { transform: translateX(-30cqw); } to { transform: translateX(125cqw); } }
+@keyframes pb-sr-bob { 0%, 100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(-3%); } }
+@keyframes pb-sr-puff { from { opacity: 0.8; transform: translateX(0) scale(0.6); } to { opacity: 0; transform: translateX(-90%) scale(1.6); } }
+@media (prefers-reduced-motion: reduce) {
+  .pb-sr-rays, .pb-sr-blades, .pb-sr-weedspin, .pb-sr-sun, .pb-sr-cloud, .pb-sr-bird, .pb-sr-weed, .pb-sr-twinkle,
+  .pb-sr-mote, .pb-sr-bulb, .pb-sr-ride, .pb-sr-bob, .pb-sr-puff { animation: none; }
+  .pb-sr-ride { transform: translateX(40cqw); }
+}

@@ -3,6 +3,7 @@ import type { BoothBackground, BoothCopywriting, BoothTheme } from '@photo-booth
 import { KelanaLogo } from '../../brand/KelanaLogo';
 import { SetupGearButton } from './StartScreenParts';
 import Monogram from './Monogram';
+import { SunsetScene, SunsetBulbs } from './SunsetScene';
 
 /**
  * "Last Rodeo" start screens, one per photostrip frame (docs/frames/last-rodeo) so the booth and the print match:
@@ -132,16 +133,6 @@ const Badge: React.FC<{ size: string; style?: React.CSSProperties }> = ({ size, 
   );
 };
 
-const Cactus: React.FC<{ h: string; color: string; style?: React.CSSProperties }> = ({ h, color, style }) => (
-  <svg viewBox="0 0 60 120" style={{ height: h, width: 'auto', ...style }} aria-hidden="true">
-    <g fill={color}>
-      <rect x="24" y="8" width="13" height="108" rx="6.5" />
-      <path d="M24 70 H14 a5 5 0 0 1 -5 -5 V44 a6 6 0 0 1 12 0 V58 H24z" />
-      <path d="M37 56 H47 a5 5 0 0 0 5 -5 V30 a6 6 0 0 0 -12 0 V44 H37z" />
-    </g>
-  </svg>
-);
-
 const rope = (light: string, dark: string, t: string): React.CSSProperties => ({
   background: `repeating-linear-gradient(58deg, ${dark} 0 calc(${t} * .4), ${light} calc(${t} * .4) calc(${t} * .8))`,
 });
@@ -206,7 +197,7 @@ export const RodeoView: React.FC<RodeoViewProps> = ({ variant, copy, cameraFeed,
   const P = {
     saloon: { ink: '#4A2514', sub: '#6B4622', gear: '#F4E6C4', vendor: '#F4E6C4', vendorBg: '#3A2616' },
     wanted: { ink: '#2B2620', sub: '#5A4A2A', gear: '#2B2620', vendor: '#2B2620', vendorBg: '#D3B97B' },
-    sunset: { ink: '#FFF1CC', sub: '#FFE2A8', gear: '#FFF1CC', vendor: '#4A1A08', vendorBg: '#FFE2A8' },
+    sunset: { ink: '#FFF1CC', sub: '#FFE2A8', gear: '#FFF1CC', vendor: '#FFE9C0', vendorBg: '#3A1630' },
     barn: { ink: '#F4E1B0', sub: '#D9C28A', gear: '#F4E1B0', vendor: '#F4E1B0', vendorBg: '#1F130A' },
     sheriff: { ink: '#F4F0E6', sub: '#D8D4C8', gear: '#111111', vendor: '#F4F0E6', vendorBg: '#111111' },
   }[variant];
@@ -258,8 +249,14 @@ export const RodeoView: React.FC<RodeoViewProps> = ({ variant, copy, cameraFeed,
       </div>
     ),
     sunset: (
-      <div className="relative h-full w-full" style={{ background: '#7A2E12', padding: '1.2cqmin', boxShadow: '0 0 0 0.35cqmin #F6D08A, 0 0.8cqmin 1.4cqmin rgba(40,10,2,.55)' }}>
-        <div className="relative h-full w-full" style={{ boxShadow: '0 0 0 0.35cqmin #F6D08A' }}>{windowInner}</div>
+      <div className="relative h-full w-full">
+        <SunsetBulbs />
+        <div className="relative h-full w-full" style={{ background: '#5A2240', padding: '1.2cqmin', boxShadow: '0 0 0 0.35cqmin #F6D08A, 0 0 0 0.9cqmin #5A2240, 0 0 4cqmin rgba(255,170,80,.45), 0 1cqmin 1.6cqmin rgba(30,8,28,.6)' }}>
+          <div className="relative h-full w-full" style={{ boxShadow: '0 0 0 0.35cqmin #F6D08A' }}>{windowInner}</div>
+        </div>
+        {[[-1.2, -1.2], [101.2, -1.2], [-1.2, 101.2], [101.2, 101.2]].map(([l, t]) => (
+          <Star key={`${l}${t}`} size="3.4cqmin" style={{ position: 'absolute', left: `${l}%`, top: `${t}%`, transform: 'translate(-50%,-50%)' }} />
+        ))}
       </div>
     ),
     barn: (
@@ -287,7 +284,7 @@ export const RodeoView: React.FC<RodeoViewProps> = ({ variant, copy, cameraFeed,
       case 'wanted':
         return { ...base, fontFamily: OSW, color: '#F0E2B8', background: '#2B2620', boxShadow: '0 0 0 0.4cqmin #E7D4A2, 0 0 0 0.7cqmin #2B2620' };
       case 'sunset':
-        return { ...base, fontFamily: RYE, color: '#4A1A08', background: '#FFE2A8', boxShadow: '0 0 0 0.35cqmin #7A2E12, 0 1cqmin 1.6cqmin rgba(40,10,2,.55)' };
+        return { ...base, fontFamily: RYE, color: '#3A1230', background: '#FFE2A8', boxShadow: '0 0 0 0.35cqmin #5A2240, 0 0 0 0.7cqmin #FFE2A8, 0 1cqmin 2cqmin rgba(30,8,28,.6)' };
       case 'barn':
         return { ...base, fontFamily: RYE, color: '#3A2616', background: '#EFE0B8', boxShadow: '0 0 0 0.35cqmin #3A2616, 0 0 0 0.7cqmin #EFE0B8, 0 1cqmin 1.6cqmin rgba(0,0,0,.6)' };
       default:
@@ -295,10 +292,12 @@ export const RodeoView: React.FC<RodeoViewProps> = ({ variant, copy, cameraFeed,
     }
   })();
 
+  // On the bright sunset horizon (portrait) the cream mark disappears, so it goes plum there.
+  const vendorInk = variant === 'sunset' && portrait ? '#3A1630' : P.vendor;
   const vendor = (
     <div className="relative z-20 flex items-center gap-[1.2cqmin]" style={{ opacity: 0.85 }}>
-      <span className="text-[2cqmin] uppercase" style={{ fontFamily: OSW, fontWeight: 500, letterSpacing: '0.3em', color: P.vendor }}>photobooth by</span>
-      <KelanaLogo className="h-[3cqmin] w-auto" ink={P.vendor} light={P.vendorBg} />
+      <span className="text-[2cqmin] uppercase" style={{ fontFamily: OSW, fontWeight: 500, letterSpacing: '0.3em', color: vendorInk }}>photobooth by</span>
+      <KelanaLogo className="h-[3cqmin] w-auto" ink={vendorInk} light={P.vendorBg} />
     </div>
   );
 
@@ -344,12 +343,18 @@ export const RodeoView: React.FC<RodeoViewProps> = ({ variant, copy, cameraFeed,
       </div>
     ),
     sunset: (
-      <div className="relative z-20 flex flex-col items-center text-center" style={{ textShadow: '0.3cqmin 0.3cqmin 0 #5A1E0A' }}>
+      <div className="relative z-20 flex flex-col items-center text-center" style={{ textShadow: '0.3cqmin 0.3cqmin 0 #3A1230' }}>
+        <div className="pointer-events-none absolute" style={{ inset: '-8cqmin -10cqmin', background: 'radial-gradient(closest-side, rgba(40,10,40,.55), rgba(40,10,40,0))', zIndex: -1 }} />
         <StarRow fill="#F8D98E" stroke="#7A2E12" />
-        <div className="mt-[1cqmin]">{mono(mh, '#4A1A08')}</div>
-        <p className="mt-[2.4cqmin] uppercase leading-none" style={{ fontFamily: RYE, fontSize: portrait ? '9cqmin' : '7cqmin', color: P.ink }}>{title}</p>
-        {names && <p className="mt-[2.2cqmin] uppercase leading-none" style={{ fontFamily: OSW, fontWeight: 700, fontSize: '3.4cqmin', letterSpacing: '0.2em', paddingLeft: '0.2em', color: P.ink }}>{names}</p>}
-        {date && <p className="mt-[1.4cqmin]" style={{ fontFamily: TYPE, fontSize: '2.8cqmin', letterSpacing: '0.12em', color: P.sub }}>{date}</p>}
+        <div className="mt-[1cqmin]" style={{ filter: 'drop-shadow(0 0.4cqmin 0.8cqmin rgba(0,0,0,.45))' }}>{mono(mh, FOIL)}</div>
+        <p className="mt-[2.4cqmin] uppercase leading-none" style={{ fontFamily: RYE, fontSize: portrait ? '9cqmin' : '7cqmin', color: '#FFF1CC' }}>{title}</p>
+        <Rope light="#FFE2A8" dark="#7A2E12" style={{ width: portrait ? '56cqmin' : '36cqmin', marginTop: '2.2cqmin' }} />
+        {names && (
+          <p className="mt-[2.4cqmin] flex items-center gap-[1.6cqmin] uppercase leading-none" style={{ fontFamily: OSW, fontWeight: 700, fontSize: '3.4cqmin', letterSpacing: '0.2em', color: '#FFF1CC' }}>
+            <span style={{ color: '#F8D98E' }}>★</span>{names}<span style={{ color: '#F8D98E' }}>★</span>
+          </p>
+        )}
+        {date && <p className="mt-[1.4cqmin]" style={{ fontFamily: TYPE, fontSize: '2.8cqmin', letterSpacing: '0.12em', color: '#FFE2A8' }}>{date}</p>}
         <div className="mt-[4cqmin]" style={{ textShadow: 'none' }}>{button}</div>
         <div className="mt-[3cqmin]" style={{ textShadow: 'none' }}>{vendor}</div>
       </div>
@@ -418,36 +423,7 @@ export const RodeoView: React.FC<RodeoViewProps> = ({ variant, copy, cameraFeed,
         </div>
       </>
     ),
-    sunset: (
-      <>
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg,#F8E2AE 0%,#F4C477 26%,#E88F3F 54%,#C2551F 80%,#7A2E12 100%)' }} />
-        <div className="absolute rounded-full" style={{ left: '50%', bottom: '-8cqmin', width: '74cqmin', height: '74cqmin', transform: 'translateX(-50%)', background: 'radial-gradient(circle,#FFF3CF 0,#FFE08C 55%,rgba(255,224,140,0) 72%)' }} />
-        <svg className="absolute bottom-0 left-0 w-full" viewBox="0 0 600 240" preserveAspectRatio="none" style={{ height: '34cqh' }} aria-hidden="true">
-          <path d="M0 150 L60 150 L84 96 L150 90 L176 150 L300 150 L330 110 L420 104 L448 150 L600 150 V240 H0Z" fill="#A9461A" opacity=".85" />
-          <path d="M0 190 C120 160 240 200 360 176 S520 160 600 184 V240 H0Z" fill="#7C2E10" />
-          <path d="M0 220 C150 200 300 230 600 208 V240 H0Z" fill="#3E160A" />
-        </svg>
-        <Cactus h="22cqmin" color="#3E160A" style={{ position: 'absolute', left: '4cqw', bottom: '2cqh' }} />
-        <Cactus h="15cqmin" color="#3E160A" style={{ position: 'absolute', left: '11cqw', bottom: '1.4cqh' }} />
-        <Cactus h="19cqmin" color="#3E160A" style={{ position: 'absolute', right: '3cqw', bottom: '2cqh' }} />
-        <div
-          className="pointer-events-none absolute"
-          style={{
-            right: portrait ? '4cqw' : '40cqw',
-            bottom: '3cqh',
-            height: portrait ? '16cqmin' : '22cqmin',
-            aspectRatio: '1103 / 1030',
-            background: '#2A0E06',
-            WebkitMaskImage: `url(${import.meta.env.BASE_URL}art/rider-ink.png)`,
-            maskImage: `url(${import.meta.env.BASE_URL}art/rider-ink.png)`,
-            WebkitMaskSize: '100% 100%',
-            maskSize: '100% 100%',
-            transform: 'scaleX(-1)',
-          }}
-        />
-        <div className="pointer-events-none absolute inset-0" style={{ boxShadow: 'inset 0 0 14cqmin rgba(60,20,6,.5)' }} />
-      </>
-    ),
+    sunset: <SunsetScene portrait={portrait} />,
     barn: (
       <>
         {woodBg('#3B2615', '#1F130A', '16cqmin', 0.95)}
@@ -483,7 +459,7 @@ export const RodeoView: React.FC<RodeoViewProps> = ({ variant, copy, cameraFeed,
 
   // ------------------------------------------------------------------ layout
   const sheriffPortrait = variant === 'sheriff' && portrait;
-  const camW = portrait ? 'min(74cqw,40cqh)' : variant === 'wanted' ? 'min(38cqw,56cqh)' : 'min(40cqw,66cqh)';
+  const camW = portrait ? 'min(74cqw,40cqh)' : variant === 'wanted' ? 'min(38cqw,56cqh)' : variant === 'sunset' ? 'min(37cqw,58cqh)' : 'min(40cqw,66cqh)';
   const lettersLeft = variant === 'sunset' ? '6cqw' : '6cqw';
 
   return (
@@ -506,7 +482,7 @@ export const RodeoView: React.FC<RodeoViewProps> = ({ variant, copy, cameraFeed,
           <div className="absolute top-1/2 -translate-y-1/2" style={{ left: lettersLeft, width: '42cqw', marginTop: variant === 'wanted' ? '14cqh' : 0 }}>
             <div className="flex justify-center">{lettering[variant]}</div>
           </div>
-          <div className="absolute right-[7cqw] top-1/2 -translate-y-1/2" style={{ width: camW, aspectRatio: '4 / 3.2', marginTop: variant === 'wanted' ? '14cqh' : variant === 'sheriff' ? '-2cqh' : 0 }}>
+          <div className="absolute right-[7cqw] top-1/2 -translate-y-1/2" style={{ width: camW, aspectRatio: '4 / 3.2', marginTop: variant === 'wanted' ? '14cqh' : variant === 'sheriff' ? '-2cqh' : variant === 'sunset' ? '-7cqh' : 0 }}>
             {frame[variant]}
           </div>
         </>

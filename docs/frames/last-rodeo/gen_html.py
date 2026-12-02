@@ -195,26 +195,56 @@ b += el('base', f'left:26px;right:26px;top:1736px;height:44px;background:{INK};d
                 f"color:#F0E2B8;font-family:'Special Elite',monospace;font-size:21px;letter-spacing:3px", '★ REWARD: SELAMANYA BERSAMA ★')
 frames.append(dict(id=2, name='Wanted Times', html=page(b, '#D3B97B'), slots=slots))
 
-# ---------------------------------------------------------------- 3. SUNSET RODEO
+# ---------------------------------------------------------------- 3. SUNSET RODEO (dusk sky, bulbs, mesas, windmill, rider)
 slots = sl3(214, 388, 26)
-sunset = 'linear-gradient(180deg,#F8E2AE 0%,#F4C477 26%,#E88F3F 54%,#C2551F 80%,#7A2E12 100%)'
-b = el('base', f'inset:0;background:{sunset}')
-b += el('base', 'left:150px;top:1420px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#FFF3CF 0,#FFE08C 55%,rgba(255,224,140,0) 72%)')
-b += ('<svg class="a base" style="left:0;top:1560px" width="600" height="240" viewBox="0 0 600 240" preserveAspectRatio="none">'
-      '<path d="M0 150 L60 150 L84 96 L150 90 L176 150 L300 150 L330 110 L420 104 L448 150 L600 150 V240 H0Z" fill="#A9461A" opacity=".85"/>'
-      '<path d="M0 190 C120 160 240 200 360 176 S520 160 600 184 V240 H0Z" fill="#7C2E10"/><path d="M0 220 C150 200 300 230 600 208 V240 H0Z" fill="#3E160A"/></svg>')
-b += cactus(26, 1520, 130, '#3E160A') + cactus(250, 1546, 100, '#3E160A')
-b += mask(RIDER_URL, 330, 1448, 215, 200, '#2A0E06', 'base', 'transform:scaleX(-1)')
-b += ''.join(el('base', f'left:{s["x"]-12}px;top:{s["y"]-12}px;width:{s["width"]+24}px;height:{s["height"]+24}px;background:#7A2E12;border:3px solid #F6D08A;'
-                        'box-shadow:0 4px 8px rgba(0,0,0,.45)') for s in slots)
+CAC = '<rect x="24" y="8" width="13" height="108" rx="6.5"/><path d="M24 70 H14 a5 5 0 0 1 -5 -5 V44 a6 6 0 0 1 12 0 V58 H24z"/><path d="M37 56 H47 a5 5 0 0 0 5 -5 V30 a6 6 0 0 0 -12 0 V44 H37z"/>'
+import math
+stars_svg = ''.join(f'<circle cx="{(i*97+31)%600}" cy="{(i*53+11)%190}" r="{1+(i%3)*0.6:.1f}" fill="#FFF3D6" opacity="{0.5+(i%4)*0.12:.2f}"/>' for i in range(26))
+bulbs = ''
+for i in range(13):
+    t = i / 12
+    x = -6 + t * 612
+    y = 22 + 26 * 4 * t * (1 - t)
+    col = ['#FFE9A8', '#FFB347', '#FFD27A'][i % 3]
+    bulbs += f'<circle cx="{x:.1f}" cy="{y+9:.1f}" r="15" fill="#FFC96B" opacity=".28"/><ellipse cx="{x:.1f}" cy="{y+9:.1f}" rx="6" ry="8" fill="{col}" stroke="#7A2E12" stroke-width="1"/>'
+bulb_wire = 'M-6 22 Q 300 74 606 22'
+fence = ''.join(f'<rect x="{x}" y="{1686-(i%2)*4}" width="7" height="58" rx="2" fill="#1B0818"/>' for i, x in enumerate(range(14, 600, 58)))
+grass = ''.join(f'<path d="M{x} 1766 q-5 -20 -9 -26 M{x} 1766 q2 -22 3 -32 M{x} 1766 q6 -16 12 -22" fill="none" stroke="#1B0818" stroke-width="2.4" stroke-linecap="round"/>' for x in range(10, 600, 36))
+blades = ''.join(f'<rect x="496" y="1506" width="6" height="46" transform="rotate({i*30} 499 1552)" fill="#2A0F26"/>' for i in range(12))
+scene = f"""<svg class="a base" style="left:0;top:0" width="600" height="1800" viewBox="0 0 600 1800"><defs>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F2152"/><stop offset=".14" stop-color="#5A2A5E"/><stop offset=".4" stop-color="#B8514F"/><stop offset=".66" stop-color="#F08C45"/><stop offset=".82" stop-color="#FBC878"/><stop offset=".9" stop-color="#FFE2A0"/></linearGradient>
+<radialGradient id="sn"><stop offset="0" stop-color="#FFFBE6"/><stop offset=".35" stop-color="#FFE9A8"/><stop offset=".62" stop-color="#FFC067" stop-opacity=".7"/><stop offset="1" stop-color="#FF9A3C" stop-opacity="0"/></radialGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A1630"/><stop offset="1" stop-color="#1B0818"/></linearGradient>
+<linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD6A0" stop-opacity=".9"/><stop offset="1" stop-color="#8E3F6A" stop-opacity=".6"/></linearGradient></defs>
+<rect width="600" height="1800" fill="url(#sk)"/>{stars_svg}
+<circle cx="300" cy="1612" r="290" fill="url(#sn)"/><circle cx="300" cy="1612" r="70" fill="#FFF6D2"/>
+{''.join(f'<polygon points="300,1612 292,1150 308,1150" fill="#FFF3C8" opacity=".07" transform="rotate({i*30-90} 300 1612)"/>' for i in range(13))}
+<path d="M40 140 q60 -16 140 -6 q90 -14 150 6 q-60 16 -150 12 q-90 8 -140 -12z" fill="url(#cl)"/>
+<path d="M360 100 q60 -14 130 -4 q70 -12 120 6 q-70 14 -130 10 q-70 6 -120 -12z" fill="url(#cl)" opacity=".8"/>
+<path d="M10 1480 q50 -10 110 -2 q50 -8 90 4 q-50 10 -100 8 q-60 4 -100 -10z" fill="url(#cl)" opacity=".7"/>
+<g fill="none" stroke="#3A1630" stroke-width="2.4" stroke-linecap="round"><path d="M420 1470 q7 -9 14 0 q7 -9 14 0"/><path d="M450 1490 q5 -7 10 0 q5 -7 10 0"/><path d="M392 1495 q5 -7 10 0 q5 -7 10 0"/></g>
+<path d="M0 1612 L0 1560 L60 1556 L84 1530 L196 1528 L220 1558 L330 1562 L352 1546 L440 1544 L464 1570 L600 1574 V1630Z" fill="#B5506A" opacity=".85"/>
+<path d="M0 1640 L0 1598 L110 1594 L140 1572 L250 1570 L276 1598 L400 1604 L440 1640 L520 1620 L560 1600 L600 1602 V1660Z" fill="#8A3A58"/>
+<path d="M0 1676 C120 1654 240 1664 360 1674 S520 1668 600 1654 V1800 H0Z" fill="#552245"/>
+<g fill="#2A0F26"><polygon points="490,1700 508,1700 504,1560 494,1560"/><rect x="482" y="1696" width="34" height="6"/><polygon points="499,1552 548,1544 548,1562"/>{blades}<circle cx="499" cy="1552" r="6"/>
+<g transform="translate(36 1560) scale(1.5)">{CAC}</g><g transform="translate(110 1620) scale(.9)">{CAC}</g><g transform="translate(548 1590) scale(1.1)">{CAC}</g></g>
+<path d="M0 1730 C150 1716 300 1742 600 1722 V1800 H0Z" fill="url(#gr)"/>
+{fence}<path d="M14 1704 C150 1716 300 1696 590 1708" fill="none" stroke="#1B0818" stroke-width="2"/><path d="M14 1726 C150 1738 300 1718 590 1730" fill="none" stroke="#1B0818" stroke-width="2"/>{grass}
+<g fill="#FFD9A0">{''.join(f'<circle cx="{(i*79+40)%600}" cy="{1560+(i*37)%160}" r="{2+(i%3)}" opacity=".6"/>' for i in range(10))}</g>
+</svg>"""
+b = el('base', 'inset:0;background:#2F2152') + scene
+b += f'<svg class="a base" style="left:0;top:0" width="600" height="1800"><path d="{bulb_wire}" fill="none" stroke="#2A0F26" stroke-width="2"/>{bulbs}</svg>'
+b += mono(84, 104, GOLDG)
+b += ''.join(el('base', f'left:{s["x"]-12}px;top:{s["y"]-12}px;width:{s["width"]+24}px;height:{s["height"]+24}px;background:#5A2240;border:3px solid #F6D08A;'
+                        'box-shadow:0 0 0 3px #5A2240,0 0 28px rgba(255,170,80,.45),0 6px 10px rgba(30,8,28,.6)') for s in slots)
 b += ''.join(el('base', f'left:{s["x"]-5}px;top:{s["y"]-5}px;width:{s["width"]+10}px;height:{s["height"]+10}px;border:3px solid #F6D08A') for s in slots)
-b += star(300, 34, 20, '#F8D98E', stroke='#7A2E12') + star(236, 40, 14, '#F8D98E', stroke='#7A2E12') + star(364, 40, 14, '#F8D98E', stroke='#7A2E12')
-b += mono(62, 118, '#4A1A08')
-b += text('LAST RODEO', 1656, 56, 'rye', '#FFF1CC', 'letter-spacing:1px;text-shadow:3px 3px 0 #5A1E0A,-1px -1px 0 #5A1E0A')
-b += text('RALE &amp; YODI &nbsp;·&nbsp; 06.11.2026', 1722, 22, 'cls', '#FFF1CC', 'letter-spacing:2px;text-shadow:1px 1px 0 #5A1E0A')
-b += text(IG, 1758, 20, 'cls', '#FFE2A8', 'letter-spacing:1px;text-shadow:1px 1px 0 #5A1E0A')
-b += el('base', 'inset:0;box-shadow:inset 0 0 90px rgba(60,20,6,.55);pointer-events:none')
-frames.append(dict(id=3, name='Sunset Rodeo', html=page(b, '#E88F3F'), slots=slots))
+b += mask(RIDER_URL, 312, 1510, 190, 178, '#2A0E26', 'base', 'transform:scaleX(-1)')
+b += el('base', 'left:0;top:1706px;width:600px;height:94px;background:linear-gradient(180deg,rgba(27,8,24,0),rgba(27,8,24,.55))')
+b += text('LAST RODEO', 1692, 54, 'rye', '#FFF1CC', 'letter-spacing:1px;text-shadow:3px 3px 0 #3A1230')
+b += text('★ RALE &amp; YODI &nbsp;·&nbsp; 06.11.2026 ★', 1752, 20, 'osw', '#FFE2A8', 'letter-spacing:3px')
+b += text(IG, 1778, 17, 'cls', '#FFD9A0', 'letter-spacing:1px')
+b += el('base', 'inset:0;box-shadow:inset 0 0 70px rgba(30,8,28,.5);pointer-events:none')
+frames.append(dict(id=3, name='Sunset Rodeo', html=page(b, '#2F2152'), slots=slots))
 
 # ---------------------------------------------------------------- 4. BARN NIGHT (dark wood, lanterns, rope frames)
 slots = sl3(298, 380, 34)
