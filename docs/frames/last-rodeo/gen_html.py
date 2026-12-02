@@ -24,6 +24,17 @@ body.fgpass .base,body.fgpass .bg{{display:none}} body.basepass .fg{{display:non
 <script>document.body.className=(new URLSearchParams(location.search).get('pass')==='fg')?'fgpass':'basepass';</script>
 </body></html>'''
 
+import base64
+# a data URI: CSS masks refuse file:// images (cross-origin), so the artwork is inlined
+MONO_URL = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(D, '..', '..', '..', 'apps', 'booth', 'renderer', 'public', 'art', 'monogram-ry.png'), 'rb').read()).decode()
+
+def mono(top, h, fill, left=None):
+    """The R.Y monogram (alpha mask, 1200:1124). left=None centres it on the strip."""
+    w = round(h * 1200 / 1124)
+    x = f'left:{(W - w) // 2}px' if left is None else f'left:{left}px'
+    return (f'<div class="a base" style="{x};top:{top}px;width:{w}px;height:{h}px;background:{fill};'
+            f'-webkit-mask:url({MONO_URL}) center/100% 100% no-repeat;mask:url({MONO_URL}) center/100% 100% no-repeat"></div>')
+
 def slot(n, x, y, w, h, r=0, arch=False):
     return dict(slotNumber=n, sourcePhotoSlot=n, x=x, y=y, width=w, height=h, borderRadius=r, zIndex=10,
                 objectFit='cover', objectPosition='center', arch=arch)
@@ -54,7 +65,7 @@ frames = []
 slots = sl3()
 b = GRAIN + border(18, GOLD, 2) + border(27, 'rgba(176,141,87,.45)', 1)
 b += ''.join(diamond(x, y) for x, y in [(18, 18), (582, 18), (18, 1782), (582, 1782)])
-b += f'<div class="a c it base" style="top:58px;font-size:150px;line-height:1;color:{BROWN};font-weight:500">RnY</div>'
+b += mono(64, 132, BROWN)
 b += rule(236) + f'<div class="a c cap base" style="top:258px;font-size:28px;letter-spacing:.42em;padding-left:.42em;color:{BROWN}">Last Rodeo</div>'
 b += ''.join(outline(s) for s in slots)
 b += rule(1660) + f'<div class="a c cap base" style="top:1680px;font-size:21px;letter-spacing:.38em;padding-left:.38em;color:{BROWN}">Rale &amp; Yodi</div>'
@@ -67,7 +78,7 @@ slots = sl3()
 G = '#C9A66B'
 b = border(18, G, 2) + border(27, 'rgba(201,166,107,.4)', 1)
 b += ''.join(diamond(x, y, 14, G, '#241B14') for x, y in [(18, 18), (582, 18), (18, 1782), (582, 1782)])
-b += f'<div class="a c it base" style="top:50px;font-size:165px;line-height:1;font-weight:500;background:{FOIL};-webkit-background-clip:text;background-clip:text;color:transparent">RnY</div>'
+b += mono(58, 140, FOIL)
 b += rule(236, 150, 450, G) + '<div class="a c cap base" style="top:258px;font-size:30px;letter-spacing:.4em;padding-left:.4em;color:#F3EAD8">Last Rodeo</div>'
 b += ''.join(outline(s, 10, G) for s in slots)
 b += rule(1660, 150, 450, G) + '<div class="a c cap base" style="top:1680px;font-size:22px;letter-spacing:.38em;padding-left:.38em;color:#F3EAD8">Rale &amp; Yodi</div>'
@@ -79,7 +90,7 @@ frames.append(dict(id=2, name='Espresso Gold', html=page(b, 'radial-gradient(120
 slots = sl3(y0=330, h=400, gap=34, r=6, arch=True)
 b = GRAIN + border(18, GOLD, 2)
 b += f'<div class="a c cap base" style="top:56px;font-size:24px;letter-spacing:.46em;padding-left:.46em;color:{BROWN}">Last Rodeo</div>'
-b += f'<div class="a c it base" style="top:98px;font-size:100px;line-height:1;color:{BROWN};font-weight:500">RnY</div>'
+b += mono(96, 122, BROWN)
 b += rule(236, 170, 430)
 b += ''.join(outline(s, 10, GOLD, 3, True) for s in slots)
 b += rule(1632, 200, 400) + f'<div class="a c cap base" style="top:1650px;font-size:26px;letter-spacing:.24em;padding-left:.24em;color:{BROWN}">Rale &amp; Yodi</div>'
@@ -92,7 +103,7 @@ frames.append(dict(id=3, name='Arch Trio', html=page(b, 'linear-gradient(180deg,
 # 4. GALLERY WHITE (numbered, minimal)
 slots = sl3(y0=330, h=380, gap=48, r=2)
 b = f'<div class="a base" style="left:50px;top:70px;width:500px;height:2px;background:{BROWN}"></div>'
-b += f'<div class="a it base" style="left:50px;top:92px;font-size:130px;line-height:1;color:{BROWN};font-weight:500">RnY</div>'
+b += mono(96, 132, BROWN, 50)
 b += f'<div class="a cap base" style="right:50px;top:116px;text-align:right;font-size:22px;letter-spacing:.3em;color:{DARK}">Last Rodeo</div>'
 b += f'<div class="a it base" style="right:50px;top:160px;text-align:right;font-size:28px;color:{BROWN}">6 November 2026</div>'
 b += f'<div class="a base" style="left:50px;top:262px;width:500px;height:1px;background:rgba(100,86,60,.5)"></div>'

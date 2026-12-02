@@ -4,6 +4,7 @@ import { withAlpha } from '../../../lib/appearance';
 import { KelanaLogo } from '../../brand/KelanaLogo';
 import { SetupGearButton } from './StartScreenParts';
 import { BeamHat } from './CowboyDecor';
+import Monogram from './Monogram';
 
 /**
  * "Last Rodeo" start screen: a minimal, quiet-luxury western wedding. Restraint is
@@ -134,12 +135,6 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
   /** Main lettering colour: brown on the light grounds, ivory on espresso. */
   const ink = dark ? '#F3EAD8' : variant === 'neutral' ? '#3F3626' : brown;
   const rule = dark ? '#C9A66B' : variant === 'neutral' ? withAlpha(brown, 0.55) : GOLD;
-  const foilText: React.CSSProperties = {
-    backgroundImage: FOIL,
-    WebkitBackgroundClip: 'text',
-    backgroundClip: 'text',
-    color: 'transparent',
-  };
 
   // ---- the camera window ----
   const shape: React.CSSProperties =
@@ -235,18 +230,8 @@ export const CowboyView: React.FC<CowboyViewProps> = ({
   // ---- lettering: large, high contrast, on a clean ground ----
   const lettering = (
     <div className="relative z-20 flex flex-col items-center text-center">
-      <h1
-        className="leading-[0.95]"
-        style={{
-          fontFamily: MONO_FONT,
-          fontStyle: 'italic',
-          fontWeight: 500,
-          fontSize: portrait ? '25cqmin' : '18.5cqmin',
-          letterSpacing: '0.01em',
-          ...(dark ? { ...foilText, filter: `drop-shadow(0 0.4cqmin 1cqmin ${withAlpha('#000', 0.5)})` } : { color: ink }),
-        }}
-      >
-        {copy.bumperBrand}
+      <h1 className="leading-none" style={dark ? { filter: `drop-shadow(0 0.4cqmin 1cqmin ${withAlpha('#000', 0.5)})` } : undefined}>
+        <Monogram height={portrait ? '24cqmin' : '17.5cqmin'} fill={dark ? FOIL : ink} label={copy.bumperBrand} />
       </h1>
       <div className="mt-[2.2cqmin]">
         <Rule color={rule} width={portrait ? '46cqmin' : '38cqmin'} />

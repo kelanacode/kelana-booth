@@ -3,6 +3,7 @@ import type { BoothBackground, BoothCopywriting, BoothTheme } from '@photo-booth
 import { withAlpha } from '../../../lib/appearance';
 import { KelanaLogo } from '../../brand/KelanaLogo';
 import { SetupGearButton } from './StartScreenParts';
+import Monogram from './Monogram';
 import { Barrel, CowboyHat, Grain, LassoLoop, RopeRing } from './CowboyFlatOrnaments';
 
 /**
@@ -260,17 +261,8 @@ export const CowboyFlatView: React.FC<CowboyFlatViewProps> = ({
           <Star size="2.6cqmin" color={clay} />
         </div>
       )}
-      <h1
-        className="leading-none"
-        style={{
-          fontFamily: variant === 'desert' ? SLAB_FONT : HEAD_FONT,
-          fontSize: portrait ? '24cqmin' : '21cqmin',
-          color: ink,
-          letterSpacing: '0.02em',
-          textShadow: `0.5cqmin 0.5cqmin 0 ${withAlpha(sand, 0.9)}`,
-        }}
-      >
-        {copy.bumperBrand}
+      <h1 className="leading-none" style={{ filter: `drop-shadow(0.5cqmin 0.5cqmin 0 ${withAlpha(sand, 0.9)})` }}>
+        <Monogram height={portrait ? '22cqmin' : '19cqmin'} fill={ink} label={copy.bumperBrand} />
       </h1>
       {/* ribbon: the second line, below the monogram */}
       <div
