@@ -9,6 +9,9 @@ import { getCanvasFilter } from '../utils/filters';
 import { generateQrDataUrl } from '../utils/qr';
 import QrResultView, { type ResultsPrintState, type ResultsUploadState } from '../components/booth/QrResultView';
 
+/** Enlarged QR: the window height minus the dialog's title, button and margins, capped by its width. */
+const MODAL_QR_SIZE = 'min(calc(100dvh - 15rem), calc(100vw - 6rem), 64rem)';
+
 /**
  * Final booth screen: scan the QR to download. The outputs themselves were
  * previewed on the effects screen; lib/uploadJob renders and uploads every
@@ -91,7 +94,8 @@ export const PrintQRScreen: React.FC = () => {
       return;
     }
     let cancelled = false;
-    generateQrDataUrl(downloadUrl, 480)
+    // Rendered up to most of the screen height, so encode it large enough to stay sharp.
+    generateQrDataUrl(downloadUrl, 1024)
       .then((url) => !cancelled && setModalQr(url))
       .catch(() => !cancelled && setModalQr(null));
     return () => {
@@ -163,21 +167,35 @@ export const PrintQRScreen: React.FC = () => {
           onClick={() => setQrOpen(false)}
         >
           <div
-            className="flex w-full max-w-sm flex-col items-center gap-4 rounded-[18px] border-[4px] bg-white p-6"
+            className="flex flex-col items-center gap-4 rounded-[18px] border-[4px] bg-white p-6"
             style={{ borderColor: theme.primary }}
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className="text-center text-[0.9rem] font-black uppercase tracking-[0.14em]" style={{ color: theme.deep }}>
+            <h2
+              className="text-center text-[clamp(0.9rem,2.4dvh,1.6rem)] font-black uppercase tracking-[0.14em]"
+              style={{ color: theme.deep }}
+            >
               {copy.resultsQrModalTitle}
             </h2>
+            {/* As large as the window allows (title, button and margins
+                take ~15rem of the height), so it is always bigger than the
+                QR on the result screen behind it. */}
             {modalQr ? (
-              <img src={modalQr} alt={copy.resultsQrModalTitle} className="h-72 w-72 rounded-[12px]" />
+              <img
+                src={modalQr}
+                alt={copy.resultsQrModalTitle}
+                className="rounded-[12px]"
+                style={{ width: MODAL_QR_SIZE, height: MODAL_QR_SIZE, imageRendering: 'pixelated' }}
+              />
             ) : (
-              <div className="h-72 w-72 animate-pulse rounded-[12px]" style={{ backgroundColor: withAlpha(theme.deep, 0.15) }} />
+              <div
+                className="animate-pulse rounded-[12px]"
+                style={{ width: MODAL_QR_SIZE, height: MODAL_QR_SIZE, backgroundColor: withAlpha(theme.deep, 0.15) }}
+              />
             )}
             <button
               onClick={() => setQrOpen(false)}
-              className="rounded-full px-6 py-2 text-[0.7rem] font-black uppercase tracking-[0.14em] text-white"
+              className="rounded-full px-8 py-2.5 text-[clamp(0.7rem,1.8dvh,1.1rem)] font-black uppercase tracking-[0.14em] text-white"
               style={{ backgroundColor: theme.primary, boxShadow: '0 3px 0 rgba(0,0,0,0.15)' }}
             >
               {copy.resultsClose}
