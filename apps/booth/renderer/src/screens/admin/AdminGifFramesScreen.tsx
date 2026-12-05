@@ -8,8 +8,10 @@ import {
 } from '../../lib/gifFrames';
 import { ConfirmModal, Modal } from '../../components/admin/Modal';
 import { Snackbar, type SnackbarVariant } from '../../components/admin/Snackbar';
-import { IconPencil, IconPlus, IconTrash } from '../../components/admin/AdminIcons';
+import { IconPencil, IconPlus, IconStar, IconTrash } from '../../components/admin/AdminIcons';
 import { GifFrameEditor } from '../../components/admin/GifFrameEditor';
+import { DefaultStarButton } from '../../components/admin/DefaultStarButton';
+import { refreshBoothSettings, saveBoothSettings, useGlobalBoothSettings } from '../../lib/boothSettings';
 
 const SAMPLE_PHOTO = `${import.meta.env.BASE_URL}photos/1.jpg`;
 
@@ -47,8 +49,13 @@ export const AdminGifFramesScreen: React.FC = () => {
     }
   }, []);
 
+  const boothSettings = useGlobalBoothSettings((state) => state.settings);
+  const defaultGifFrameId = boothSettings?.defaultGifFrameId ?? null;
+
   useEffect(() => {
     void refresh();
+    // The admin window does not sync booth settings; read the current default.
+    void refreshBoothSettings();
   }, [refresh]);
 
   const run = async (action: () => Promise<void>, success?: string) => {
@@ -74,6 +81,16 @@ export const AdminGifFramesScreen: React.FC = () => {
   };
 
   const activeCount = frames.filter((f) => f.is_active).length;
+  const defaultFrame = frames.find((f) => f.id === defaultGifFrameId);
+
+  /** Stars a GIF frame as the booth default, or un-stars the current one. */
+  const toggleDefault = (frame: GifFrame) => {
+    const next = frame.id === defaultGifFrameId ? null : frame.id;
+    void run(
+      () => saveBoothSettings({ defaultGifFrameId: next }),
+      next ? `"${frame.name}" is the default GIF frame` : 'No default GIF frame',
+    );
+  };
 
   return (
     <div>
@@ -83,6 +100,16 @@ export const AdminGifFramesScreen: React.FC = () => {
           <p className="mt-0.5 text-sm text-white/50">
             {frames.length} frame{frames.length === 1 ? '' : 's'} · {activeCount} shown to guests on the effects screen
           </p>
+          {defaultFrame && (
+            <p className={`mt-0.5 text-xs ${defaultFrame.is_active ? 'text-white/50' : 'text-[#f7cd73]'}`}>
+              ★ Default: {defaultFrame.name} ·{' '}
+              {!defaultFrame.is_active
+                ? 'hidden, so booths ignore it'
+                : boothSettings?.autoSelectGifFrame
+                  ? 'auto-selected (guests do not choose)'
+                  : 'pre-selected on the effects screen'}
+            </p>
+          )}
         </div>
         <button
           onClick={() => setEditing(null)}
@@ -118,13 +145,19 @@ export const AdminGifFramesScreen: React.FC = () => {
           {frames.map((frame, index) => (
             <div
               key={frame.id}
-              className={`overflow-hidden rounded-xl border bg-pbx-ui-raised shadow-lg transition ${
+              className={`relative overflow-hidden rounded-xl border bg-pbx-ui-raised shadow-lg transition ${
                 frame.is_active ? 'border-white/10' : 'border-white/5 opacity-60'
               }`}
             >
               <button onClick={() => setPreview(frame)} className="block w-full" title="Preview">
                 <GifFramePreview frame={frame} />
               </button>
+              {frame.id === defaultGifFrameId && (
+                <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-pbx-ui-hi px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-pbx-ui-hi-fg">
+                  <IconStar className="h-3 w-3 fill-current" />
+                  Default
+                </span>
+              )}
               <div className="space-y-3 p-3">
                 <input
                   defaultValue={frame.name}
@@ -151,6 +184,13 @@ export const AdminGifFramesScreen: React.FC = () => {
                     />
                     {frame.is_active ? 'Shown' : 'Hidden'}
                   </label>
+                  <DefaultStarButton
+                    compact
+                    isDefault={frame.id === defaultGifFrameId}
+                    disabled={busy || !boothSettings || (!frame.is_active && frame.id !== defaultGifFrameId)}
+                    name={frame.name}
+                    onClick={() => toggleDefault(frame)}
+                  />
                   <button
                     onClick={() => setEditing(frame)}
                     disabled={busy}
@@ -206,7 +246,12 @@ export const AdminGifFramesScreen: React.FC = () => {
         onConfirm={() => {
           const frame = toDelete;
           setToDelete(null);
-          if (frame) void run(() => deleteGifFrame(frame), 'Deleted');
+          if (frame)
+            void run(async () => {
+              await deleteGifFrame(frame);
+              // Deleting the default clears it in the database (on delete set null).
+              if (frame.id === defaultGifFrameId) await refreshBoothSettings();
+            }, 'Deleted');
         }}
       />
 

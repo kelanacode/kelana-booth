@@ -7,10 +7,15 @@ import { navigateToAdmin } from '../../lib/navigation';
 import { ConfirmModal } from '../../components/admin/Modal';
 import { SkeletonCard } from '../../components/admin/Skeleton';
 import { RefreshIcon } from '../../components/admin/StatusBadge';
-import { IconEye, IconPencil, IconPlus, IconSearch, IconTrash } from '../../components/admin/AdminIcons';
+import { IconEye, IconPencil, IconPlus, IconSearch, IconStar, IconTrash } from '../../components/admin/AdminIcons';
 import { Snackbar, SnackbarVariant } from '../../components/admin/Snackbar';
+import { DefaultStarButton } from '../../components/admin/DefaultStarButton';
+import { refreshBoothSettings, saveBoothSettings, useGlobalBoothSettings } from '../../lib/boothSettings';
 
 export const AdminFramesScreen: React.FC = () => {
+  const boothSettings = useGlobalBoothSettings((state) => state.settings);
+  const defaultFrameId = boothSettings?.defaultFrameId ?? null;
+  const [savingDefault, setSavingDefault] = useState(false);
   const [templates, setTemplates] = useState<AdminFrameConfig[]>([]);
   const [toggling, setToggling] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -37,7 +42,27 @@ export const AdminFramesScreen: React.FC = () => {
 
   useEffect(() => {
     refresh();
+    // The admin window does not sync booth settings; read the current default.
+    void refreshBoothSettings();
   }, [refresh]);
+
+  /** Stars a frame as the booth default, or un-stars the current one. */
+  const toggleDefault = async (template: AdminFrameConfig) => {
+    const next = template.id === defaultFrameId ? null : template.id;
+    setSavingDefault(true);
+    try {
+      await saveBoothSettings({ defaultFrameId: next });
+      setSnackbar({
+        message: next ? `"${template.name}" is the default frame` : 'No default frame',
+        variant: 'success',
+      });
+    } catch (err) {
+      setSnackbar({ message: `Could not set default: ${err instanceof Error ? err.message : 'Unknown error'}`, variant: 'error' });
+    } finally {
+      setSavingDefault(false);
+    }
+  };
+  const defaultTemplate = templates.find((t) => t.id === defaultFrameId);
 
   const handleDelete = async () => {
     if (!deleting) return;
@@ -47,6 +72,8 @@ export const AdminFramesScreen: React.FC = () => {
       setSnackbar({ message: `Deleted "${deleting.name}"`, variant: 'success' });
       setDeleting(null);
       await refresh(true);
+      // Deleting the default clears it in the database (on delete set null).
+      if (deleting.id === defaultFrameId) void refreshBoothSettings();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Delete failed');
       setSnackbar({ message: `Delete failed: ${err instanceof Error ? err.message : 'Unknown error'}`, variant: 'error' });
@@ -94,6 +121,16 @@ export const AdminFramesScreen: React.FC = () => {
           <p className="mt-0.5 text-sm text-white/50">
             {filteredTemplates.length} of {templates.length} frames · {shownCount} shown to guests
           </p>
+          {defaultTemplate && (
+            <p className={`mt-0.5 text-xs ${defaultTemplate.enabled ? 'text-white/50' : 'text-[#f7cd73]'}`}>
+              ★ Default: {defaultTemplate.name} ·{' '}
+              {!defaultTemplate.enabled
+                ? 'hidden, so booths ignore it'
+                : boothSettings?.autoSelectFrame
+                  ? 'auto-selected (frame selection is skipped)'
+                  : 'pre-selected on frame selection'}
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2 ">
           <div className="relative max-w-[220px]">
@@ -205,22 +242,36 @@ export const AdminFramesScreen: React.FC = () => {
                     Hidden
                   </span>
                 )}
+                {template.id === defaultFrameId && (
+                  <span className="pointer-events-none absolute right-2 top-2 z-20 inline-flex items-center gap-1 rounded-full bg-pbx-ui-hi px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-pbx-ui-hi-fg">
+                    <IconStar className="h-3 w-3 fill-current" />
+                    Default
+                  </span>
+                )}
                 <div className="space-y-2 px-4 py-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className={`truncate text-sm font-semibold ${template.enabled ? 'text-white' : 'text-white/55'}`}>{template.name}</p>
                     <span className="shrink-0 text-xs text-white/40">{slotCount} slots</span>
                   </div>
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-white/70">
-                    <input
-                      type="checkbox"
-                      checked={template.enabled}
-                      disabled={toggling === template.id}
-                      onChange={(event) => void toggleShown(template, event.target.checked)}
-                      className="h-4 w-4 accent-pbx-ui-hi"
-                      aria-label={`Show ${template.name} to guests`}
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-white/70">
+                      <input
+                        type="checkbox"
+                        checked={template.enabled}
+                        disabled={toggling === template.id}
+                        onChange={(event) => void toggleShown(template, event.target.checked)}
+                        className="h-4 w-4 accent-pbx-ui-hi"
+                        aria-label={`Show ${template.name} to guests`}
+                      />
+                      {template.enabled ? 'Shown' : 'Hidden'}
+                    </label>
+                    <DefaultStarButton
+                      isDefault={template.id === defaultFrameId}
+                      disabled={savingDefault || !boothSettings || (!template.enabled && template.id !== defaultFrameId)}
+                      name={template.name}
+                      onClick={() => void toggleDefault(template)}
                     />
-                    {template.enabled ? 'Shown' : 'Hidden'}
-                  </label>
+                  </div>
                 </div>
               </div>
             );

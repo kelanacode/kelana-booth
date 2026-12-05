@@ -1,6 +1,7 @@
 import { requireSupabase, supabase } from './supabase';
 import { detectOverlayWindow } from '../utils/overlayWindow';
 import { FULL_GIF_WINDOW, type GifWindow } from '../utils/gifAdjust';
+import type { GlobalBoothSettings } from './boothSettings';
 
 /**
  * GIF frames (public.gif_frames): overlay PNGs with a transparent window that
@@ -100,6 +101,22 @@ export const listGifFrames = async (): Promise<GifFrame[]> => {
 /** Enabled frames only, for the booth's effects screen. */
 export const listActiveGifFrames = async (): Promise<GifFrame[]> =>
   (await listGifFrames()).filter((frame) => frame.is_active);
+
+/**
+ * The GIF frame in effect on a picker. The admin's default (when it is one of
+ * the offered `frames`) is forced while auto-select is on (`locked`: hide the
+ * choice) and pre-selected otherwise until the guest picks.
+ * `picked`: undefined = the guest has not chosen yet, null = chose "none".
+ */
+export const resolveGifFrameChoice = (
+  frames: ReadonlyArray<{ id: string }>,
+  settings: Pick<GlobalBoothSettings, 'defaultGifFrameId' | 'autoSelectGifFrame'> | null,
+  picked: string | null | undefined,
+): { id: string | null; locked: boolean } => {
+  const preset = settings?.defaultGifFrameId ? frames.find((frame) => frame.id === settings.defaultGifFrameId) : undefined;
+  if (preset && settings?.autoSelectGifFrame) return { id: preset.id, locked: true };
+  return { id: picked === undefined ? (preset?.id ?? null) : picked, locked: false };
+};
 
 const readImageSize = (file: File) =>
   new Promise<{ width: number; height: number }>((resolve, reject) => {

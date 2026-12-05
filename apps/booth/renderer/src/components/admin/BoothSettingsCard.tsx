@@ -3,10 +3,9 @@ import {
   refreshBoothSettings,
   saveBoothSettings,
   useGlobalBoothSettings,
+  type BoothSettingsPatch as Patch,
   type GlobalBoothSettings,
 } from '../../lib/boothSettings';
-
-type Patch = Partial<Pick<GlobalBoothSettings, 'accessMode' | 'printMode' | 'socialConsent'>>;
 
 interface Choice<T extends string> {
   value: T;
@@ -29,18 +28,31 @@ const CONSENT: Choice<'off' | 'on'>[] = [
   { value: 'on', label: 'On', hint: 'Ask "boleh diupload ke medsos Kelana?" at the end' },
 ];
 
+const FRAME_PICK: Choice<'pick' | 'auto'>[] = [
+  { value: 'pick', label: 'Guest picks', hint: 'The starred default opens pre-selected' },
+  { value: 'auto', label: 'Auto-select', hint: 'Skip frame selection, use the starred default' },
+];
+
+const GIF_FRAME_PICK: Choice<'pick' | 'auto'>[] = [
+  { value: 'pick', label: 'Guest picks', hint: 'The starred default starts selected' },
+  { value: 'auto', label: 'Auto-select', hint: 'Hide the GIF frame choice, use the starred default' },
+];
+
 const Segmented = <T extends string>({
   title,
   choices,
   value,
   disabled,
   onChange,
+  note,
 }: {
   title: string;
   choices: Choice<T>[];
   value: T | undefined;
   disabled: boolean;
   onChange: (value: T) => void;
+  /** Small line under the choices (e.g. what the choice depends on). */
+  note?: React.ReactNode;
 }) => (
   <div>
     <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/45">{title}</p>
@@ -68,8 +80,19 @@ const Segmented = <T extends string>({
         );
       })}
     </div>
+    {note && <p className="mt-1.5 text-xs text-white/50">{note}</p>}
   </div>
 );
+
+/** Under the frame / GIF frame switch: which default it uses, or that none is starred. */
+const defaultNote = (defaultId: string | null | undefined, auto: boolean, where: string) =>
+  defaultId ? (
+    `Default is starred in ${where}.`
+  ) : (
+    <span className={auto ? 'text-[#f7cd73]' : undefined}>
+      No default starred in {where} yet{auto ? ': guests keep picking until you star one.' : '.'}
+    </span>
+  );
 
 /** Admin dashboard: the global switches every booth follows live. */
 export const BoothSettingsCard: React.FC<{ onSaved?: (message: string) => void }> = ({ onSaved }) => {
@@ -132,6 +155,32 @@ export const BoothSettingsCard: React.FC<{ onSaved?: (message: string) => void }
             void save(
               { socialConsent: value === 'on' },
               value === 'on' ? 'Guests are asked for social media consent' : 'Social media consent question is off',
+            )
+          }
+        />
+        <Segmented
+          title="Frame"
+          choices={FRAME_PICK}
+          value={settings ? (settings.autoSelectFrame ? 'auto' : 'pick') : undefined}
+          disabled={busy || !settings}
+          note={settings && defaultNote(settings.defaultFrameId, settings.autoSelectFrame, 'Frames')}
+          onChange={(value) =>
+            void save(
+              { autoSelectFrame: value === 'auto' },
+              value === 'auto' ? 'Booths use the default frame' : 'Guests pick their frame',
+            )
+          }
+        />
+        <Segmented
+          title="GIF frame"
+          choices={GIF_FRAME_PICK}
+          value={settings ? (settings.autoSelectGifFrame ? 'auto' : 'pick') : undefined}
+          disabled={busy || !settings}
+          note={settings && defaultNote(settings.defaultGifFrameId, settings.autoSelectGifFrame, 'GIF Frames')}
+          onChange={(value) =>
+            void save(
+              { autoSelectGifFrame: value === 'auto' },
+              value === 'auto' ? 'Booths use the default GIF frame' : 'Guests pick their GIF frame',
             )
           }
         />

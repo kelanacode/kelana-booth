@@ -4,7 +4,8 @@ import { useBoothConfig } from '../store/boothConfigStore';
 import { useBoothAppearance, appearanceSurfaceStyle } from '../store/appearanceStore';
 import { getSelectedPhotoUrls } from '../utils/photoSlots';
 import { createResultLiveFramed } from '../utils/resultExport';
-import { listActiveGifFrames } from '../lib/gifFrames';
+import { listActiveGifFrames, resolveGifFrameChoice } from '../lib/gifFrames';
+import { useGlobalBoothSettings } from '../lib/boothSettings';
 import EffectsView, { type EffectsGifFrame } from '../components/booth/EffectsView';
 import { DEFAULT_GIF_ADJUST, isDefaultGifAdjust, type GifAdjust } from '../utils/gifAdjust';
 
@@ -21,11 +22,15 @@ export const EffectsScreen: React.FC = () => {
   const outputs = useBoothConfig((state) => state.outputs);
   const active = useBoothAppearance((state) => state.appearance);
 
+  const boothSettings = useGlobalBoothSettings((state) => state.settings);
+
   const [filterId, setFilterId] = useState('original');
-  const [gifFrameId, setGifFrameId] = useState<string | null>(null);
+  // undefined until the guest taps a GIF frame: the admin's default applies.
+  const [pickedGifFrameId, setGifFrameId] = useState<string | null | undefined>(undefined);
   const [gifAdjust, setGifAdjustLocal] = useState<GifAdjust>(DEFAULT_GIF_ADJUST);
   const [gifFrames, setGifFrames] = useState<EffectsGifFrame[]>([]);
   const [liveUrl, setLiveUrl] = useState<string | null>(null);
+  const gifChoice = resolveGifFrameChoice(gifFrames, boothSettings, pickedGifFrameId);
 
   // GIF frames the admin enabled (offline: none, the plain GIF still works).
   useEffect(() => {
@@ -73,13 +78,14 @@ export const EffectsScreen: React.FC = () => {
         showGif={outputs.gif}
         gifFrames={gifFrames}
         filterId={filterId}
-        gifFrameId={gifFrameId}
+        gifFrameId={gifChoice.id}
+        gifFrameLocked={gifChoice.locked}
         onFilterChange={setFilterId}
         onGifFrameChange={setGifFrameId}
         gifAdjust={gifAdjust}
         onGifAdjustChange={setGifAdjustLocal}
         onNext={() => {
-          const chosen = gifFrames.find((f) => f.id === gifFrameId);
+          const chosen = gifFrames.find((f) => f.id === gifChoice.id);
           setGifFrame(chosen ? { id: chosen.id, url: chosen.url } : null);
           setGifAdjust(isDefaultGifAdjust(gifAdjust) ? null : gifAdjust);
           // Starts printing + upload and moves on to the QR screen.

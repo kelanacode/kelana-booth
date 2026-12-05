@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FrameConfig } from '@photo-booth/types';
 import { MOCK_FRAMES } from '../data/mockData';
 import { useFramesWithDrafts } from '../hooks/useFramesWithDrafts';
 import { listFrameTemplates } from '../lib/frames';
+import { useGlobalBoothSettings } from '../lib/boothSettings';
 import { useSessionStore } from '../store/sessionStore';
 import { useBoothAppearance } from '../store/appearanceStore';
 import FrameSelectionView from '../components/booth/FrameSelectionView';
@@ -35,6 +36,17 @@ export const FrameSelectionScreen: React.FC = () => {
       cancelled = true;
     };
   }, []);
+
+  // Pre-select the admin's default frame once the list is in: the preview
+  // opens on it, so confirming is one tap. Closing it shows the full grid.
+  const preselected = useRef(false);
+  useEffect(() => {
+    if (isLoading || preselected.current) return;
+    preselected.current = true;
+    const defaultId = useGlobalBoothSettings.getState().settings?.defaultFrameId;
+    const preset = defaultId ? framesWithDrafts.find((frame) => frame.id === defaultId) : undefined;
+    if (preset) setSelected(preset);
+  }, [isLoading, framesWithDrafts]);
 
   const handleConfirm = () => {
     if (selected) {

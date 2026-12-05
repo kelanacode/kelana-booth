@@ -12,6 +12,7 @@ import { transformPhotoUrl, type PhotoTransform } from '../utils/photoTransform'
 import type { GifAdjust } from '../utils/gifAdjust';
 import { markQueueDone, markQueueStarted } from '../lib/queue';
 import { getFrameTemplate } from '../lib/frames';
+import { autoSelectedFrameId } from '../lib/boothSettings';
 
 export type ScreenName =
   | 'CONTEXT_BUMPER'
@@ -179,7 +180,9 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
 
   _enterSession: () => {
     const { queueFrameId, sessionId } = get();
-    if (!queueFrameId || useBoothConfig.getState().flowMode === 'timed') {
+    // With the admin's auto-selected default frame everyone gets that frame
+    // (the queue page stops offering a choice), so a phone pick is ignored.
+    if (!queueFrameId || useBoothConfig.getState().flowMode === 'timed' || autoSelectedFrameId()) {
       set({ currentScreen: 'TUTORIAL' });
       return;
     }
@@ -256,7 +259,22 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
 
   continueAfterTutorial: () => {
     if (useBoothConfig.getState().flowMode !== 'timed') {
-      set({ currentScreen: 'SELECT_FRAME' });
+      const defaultFrameId = autoSelectedFrameId();
+      if (!defaultFrameId) {
+        set({ currentScreen: 'SELECT_FRAME' });
+        return;
+      }
+      // Auto-select: skip frame selection and shoot with the admin's default
+      // frame. If it can't be loaded (hidden, deleted, offline) the guest
+      // picks as usual. Only the first answer counts (double tap, reset).
+      const { sessionId } = get();
+      void getFrameTemplate(defaultFrameId)
+        .catch(() => null)
+        .then((frame) => {
+          if (get().sessionId !== sessionId || get().currentScreen !== 'TUTORIAL') return;
+          if (frame) get().selectFrame(frame);
+          else set({ currentScreen: 'SELECT_FRAME' });
+        });
       return;
     }
     // Timed flow: no frame at the booth (the guest picks it on the organize

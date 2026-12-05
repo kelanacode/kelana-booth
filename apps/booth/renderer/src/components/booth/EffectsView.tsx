@@ -43,6 +43,8 @@ export interface EffectsViewProps {
   gifFrames: EffectsGifFrame[];
   filterId: string;
   gifFrameId: string | null;
+  /** The admin auto-selected the GIF frame: show it, hide the GIF-frame rail. */
+  gifFrameLocked?: boolean;
   /** Zoom / pan / mirror of the photos inside the GIF. */
   gifAdjust?: GifAdjust | null;
   onGifAdjustChange?: (adjust: GifAdjust) => void;
@@ -356,6 +358,7 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
   gifFrames,
   filterId,
   gifFrameId,
+  gifFrameLocked = false,
   gifAdjust,
   onGifAdjustChange,
   onFilterChange,
@@ -616,44 +619,46 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
                 )}
               </div>
             </div>
-            <ChipRail theme={theme}>
-              {[null, ...gifFrames].map((option) => {
-                const id = option?.id ?? null;
-                const selected = id === gifFrameId;
-                return (
-                  <button
-                    key={id ?? 'none'}
-                    type="button"
-                    onClick={() => onGifFrameChange?.(id)}
-                    aria-pressed={selected}
-                    className="flex shrink-0 flex-col items-center gap-1"
-                    style={{ color: theme.cardForeground }}
-                  >
-                    <span
-                      className="relative grid h-14 w-[4.7rem] place-items-center overflow-hidden rounded-xl border-[3px] transition sm:h-16 sm:w-[5.3rem]"
-                      style={{
-                        borderColor: selected ? theme.action : withAlpha(theme.cardForeground, 0.2),
-                        boxShadow: selected ? `0 0 0 3px ${withAlpha(theme.action, 0.35)}` : undefined,
-                        backgroundColor: option ? theme.deep : withAlpha(theme.cardForeground, 0.55),
-                        color: '#fff',
-                      }}
+            {!gifFrameLocked && (
+              <ChipRail theme={theme}>
+                {[null, ...gifFrames].map((option) => {
+                  const id = option?.id ?? null;
+                  const selected = id === gifFrameId;
+                  return (
+                    <button
+                      key={id ?? 'none'}
+                      type="button"
+                      onClick={() => onGifFrameChange?.(id)}
+                      aria-pressed={selected}
+                      className="flex shrink-0 flex-col items-center gap-1"
+                      style={{ color: theme.cardForeground }}
                     >
-                      {option ? (
-                        <>
-                          {sample && <img src={sample} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />}
-                          <img src={option.url} alt="" className="absolute inset-0 h-full w-full object-fill" draggable={false} />
-                        </>
-                      ) : (
-                        NoneIcon
-                      )}
-                    </span>
-                    <span className={chipLabel} style={{ fontWeight: selected ? 900 : 600 }}>
-                      {option ? option.name : copy.effectsNone}
-                    </span>
-                  </button>
-                );
-              })}
-            </ChipRail>
+                      <span
+                        className="relative grid h-14 w-[4.7rem] place-items-center overflow-hidden rounded-xl border-[3px] transition sm:h-16 sm:w-[5.3rem]"
+                        style={{
+                          borderColor: selected ? theme.action : withAlpha(theme.cardForeground, 0.2),
+                          boxShadow: selected ? `0 0 0 3px ${withAlpha(theme.action, 0.35)}` : undefined,
+                          backgroundColor: option ? theme.deep : withAlpha(theme.cardForeground, 0.55),
+                          color: '#fff',
+                        }}
+                      >
+                        {option ? (
+                          <>
+                            {sample && <img src={sample} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />}
+                            <img src={option.url} alt="" className="absolute inset-0 h-full w-full object-fill" draggable={false} />
+                          </>
+                        ) : (
+                          NoneIcon
+                        )}
+                      </span>
+                      <span className={chipLabel} style={{ fontWeight: selected ? 900 : 600 }}>
+                        {option ? option.name : copy.effectsNone}
+                      </span>
+                    </button>
+                  );
+                })}
+              </ChipRail>
+            )}
           </section>
         )}
       </div>

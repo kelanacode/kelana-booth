@@ -397,13 +397,27 @@ async function handleQueueApi(request: Request, env: Env, pathname: string): Pro
     return res.ok ? json(res.data, noStore) : json({ ok: false, reason: 'offline' }, { status: 502 });
   }
   if (request.method === 'GET' && pathname === '/api/queue/frames') {
-    const url = `${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/frame_templates?enabled=eq.true&select=id,name,preview_url,photo_slots,template,templates_by_photo_slots&order=sort_order.asc,name.asc`;
+    const base = env.SUPABASE_URL.replace(/\/+$/, '');
+    const init = {
+      headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${env.SUPABASE_PUBLISHABLE_KEY}` },
+      cf: { cacheTtl: 60, cacheEverything: true },
+    };
     try {
-      const response = await fetch(url, {
-        headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${env.SUPABASE_PUBLISHABLE_KEY}` },
-        cf: { cacheTtl: 60, cacheEverything: true },
-      });
-      return json(response.ok ? await response.json() : [], { headers: { 'cache-control': 'public, max-age=60' } });
+      const [response, settingsResponse] = await Promise.all([
+        fetch(`${base}/rest/v1/frame_templates?enabled=eq.true&select=id,name,preview_url,photo_slots,template,templates_by_photo_slots&order=sort_order.asc,name.asc`, init),
+        // Fails (400) before the default-frames migration: treated as auto-select off.
+        fetch(`${base}/rest/v1/booth_settings?id=eq.default&select=auto_select_frame,default_frame_id`, init),
+      ]);
+      const frames = (response.ok ? await response.json() : []) as Array<{ id?: unknown }>;
+      const settings = settingsResponse.ok
+        ? ((await settingsResponse.json()) as Array<{ auto_select_frame?: unknown; default_frame_id?: unknown }>)[0]
+        : undefined;
+      // Auto-selected default frame: every guest shoots with it, so the phone
+      // offers no choice (an empty list hides the picker). A hidden default is
+      // ignored by the booth too, so guests keep picking then.
+      const autoSelected =
+        settings?.auto_select_frame === true && frames.some((frame) => frame.id === settings.default_frame_id);
+      return json(autoSelected ? [] : frames, { headers: { 'cache-control': 'public, max-age=60' } });
     } catch {
       return json([], noStore);
     }

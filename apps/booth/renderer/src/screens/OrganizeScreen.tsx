@@ -18,10 +18,11 @@ import {
   photoIndexFromName,
 } from '../lib/organize';
 import { resolveFrameTemplate, resolveObjectPosition } from '../utils/frameConfig';
-import { listFrameTemplates } from '../lib/frames';
+import { getFrameTemplate, listFrameTemplates } from '../lib/frames';
 import { FILTERS, getCanvasFilter } from '../utils/filters';
 import { applyPhotoTransform, isIdentityTransform } from '../utils/photoTransform';
-import { listActiveGifFrames } from '../lib/gifFrames';
+import { listActiveGifFrames, resolveGifFrameChoice } from '../lib/gifFrames';
+import { autoSelectedFrameId, fetchBoothSettings, type GlobalBoothSettings } from '../lib/boothSettings';
 import { GifPreview, type EffectsGifFrame } from '../components/booth/EffectsView';
 import { useBoothAppearance } from '../store/appearanceStore';
 import {
@@ -145,6 +146,17 @@ const initialAdjustment = (
   };
 };
 
+/** A frame with every slot still empty: the guest places each photo. */
+const blankArrangement = (frame: FrameConfig) => {
+  const template = resolveFrameTemplate(frame, Math.max(1, Math.floor(frame.photoSlots ?? 3)));
+  const count = template.photoSlots.length;
+  return {
+    template,
+    slots: Array.from({ length: count }, (): string | null => null),
+    adjustments: Array.from({ length: count }, (_, i) => initialAdjustment(template, i)),
+  };
+};
+
 export const OrganizeScreen: React.FC<{ token: string }> = ({ token }) => {
   const endpoint = GALLERY_URL;
   // The theme saved in the dashboard; hold the UI until it is read so the
@@ -174,8 +186,21 @@ export const OrganizeScreen: React.FC<{ token: string }> = ({ token }) => {
   // After the frame is arranged: pick the GIF frame, then send.
   const [step, setStep] = useState<'arrange' | 'gif'>('arrange');
   const [gifFrames, setGifFrames] = useState<EffectsGifFrame[] | null>(null);
-  const [gifFrameId, setGifFrameId] = useState<string | null>(null);
+  // Frame id or a saved overlay URL; undefined until chosen (the admin's default applies).
+  const [gifFrameId, setGifFrameId] = useState<string | null | undefined>(undefined);
   const [gifAdjust, setGifAdjust] = useState<GifAdjust>(DEFAULT_GIF_ADJUST);
+  // Admin defaults (default frame / GIF frame, auto-select); null = none or unreachable.
+  const [boothSettings, setBoothSettings] = useState<GlobalBoothSettings | null>(null);
+  const settingsJob = useRef<Promise<GlobalBoothSettings | null> | null>(null);
+  const loadBoothSettings = useCallback(() => {
+    if (!settingsJob.current) {
+      settingsJob.current = fetchBoothSettings().then((settings) => {
+        setBoothSettings(settings);
+        return settings;
+      });
+    }
+    return settingsJob.current;
+  }, []);
   const arrangeRetries = useRef(0);
   const areaRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -339,9 +364,29 @@ export const OrganizeScreen: React.FC<{ token: string }> = ({ token }) => {
         if (manifest.gifFrameUrl) setGifFrameId(manifest.gifFrameUrl);
         if (manifest.gifAdjust) setGifAdjust(clampGifAdjust(manifest.gifAdjust));
         if (!manifest.template && !manifest.frameId) {
-          // The booth left the frame to the guest: show the picker.
-          setOrganize(manifest);
-          setFramePicker(true);
+          // The booth left the frame to the guest: start on the admin's default
+          // frame when there is one (the "Bingkai" button still switches it
+          // unless auto-select is on), else show the picker.
+          const settings = await loadBoothSettings();
+          const preset = settings?.defaultFrameId
+            ? await getFrameTemplate(settings.defaultFrameId).catch(() => null)
+            : null;
+          if (preset) {
+            const blank = blankArrangement(preset);
+            setOrganize({
+              ...manifest,
+              frameId: preset.id,
+              template: blank.template,
+              slotCount: blank.slots.length,
+              slots: blank.slots,
+            });
+            setTemplate(blank.template);
+            setSlots(blank.slots);
+            setAdjustments(blank.adjustments);
+          } else {
+            setOrganize(manifest);
+            setFramePicker(true);
+          }
           arrangeRetries.current = 0;
           setPhase('ready');
           return;
@@ -380,10 +425,12 @@ export const OrganizeScreen: React.FC<{ token: string }> = ({ token }) => {
       setError('Sesi tidak ditemukan atau mungkin sudah kedaluwarsa.');
       setPhase('missing');
     }
-  }, [endpoint, token, loadFrame, goToGallery, waitForCompletion]);
+  }, [endpoint, token, loadFrame, goToGallery, waitForCompletion, loadBoothSettings]);
 
   useEffect(() => {
     void load();
+    // The GIF step reads the admin defaults too, even when the booth set the frame.
+    void loadBoothSettings();
   }, []);
 
   // Scale the canvas to fit its container while keeping the frame's aspect
@@ -529,19 +576,27 @@ export const OrganizeScreen: React.FC<{ token: string }> = ({ token }) => {
         .map((name) => fileUrl(name)),
     [slots, fileUrl],
   );
-  // gifFrameId holds the frame id (or a saved overlay URL from organize.json).
-  const chosenGifFrame = gifFrames?.find((frame) => frame.id === gifFrameId || frame.url === gifFrameId) ?? null;
+  // gifFrameId holds the frame id (or a saved overlay URL from organize.json);
+  // the admin's default applies until the guest picks, or always (locked).
+  const gifChoice = resolveGifFrameChoice(gifFrames ?? [], boothSettings, gifFrameId);
+  const chosenGifFrame = gifFrames?.find((frame) => frame.id === gifChoice.id || frame.url === gifChoice.id) ?? null;
+  // The GIF step is only for choosing (and fitting) a GIF frame: skipped when
+  // there are none, or when the admin auto-selected one.
+  const gifStepNeeded = Boolean(gifFrames && gifFrames.length > 0 && !gifChoice.locked);
+  // Auto-selected default frame in use: the guest can't switch it.
+  const frameLocked = Boolean(organize?.frameId && organize.frameId === autoSelectedFrameId(boothSettings));
 
   const pickFrame = (frame: FrameConfig) => {
-    const resolved = resolveFrameTemplate(frame, Math.max(1, Math.floor(frame.photoSlots ?? 3)));
     // Always starts blank (first pick or a switch): the guest places each photo.
-    const nextSlots: (string | null)[] = Array.from({ length: resolved.photoSlots.length }, () => null);
+    const blank = blankArrangement(frame);
     setOrganize((current) =>
-      current ? { ...current, frameId: frame.id, template: resolved, slotCount: resolved.photoSlots.length, slots: nextSlots } : current,
+      current
+        ? { ...current, frameId: frame.id, template: blank.template, slotCount: blank.slots.length, slots: blank.slots }
+        : current,
     );
-    setTemplate(resolved);
-    setSlots(nextSlots);
-    setAdjustments(Array.from({ length: resolved.photoSlots.length }, (_, i) => initialAdjustment(resolved, i)));
+    setTemplate(blank.template);
+    setSlots(blank.slots);
+    setAdjustments(blank.adjustments);
     setPickSlot(null);
     setFramePicker(false);
   };
@@ -1121,14 +1176,16 @@ export const OrganizeScreen: React.FC<{ token: string }> = ({ token }) => {
           >
             {filled}/{sourceCount}
           </span>
-          <button
-            type="button"
-            onClick={() => setFramePicker(true)}
-            title="Ganti bingkai"
-            className="rounded-full border-2 border-pbx-secondary bg-white px-3 py-2 text-xs font-black uppercase text-pbx-ink"
-          >
-            Bingkai
-          </button>
+          {!frameLocked && (
+            <button
+              type="button"
+              onClick={() => setFramePicker(true)}
+              title="Ganti bingkai"
+              className="rounded-full border-2 border-pbx-secondary bg-white px-3 py-2 text-xs font-black uppercase text-pbx-ink"
+            >
+              Bingkai
+            </button>
+          )}
           <button
             type="button"
             onClick={unselectAllSlots}
@@ -1141,8 +1198,8 @@ export const OrganizeScreen: React.FC<{ token: string }> = ({ token }) => {
           <button
             type="button"
             onClick={() => {
-              // GIF frame step next; without any GIF frames, send straight away.
-              if (gifFrames && gifFrames.length > 0) {
+              // GIF frame step next; with nothing to choose there, send straight away.
+              if (gifStepNeeded) {
                 clearCanvasSelection();
                 setStep('gif');
               } else void sendToPrint();
@@ -1150,7 +1207,7 @@ export const OrganizeScreen: React.FC<{ token: string }> = ({ token }) => {
             disabled={!allAssigned || sent || gifFrames === null}
             className={sendButtonClass}
           >
-            {sent ? 'Mengirim…' : gifFrames && gifFrames.length > 0 ? 'Lanjut' : 'Cetak'}
+            {sent ? 'Mengirim…' : gifStepNeeded ? 'Lanjut' : 'Cetak'}
           </button>
           {status.text && (
             <span
