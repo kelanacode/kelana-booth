@@ -245,12 +245,11 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', '
 // iPhone/iPad save through the share sheet ("Simpan Gambar" lands in Photos):
 // Safari has no direct download to the photo library. Android's share sheet
 // has no "save" target (only apps like WhatsApp), so Android downloads the
-// file directly, where it shows up in the phone's gallery. Desktops download
-// too, several files as one ZIP.
+// file directly, where it shows up in the phone's gallery. Several files
+// (Android and desktop) are downloaded as one ZIP.
 const IS_TOUCH = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const IS_ANDROID = /Android/i.test(navigator.userAgent);
 
 const ICON = {
   dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
@@ -327,7 +326,7 @@ function toast(message, action) {
 }
 
 // ---------------------------------------------------------------------------
-// Saving: share sheet on iOS, direct download on Android, download / ZIP on desktop
+// Saving: share sheet on iOS; direct download for one file, one ZIP for several elsewhere
 // ---------------------------------------------------------------------------
 function downloadUrl(url, name) {
   const a = document.createElement('a');
@@ -513,18 +512,6 @@ async function saveItems(items, btn, zipName) {
 
   if (items.length === 1) {
     downloadUrl(items[0].url, items[0].name);
-    return;
-  }
-  if (IS_ANDROID) {
-    // A ZIP never reaches the gallery app on Android, so each file is
-    // downloaded on its own (Chrome asks once to allow multiple downloads).
-    const restore = setBusy(btn, 'Mengunduh…');
-    for (let i = 0; i < items.length; i++) {
-      downloadUrl(items[i].url, items[i].name);
-      if (i < items.length - 1) await new Promise(function (r) { setTimeout(r, 600); });
-    }
-    restore();
-    toast(items.length + ' file diunduh ke galeri');
     return;
   }
   const restore = setBusy(btn, 'Menyiapkan 0 / ' + items.length);

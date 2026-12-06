@@ -48,3 +48,6 @@ docs/last-rodeo-options.pdf
 docs/props/wanted-reward/*.pdf
 docs/props/wanted-reward/*.jpg
 docs/last-rodeo-start-screens-v2.jpg
+
+# Wrangler local state
+.wrangler/
