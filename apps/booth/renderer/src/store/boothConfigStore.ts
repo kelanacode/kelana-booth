@@ -50,25 +50,34 @@ export interface BoothCameraSettings {
   driveMode: string;
   flashMode: string;
   autoPowerOff: string;
+  /** ISO used only while Live View runs, so the preview is bright; photos use `iso`. */
+  liveViewIso: string;
+  /** Webcam used when the Canon is unavailable; '' = automatic (default camera). */
+  webcamDeviceId: string;
 }
 
 export const DEFAULT_CAMERA_SETTINGS: BoothCameraSettings = {
   autoConnect: true,
   pollIntervalSeconds: 5,
-  exposureMode: 'av',
-  aperture: '4',
-  shutterSpeed: '1/125',
-  iso: '400',
+  // Left empty on purpose: the exposure mode is the camera's physical dial.
+  exposureMode: '',
+  aperture: '5',
+  shutterSpeed: '1/160',
+  iso: '200',
   exposureCompensation: '0',
-  whiteBalance: 'auto',
-  meteringMode: 'evaluative',
-  imageQuality: 'fine',
-  imageSize: 'large',
-  pictureStyle: 'standard',
-  focusMode: 'one-shot',
-  driveMode: 'single',
-  flashMode: 'off',
-  autoPowerOff: 'off',
+  whiteBalance: 'Auto',
+  meteringMode: 'Evaluative',
+  imageQuality: 'L',
+  // EOS bodies fold size into `imageformat`; this one has no separate size/flash menu.
+  imageSize: '',
+  pictureStyle: 'Standard',
+  focusMode: 'One Shot',
+  driveMode: 'Single',
+  flashMode: '',
+  autoPowerOff: '',
+  // Live View is as bright as the exposure settings, so it gets a higher ISO.
+  liveViewIso: '6400',
+  webcamDeviceId: '',
 };
 
 /** Shooting settings in the order the set-up screen shows them. */
@@ -254,7 +263,7 @@ export const useBoothConfig = create<BoothConfigState>()(
     }),
     {
       name: BOOTH_CONFIG_KEY,
-      version: 9,
+      version: 15,
       migrate: (persistedState, version) => {
         const state = persistedState as {
           flow?: Record<string, unknown>;
@@ -291,6 +300,16 @@ export const useBoothConfig = create<BoothConfigState>()(
         if (version < 8 && state.printer && state.printer.frameTopMm === undefined) {
           // v8 adds the frame's top position on the print sheet (platform default).
           state.printer.frameTopMm = DEFAULT_PRINTER.frameTopMm;
+        }
+        if (version < 15 && state.camera && state.camera.aperture === '5.6') {
+          // v15: f/5 gives a clean white backdrop with the booth lighting.
+          state.camera.aperture = DEFAULT_CAMERA_SETTINGS.aperture;
+        }
+        if (version < 14) {
+          // v14: camera defaults now use the 600D's real choice texts, and Live View has
+          // its own ISO. Reset the shooting values, keep the connection preferences.
+          const { autoConnect, pollIntervalSeconds } = { ...DEFAULT_CAMERA_SETTINGS, ...(state.camera ?? {}) } as Record<string, unknown>;
+          state.camera = { ...DEFAULT_CAMERA_SETTINGS, autoConnect, pollIntervalSeconds };
         }
         if (version < 9 && state.printer) {
           // v9 makes the Epson L8050 the default printer: move saved configs off the old

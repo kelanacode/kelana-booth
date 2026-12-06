@@ -4,6 +4,7 @@ import { useBoothConfig } from '../store/boothConfigStore';
 import { useBoothAppearance } from '../store/appearanceStore';
 import { usePhotoBoothCamera } from '../hooks/usePhotoBoothCamera';
 import { getSelectedPhotoUrls } from '../utils/photoSlots';
+import { openBoothWebcam } from '../lib/webcam';
 import CaptureView from '../components/booth/CaptureView';
 
 export const PhotoCaptureScreen: React.FC = () => {
@@ -18,6 +19,7 @@ export const PhotoCaptureScreen: React.FC = () => {
     }));
   const flowMode = useBoothConfig((state) => state.flowMode);
   const flowSettings = useBoothConfig((state) => state.flow);
+  const webcamDeviceId = useBoothConfig((state) => state.camera.webcamDeviceId ?? '');
   const { copy, theme } = useBoothAppearance((state) => state.appearance);
   const isAutoFlow = flowMode === 'auto';
   const isTimedFlow = flowMode === 'timed';
@@ -140,10 +142,7 @@ export const PhotoCaptureScreen: React.FC = () => {
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
-        });
+        const stream = await openBoothWebcam(webcamDeviceId);
 
         if (isCancelled) {
           stream.getTracks().forEach((track) => track.stop());
@@ -168,7 +167,7 @@ export const PhotoCaptureScreen: React.FC = () => {
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     };
-  }, [cameraAttempt, canon.available]);
+  }, [cameraAttempt, canon.available, webcamDeviceId]);
 
   useEffect(() => {
     setCountdown(flowSettings.shotCountdown);

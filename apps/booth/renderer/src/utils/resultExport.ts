@@ -487,7 +487,7 @@ export async function createResultGif(
     throw new Error('No photos to encode.');
   }
 
-  const { width = 720, delay = 700, overlayUrl } = opts;
+  const { width = 1080, delay = 700, overlayUrl } = opts;
 
   // An overlay that fails to load is skipped: a plain GIF beats no GIF.
   const overlay = overlayUrl ? await loadImage(overlayUrl).catch(() => null) : null;
@@ -556,7 +556,7 @@ export async function createResultLiveFramed(
   opts: { width?: number; frameDelay?: number; frames?: number; qrCodeUrl?: string } = {},
 ): Promise<Blob> {
   const { GIFEncoder, quantize, applyPalette } = await import('gifenc');
-  const { width = 600, frameDelay = 160, frames = 24, qrCodeUrl } = opts;
+  const { width = 900, frameDelay = 160, frames = 24, qrCodeUrl } = opts;
   if (photoSlots.length === 0) {
     throw new Error('No photos to encode.');
   }
@@ -586,8 +586,10 @@ export async function createResultLiveFramed(
   // the rest transparent over the previous frame. Typically several times
   // smaller than full frames with per-frame palettes, and looks the same.
   const TRANSPARENT = 255;
-  let palette: number[][] | null = null;
-  let previous: Uint8Array | null = null;
+  // Pass 1: render every frame. Pass 2: one palette built from a sample of ALL
+  // frames (not just the first), so the moving photos keep their colours.
+  const rendered: Uint8ClampedArray[] = [];
+  const holds: number[] = [];
 
   for (let t = 0; t <= total; t += 1) {
     const isFinalFrame = t === total;
@@ -598,9 +600,6 @@ export async function createResultLiveFramed(
       return !isFinalFrame && clip.length ? clip[t % clip.length] : photo;
     });
 
-    // Same z-ordered layering as the print (photos, QR slots, frame art),
-    // in template units scaled into the GIF canvas. Images are cached, so
-    // the frame art and QR load once for the whole GIF.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.save();
     ctx.scale(unitsToPixels, unitsToPixels);
@@ -617,12 +616,34 @@ export async function createResultLiveFramed(
     );
     ctx.restore();
 
-    const imageData = ctx.getImageData(0, 0, width, height);
-    // 255 colours + one reserved transparent entry.
-    const framePalette = palette ?? (palette = quantize(imageData.data, TRANSPARENT));
-    applyOrderedDither(imageData.data, width, height);
-    const index = applyPalette(imageData.data, framePalette);
-    const delay = isFinalFrame ? finalFrameHold : frameDelay;
+    rendered.push(ctx.getImageData(0, 0, width, height).data);
+    holds.push(isFinalFrame ? finalFrameHold : frameDelay);
+  }
+
+  const STEP = 3;
+  const perFrame = Math.ceil((width * height) / STEP);
+  const sample = new Uint8ClampedArray(perFrame * 4 * rendered.length);
+  rendered.forEach((data, f) => {
+    let o = f * perFrame * 4;
+    for (let px = 0; px < width * height; px += STEP) {
+      const i = px * 4;
+      sample[o++] = data[i];
+      sample[o++] = data[i + 1];
+      sample[o++] = data[i + 2];
+      sample[o++] = data[i + 3];
+    }
+  });
+  // 255 colours + one reserved transparent entry.
+  const framePalette = quantize(sample, TRANSPARENT);
+  let previous: Uint8Array | null = null;
+
+  for (let f = 0; f < rendered.length; f += 1) {
+    const data = rendered[f];
+    // Light dither only: the shared palette is already close, and strong ordered
+    // dither shows up as a fine grid when the GIF is zoomed.
+    applyOrderedDither(data, width, height, 0.5);
+    const index = applyPalette(data, framePalette);
+    const delay = holds[f];
     if (!previous) {
       gif.writeFrame(index, width, height, {
         palette: [...framePalette, ...Array.from({ length: 256 - framePalette.length }, () => [0, 0, 0])],

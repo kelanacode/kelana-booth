@@ -96,24 +96,28 @@ const streamError = (stderr: string, fallback: string): Error => {
 
 /**
  * gphoto2 config paths for the exposure/image settings a booth operator cares
- * about on an EOS 600D. Canon namespaces everything under `/main/settings`, and
- * unsupported names simply fail to query — the panel then hides that setting.
+ * about on an EOS 600D. libgphoto2 spreads them over `/main/imgsettings`,
+ * `/main/capturesettings` and `/main/settings`. Names a body does not have (e.g.
+ * `imagesize`, `flashmode` on EOS) are simply absent from `--list-all-config`, so
+ * that setting stays empty/disabled in the panel.
  */
+const ISO_PATH = '/main/imgsettings/iso';
 const SETTING_PATHS: Record<CameraSettingKey, string> = {
-  exposureMode: '/main/settings/exposuremode',
-  aperture: '/main/settings/aperture',
-  shutterSpeed: '/main/settings/shutterspeed',
-  iso: '/main/settings/iso',
-  exposureCompensation: '/main/settings/exposurecompensation',
-  whiteBalance: '/main/settings/whitebalance',
-  meteringMode: '/main/settings/meteringmode',
-  imageQuality: '/main/settings/imagequality',
-  imageSize: '/main/settings/imagesize',
-  pictureStyle: '/main/settings/picturestyle',
-  focusMode: '/main/settings/focusmode',
-  driveMode: '/main/settings/drivemode',
-  flashMode: '/main/settings/flashmode',
-  autoPowerOff: '/main/settings/poweroff',
+  exposureMode: '/main/capturesettings/autoexposuremode',
+  aperture: '/main/capturesettings/aperture',
+  shutterSpeed: '/main/capturesettings/shutterspeed',
+  iso: ISO_PATH,
+  exposureCompensation: '/main/capturesettings/exposurecompensation',
+  whiteBalance: '/main/imgsettings/whitebalance',
+  meteringMode: '/main/capturesettings/meteringmode',
+  // EOS cameras fold quality + size into one `imageformat` choice.
+  imageQuality: '/main/imgsettings/imageformat',
+  imageSize: '/main/imgsettings/imagesize',
+  pictureStyle: '/main/capturesettings/picturestyle',
+  focusMode: '/main/capturesettings/focusmode',
+  driveMode: '/main/capturesettings/drivemode',
+  flashMode: '/main/capturesettings/flashmode',
+  autoPowerOff: '/main/settings/autopoweroff',
 };
 
 const SETTING_LABELS: Record<CameraSettingKey, string> = {
@@ -179,6 +183,8 @@ export class GphotoCameraService {
   private autoConnect = true;
   /** Settings the booth wants on the camera; re-pushed on every (re)connect. */
   private desiredSettings: CameraSettingsValues = {};
+  /** ISO for the Live View preview only (empty = same as the photo ISO). */
+  private liveViewIso = '';
   /** What the hardware last accepted, so we never re-run an identical write. */
   private appliedSettings: CameraSettingsValues = {};
 
@@ -264,12 +270,34 @@ export class GphotoCameraService {
       await this.stopMovieStream();
       this.capturePrepared = false;
       this.restoreAfterCapture = false;
+      if (this.liveIsoValue() !== null && this.model) {
+        // Leave the camera on the photo ISO, not the preview ISO.
+        await this.run(this.isoArgs(this.desiredSettings.iso), { timeout: 15000 }).catch(() => undefined);
+      }
       this.setStatus(this.model ? 'READY' : 'DISCONNECTED');
       return this.state();
     } catch (error) {
       this.setStatus('ERROR', this.describe(error));
       return this.state();
     }
+  }
+
+  /**
+   * ISO to use while Live View runs, or null when the preview and the photo share
+   * one ISO. A DSLR's Live View is as bright as the exposure settings make it, so a
+   * higher ISO here gives a bright preview while the photo keeps its own ISO.
+   */
+  private liveIsoValue(): string | null {
+    const live = this.liveViewIso;
+    const capture = this.desiredSettings.iso;
+    if (!live || !capture || live.toLowerCase() === capture.toLowerCase()) {
+      return null;
+    }
+    return live;
+  }
+
+  private isoArgs(value: string | null | undefined): string[] {
+    return value ? ['--set-config', `${ISO_PATH}=${value}`] : [];
   }
 
   /**
@@ -297,6 +325,7 @@ export class GphotoCameraService {
     this.autoConnect = config.autoConnect;
     this.pollIntervalMs = this.clampPollInterval(config.pollIntervalSeconds);
     this.desiredSettings = { ...config.settings };
+    this.liveViewIso = (config.liveViewIso ?? '').trim();
     const needsApply = Object.keys(this.desiredSettings).some(
       (key) => this.desiredSettings[key as CameraSettingKey] !== previous[key as CameraSettingKey],
     );
@@ -365,7 +394,12 @@ export class GphotoCameraService {
         }
         this.capturePrepared = false;
         this.restoreAfterCapture = false;
-        const captureArgs = SKIP_VIEWFINDER_DROP ? [] : ['--set-config', 'viewfinder=0'];
+        // Live View may be running at its own (brighter) ISO: switch to the photo ISO in
+        // the same gphoto2 call that takes the picture.
+        const captureArgs = this.isoArgs(this.liveIsoValue() !== null ? this.desiredSettings.iso : null);
+        if (!SKIP_VIEWFINDER_DROP) {
+          captureArgs.push('--set-config', 'viewfinder=0');
+        }
         captureArgs.push(
           `--wait-event=${CAPTURE_EVENT_WAIT_MS}ms`,
           '--capture-image-and-download',
@@ -554,8 +588,9 @@ export class GphotoCameraService {
       await this.stopMovieStream();
     }
     try {
-      const paths = SETTING_KEYS.map((key) => SETTING_PATHS[key]);
-      const output = await this.run(['--get-config', ...paths], { timeout: READ_SETTINGS_TIMEOUT_MS });
+      // `--list-all-config` prints the path of every block (unlike `--get-config`) and
+      // does not abort the whole batch when a path does not exist on this body.
+      const output = await this.run(['--list-all-config'], { timeout: READ_SETTINGS_TIMEOUT_MS });
       this.parseConfigOutput(output).forEach(({ path, options }) => {
         const key = SETTING_KEY_BY_PATH.get(path);
         const item = key ? byKey.get(key) : undefined;
@@ -619,12 +654,16 @@ export class GphotoCameraService {
     try {
       snapshot = await this.readSettingsCore();
       const optionsByKey = new Map(snapshot.items.map((item) => [item.key, item.options]));
-      for (const [key, value] of wanted) {
+      for (const [key, wantedValue] of wanted) {
         const options = optionsByKey.get(key) ?? [];
-        if (options.length > 0 && !options.some((option) => option.value === value)) {
-          skipped.push({ key, value });
+        // Match ignoring case/whitespace and write the camera's own spelling.
+        const norm = (text: string) => text.trim().toLowerCase();
+        const match = options.find((option) => norm(option.value) === norm(wantedValue));
+        if (!match) {
+          skipped.push({ key, value: wantedValue });
           continue;
         }
+        const value = match.value;
         try {
           await this.run(['--set-config', `${SETTING_PATHS[key]}=${value}`], { timeout: 15000 });
           applied.push({ key, value });
@@ -650,30 +689,30 @@ export class GphotoCameraService {
   }
 
   /**
-   * Parses `gphoto2 --get-config` output. Choice settings print one indented
-   * `value   Label` line per option, preceded by an unindented `path  Label` header.
+   * Parses `gphoto2 --list-all-config`: one block per widget — a `/main/...` path
+   * line, then `Label:`, `Type:`, `Current:`, `Choice: <index> <text>` lines, `END`.
+   * The choice *text* is the value (it survives menu reordering between exposure
+   * modes, and `--set-config path=text` accepts it).
    */
   private parseConfigOutput(output: string): Array<{ path: string; options: CameraSettingOption[] }> {
     const sections: Array<{ path: string; options: CameraSettingOption[] }> = [];
     let current: { path: string; options: CameraSettingOption[] } | null = null;
-    for (const line of output.split(/\r?\n/)) {
-      if (line.trim() === '') {
-        continue;
-      }
-      if (!/^\s/.test(line)) {
-        current = { path: line.trim().split(/\s+/)[0], options: [] };
+    for (const raw of output.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (line.startsWith('/main/')) {
+        current = { path: line.split(/\s+/)[0], options: [] };
         sections.push(current);
         continue;
       }
-      if (!current) {
+      if (line === 'END') {
+        current = null;
         continue;
       }
-      const match = line.trim().match(/^(\S+)(?:\s{1,}(.+))?$/);
-      if (!match) {
-        continue;
+      const choice = current ? line.match(/^Choice:\s+(\d+)\s+(.*)$/) : null;
+      if (current && choice) {
+        const text = choice[2].trim();
+        current.options.push({ value: text === '' ? choice[1] : text, label: text === '' ? choice[1] : text });
       }
-      const label = (match[2] ?? '').trim();
-      current.options.push({ value: match[1], label: label === '' ? match[1] : label });
     }
     return sections;
   }
@@ -806,7 +845,7 @@ export class GphotoCameraService {
 
     let child: ReturnType<typeof spawn>;
     try {
-      child = spawn(this.binary, STREAM_ARGS, {
+      child = spawn(this.binary, [...this.isoArgs(this.liveIsoValue()), ...STREAM_ARGS], {
         cwd: this.tmpDir,
         windowsHide: true,
         env: this.spawnEnv(),

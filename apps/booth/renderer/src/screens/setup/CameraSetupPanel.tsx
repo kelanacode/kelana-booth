@@ -66,7 +66,23 @@ export const CameraSetupPanel: React.FC = () => {
   const canon = usePhotoBoothCamera();
   const camera = useBoothConfig((state) => state.camera);
   const updateCamera = useBoothConfig((state) => state.updateCamera);
-  const { optionsByKey, loading, busy: settingsBusy, result, error: settingsError, supported, apply } =
+  const [webcams, setWebcams] = useState<MediaDeviceInfo[]>([]);
+  useEffect(() => {
+    if (!navigator.mediaDevices?.enumerateDevices) return;
+    let alive = true;
+    const refresh = () =>
+      navigator.mediaDevices
+        .enumerateDevices()
+        .then((list) => alive && setWebcams(list.filter((d) => d.kind === 'videoinput')))
+        .catch(() => undefined);
+    void refresh();
+    navigator.mediaDevices.addEventListener?.('devicechange', refresh);
+    return () => {
+      alive = false;
+      navigator.mediaDevices.removeEventListener?.('devicechange', refresh);
+    };
+  }, []);
+  const { snapshot, optionsByKey, loading, busy: settingsBusy, result, error: settingsError, supported, apply } =
     useCameraSettings(canon.status);
 
   const [testPhoto, setTestPhoto] = useState<CameraCaptureResult | null>(null);
@@ -97,6 +113,13 @@ export const CameraSetupPanel: React.FC = () => {
       })();
     }
   }, [result, apply]);
+
+  // The camera snapshot carries a per-setting error (e.g. "No camera detected over
+  // USB/PTP") instead of throwing, so surface it; otherwise the steppers just look dead.
+  const settingsReadError = useMemo(
+    () => snapshot?.items.find((item) => item.error)?.error ?? null,
+    [snapshot],
+  );
 
   const missing = useMemo(
     () =>
@@ -215,6 +238,12 @@ export const CameraSetupPanel: React.FC = () => {
               </div>
             </div>
 
+            {settingsReadError && (
+              <div className="mb-3 rounded-[8px] border-2 border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600">
+                Could not read camera settings: {settingsReadError}
+              </div>
+            )}
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {PRIMARY_SETTINGS.map((item) => (
                 <OptionStepper
@@ -226,6 +255,37 @@ onChange={(next) => updateCamera({ [item.key]: next } as unknown as Partial<type
                   disabled={optionsByKey.get(item.key)?.options.length === 0}
                 />
               ))}
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <OptionStepper
+                label="Live view ISO"
+                value={camera.liveViewIso}
+                options={optionsByKey.get('iso')?.options ?? []}
+                onChange={(next) => updateCamera({ liveViewIso: next })}
+                disabled={(optionsByKey.get('iso')?.options.length ?? 0) === 0}
+                hint="ISO used only while the live preview runs, so it is bright. Photos use the ISO above."
+              />
+            </div>
+
+            <div className="mt-4 space-y-1">
+              <div className="text-xs font-black uppercase tracking-[0.14em] text-pbx-ink">Webcam (when Canon is not used)</div>
+              <select
+                value={camera.webcamDeviceId ?? ''}
+                onChange={(event) => updateCamera({ webcamDeviceId: event.target.value })}
+                className="w-full rounded-[10px] border-[3px] border-pbx-secondary bg-white px-3 py-2 text-sm font-bold text-pbx-ink"
+              >
+                <option value="">Automatic (default camera)</option>
+                {webcams.map((cam, i) => (
+                  <option key={cam.deviceId || i} value={cam.deviceId}>
+                    {cam.label || `Camera ${i + 1}`}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs font-semibold text-pbx-ink/75">
+                Used for the start-screen preview and photos whenever the Canon is not connected. Falls back to
+                automatic if the chosen webcam is unplugged.
+              </p>
             </div>
 
             <div className="mt-5">

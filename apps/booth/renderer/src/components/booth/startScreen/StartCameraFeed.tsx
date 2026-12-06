@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { openBoothWebcam } from '../../../lib/webcam';
+import { useBoothConfig } from '../../../store/boothConfigStore';
 import { usePhotoBoothCamera } from '../../../hooks/usePhotoBoothCamera';
 
 /**
@@ -12,6 +14,7 @@ import { usePhotoBoothCamera } from '../../../hooks/usePhotoBoothCamera';
  */
 export const StartCameraFeed: React.FC<{ fallbackSrc?: string }> = ({ fallbackSrc }) => {
   const canon = usePhotoBoothCamera();
+  const webcamDeviceId = useBoothConfig((state) => state.camera.webcamDeviceId ?? '');
   const videoRef = useRef<HTMLVideoElement>(null);
   const [webcamReady, setWebcamReady] = useState(false);
   const startedCanonRef = useRef(false);
@@ -39,8 +42,7 @@ export const StartCameraFeed: React.FC<{ fallbackSrc?: string }> = ({ fallbackSr
     }
     let cancelled = false;
     let stream: MediaStream | null = null;
-    navigator.mediaDevices
-      .getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } })
+    openBoothWebcam(webcamDeviceId)
       .then(async (media) => {
         if (cancelled) {
           media.getTracks().forEach((track) => track.stop());
@@ -58,7 +60,7 @@ export const StartCameraFeed: React.FC<{ fallbackSrc?: string }> = ({ fallbackSr
       cancelled = true;
       stream?.getTracks().forEach((track) => track.stop());
     };
-  }, [canon.available]);
+  }, [canon.available, webcamDeviceId]);
 
   if (canon.available && canon.liveFrame) {
     return (

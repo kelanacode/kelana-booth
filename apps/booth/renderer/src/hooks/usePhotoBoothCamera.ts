@@ -45,9 +45,10 @@ export function usePhotoBoothCamera() {
         autoConnect: camera.autoConnect,
         pollIntervalSeconds: camera.pollIntervalSeconds,
         settings,
+        liveViewIso: camera.liveViewIso,
       })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)));
-  }, [api, camera.autoConnect, camera.pollIntervalSeconds, settings]);
+  }, [api, camera.autoConnect, camera.pollIntervalSeconds, camera.liveViewIso, settings]);
 
   useEffect(() => {
     if (!api) {

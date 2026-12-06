@@ -1453,6 +1453,11 @@ export interface CameraAutoConfig {
   pollIntervalSeconds: number;
   /** Settings re-applied every time the camera is (re)connected. */
   settings: CameraSettingsValues;
+  /**
+   * ISO used only while Live View runs, so the preview can be brighter than the
+   * photo. The photo itself is taken at `settings.iso`. Empty = use one ISO for both.
+   */
+  liveViewIso?: string;
 }
 
 export interface CameraAutoConfigResult {
