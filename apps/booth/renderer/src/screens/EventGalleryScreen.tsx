@@ -104,7 +104,7 @@ export function EventGalleryScreen({ eventKey }: { eventKey: string }) {
             }}
           >
             {slides.map((s, i) => (
-              <section key={s.token} className="flex min-h-0 w-full flex-none snap-center items-center justify-center px-4 py-2">
+              <section key={s.token} className="flex min-h-0 w-full flex-none snap-center flex-col items-center justify-center px-4 py-2">
                 <div className="relative flex max-h-full max-w-full items-center justify-center">
                   <img
                     src={s.image}
@@ -112,20 +112,25 @@ export function EventGalleryScreen({ eventKey }: { eventKey: string }) {
                     loading={i < 2 ? 'eager' : 'lazy'}
                     decoding="async"
                     onError={() => setBroken((prev) => new Set(prev).add(s.token))}
-                    className="block h-auto max-h-[calc(100dvh-150px)] w-auto max-w-full rounded-lg bg-white shadow-2xl"
+                    className="block h-auto max-h-[calc(100dvh-215px)] w-auto max-w-full rounded-lg bg-white shadow-2xl"
                   />
                   {s.qr && (
-                    <a
-                      href={s.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <div
                       className="absolute bottom-2 right-2 grid justify-items-center gap-0.5 rounded-xl bg-white p-1.5 text-[10px] font-bold text-neutral-800 shadow-lg"
                     >
                       <img src={s.qr} alt={`QR foto ${i + 1}`} className="block h-auto w-[min(26vw,104px)]" />
-                      <span>Scan untuk simpan</span>
-                    </a>
+                      <span>Scan QR</span>
+                    </div>
                   )}
                 </div>
+                <a
+                  href={s.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex min-h-12 items-center justify-center rounded-2xl bg-white px-6 text-base font-bold text-neutral-900 shadow-lg"
+                >
+                  Simpan foto
+                </a>
               </section>
             ))}
           </div>
