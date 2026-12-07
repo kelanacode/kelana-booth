@@ -1,5 +1,6 @@
 import { DEFAULT_BOOTH_APPEARANCE, type BoothTheme } from '@photo-booth/types';
 import { renderGallery } from './gallery';
+import { renderEventGallery, type EventGallerySlide } from './eventGallery';
 import { qrSvgDataUrl } from './qr';
 import { renderQueuePage } from './queue';
 
@@ -513,6 +514,38 @@ export default {
         return json({ error: 'Bad request' }, { status: 400 });
       }
       return handleStoreSingleFile(request, env, token, name);
+    }
+
+    // Event gallery: /gallery/:slug (or event id) — slideshow of every framed result + QR.
+    if (request.method === 'GET' && pathname.startsWith('/gallery/')) {
+      const eventId = pathname.slice('/gallery/'.length).split('/')[0];
+      const key = decodeURIComponent(eventId).toLowerCase();
+      if (!/^[a-z0-9-]{1,80}$/.test(key)) {
+        return json({ error: 'Event not found' }, { status: 404 });
+      }
+      const res = await rpc(env, 'event_gallery', { p_key: key });
+      const data = res.data as { name?: string; sessions?: Array<{ token: string }> } | null;
+      if (!res.ok || !data) {
+        return json({ error: 'Event not found' }, { status: 404 });
+      }
+      const checked = await Promise.all(
+        (data.sessions ?? []).map(async ({ token }): Promise<EventGallerySlide | null> => {
+          if (!/^[A-Za-z0-9_-]{16,80}$/.test(token)) return null;
+          const head = await env.GALLERY_BUCKET.head(`${SESSION_PREFIX}${token}/framed.png`);
+          if (!head) return null;
+          const link = `${origin}/p/${token}`;
+          return { token, image: `${origin}/d/${token}/framed.png`, qr: qrSvgDataUrl(link), link };
+        }),
+      );
+      const theme = await fetchBoothTheme(env);
+      return new Response(
+        renderEventGallery({
+          name: data.name ?? '',
+          slides: checked.filter((s): s is EventGallerySlide => s !== null),
+          theme,
+        }),
+        { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=30' } },
+      );
     }
 
     // Customer gallery page.
