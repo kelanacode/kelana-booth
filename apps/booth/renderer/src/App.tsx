@@ -3,6 +3,7 @@ import { useSessionStore } from './store/sessionStore';
 import { appearanceBackgroundStyle, useBoothAppearance } from './store/appearanceStore';
 import { AdminApp } from './screens/admin/AdminApp';
 import { OrganizeScreen } from './screens/OrganizeScreen';
+import { EventGalleryScreen } from './screens/EventGalleryScreen';
 import { BoothHomeButton } from './components/booth/BoothHomeButton';
 import {
   ContextBumperScreen,
@@ -49,6 +50,12 @@ const getOrganizeToken = (path: string): string | null => {
     : null;
 };
 
+/** Public event gallery: /gallery/:slugOrId. */
+const getGalleryKey = (path: string): string | null => {
+  const segments = path.replace(/\/+$/, '').split('/').filter(Boolean);
+  return segments.length >= 2 && segments[0] === 'gallery' ? decodeURIComponent(segments[1]) : null;
+};
+
 function App() {
   const [route, setRoute] = useState(() => ({
     path: window.location.pathname,
@@ -64,6 +71,7 @@ function App() {
   const isBoothSetupRoute = isBoothSetupPath(route.path, route.hash);
   const isAdminRoute = isAdminPath(route.path, route.hash);
   const organizeToken = getOrganizeToken(route.path);
+  const galleryKey = getGalleryKey(route.path);
   // Admin-editable booth look. Only the customer-facing shell uses it, so the
   // dashboard and the hosted arrange page keep their own fixed styling.
   const appearance = useBoothAppearance((state) => state.appearance);
@@ -94,6 +102,7 @@ function App() {
       !isBoothSetupRoute &&
       !isAdminRoute &&
       !organizeToken &&
+      !galleryKey &&
       !sessionId
     ) {
       startNewSession();
@@ -103,6 +112,7 @@ function App() {
     isBoothSetupRoute,
     isAdminRoute,
     organizeToken,
+    galleryKey,
     sessionId,
     startNewSession,
   ]);
@@ -152,6 +162,10 @@ function App() {
   // The hosted arrange page renders standalone, before any booth session logic.
   if (organizeToken) {
     return <OrganizeScreen key={organizeToken} token={organizeToken} />;
+  }
+
+  if (galleryKey) {
+    return <EventGalleryScreen key={galleryKey} eventKey={galleryKey} />;
   }
 
   if (isBoothSetupRoute) {

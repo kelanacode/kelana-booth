@@ -12,8 +12,10 @@ import { startBoothSettingsSync } from './lib/boothSettings';
 // no booth session, upload job, or print listener should ever boot there, and
 // no service worker either (it re-fetches fresh state every visit; a cached
 // shell would serve stale/poisoned responses after SPA-rewrite mishaps).
-const isOrganizePath =
-  window.location.pathname.replace(/\/+$/, '').split('/').filter(Boolean)[0] === 'organize';
+// The public event gallery (/gallery/:slug) is likewise a stateless guest page.
+const isOrganizePath = ['organize', 'gallery'].includes(
+  window.location.pathname.replace(/\/+$/, '').split('/').filter(Boolean)[0] ?? '',
+);
 
 // The dev admin window opens directly on /#/admin. It is a control surface
 // only — the booth window owns uploads, gallery polling and print resolution,
