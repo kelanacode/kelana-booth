@@ -5,8 +5,8 @@ import { withAlpha } from '../../lib/appearance';
 const HomeIcon: React.FC = () => (
   <svg
     viewBox="0 0 24 24"
-    width="22"
-    height="22"
+    width="30"
+    height="30"
     fill="none"
     stroke="currentColor"
     strokeWidth="2.25"
@@ -38,7 +38,7 @@ export const BoothHomeButton: React.FC<{ theme: BoothTheme; onReset: () => void 
         aria-label="Kembali ke layar awal"
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => setAsking(true)}
-        className="fixed bottom-3 left-3 z-[90] flex h-11 w-11 items-center justify-center rounded-full border-2 backdrop-blur-sm transition-transform hover:scale-110 active:scale-95 sm:bottom-5 sm:left-5"
+        className="fixed bottom-10 left-10 z-[90] flex h-16 w-16 items-center justify-center rounded-full border-[3px] backdrop-blur-sm transition-transform hover:scale-110 active:scale-95 sm:bottom-12 sm:left-12"
         style={{
           backgroundColor: withAlpha(theme.deep, 0.55),
           borderColor: withAlpha('#ffffff', 0.6),

@@ -112,7 +112,7 @@ export const FrameSelectionView: React.FC<FrameSelectionViewProps> = ({
       data-remote="frame-close"
       data-remote-label="Tutup"
       data-remote-kind="secondary"
-      className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full text-[1.1rem] font-black shadow-[0_4px_12px_rgba(0,0,0,0.45)] transition-transform hover:scale-110 active:scale-95 sm:right-6 sm:top-6 sm:h-11 sm:w-11"
+      className="absolute right-8 top-8 z-20 flex h-14 w-14 items-center justify-center rounded-full text-[1.4rem] font-black shadow-[0_4px_12px_rgba(0,0,0,0.45)] transition-transform hover:scale-110 active:scale-95 sm:right-12 sm:top-12 sm:h-16 sm:w-16"
       style={{ backgroundColor: theme.primary, color: theme.primaryForeground }}
       aria-label="Close"
     >
@@ -156,7 +156,7 @@ export const FrameSelectionView: React.FC<FrameSelectionViewProps> = ({
   );
 
   const arrowClass =
-    'absolute top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[1.6rem] font-black shadow-[0_4px_12px_rgba(0,0,0,0.45)] transition-transform hover:scale-110 active:scale-95 sm:h-12 sm:w-12';
+    'absolute top-1/2 z-10 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full text-[2rem] font-black shadow-[0_4px_12px_rgba(0,0,0,0.45)] transition-transform hover:scale-110 active:scale-95 sm:h-16 sm:w-16';
 
   const stage = selected ? (
     <div
@@ -246,10 +246,10 @@ export const FrameSelectionView: React.FC<FrameSelectionViewProps> = ({
         // Portrait frame on a landscape screen: name and button sit in the
         // bottom corners, beside the full-height frame.
         <>
-          <div className="absolute bottom-8 left-6" style={{ maxWidth: sideWidth }}>
+          <div className="absolute bottom-12 left-32" style={{ maxWidth: sideWidth }}>
             {infoBlock}
           </div>
-          <div className="absolute bottom-8 right-6">{confirmButton}</div>
+          <div className="absolute bottom-12 right-12">{confirmButton}</div>
         </>
       ) : (
         <div className="flex items-center gap-4 px-4 pb-6 pt-3 sm:px-6 sm:pb-8">

@@ -32,7 +32,7 @@ export const QueuePanel: React.FC<QueuePanelProps> = ({ theme, head, onSkip, onW
 
   return (
     <div
-      className="fixed left-3 top-3 z-[150] flex items-center gap-3 rounded-2xl border-2 px-3 py-2 shadow-xl backdrop-blur sm:left-5 sm:top-5 sm:gap-4 sm:px-4 sm:py-3"
+      className="fixed left-10 top-10 z-[150] flex items-center gap-4 rounded-2xl border-2 px-4 py-3 shadow-xl backdrop-blur sm:left-12 sm:top-12 sm:gap-5 sm:px-5 sm:py-4"
       style={{ borderColor: theme.primary, backgroundColor: withAlpha(theme.card, 0.9), color: theme.cardForeground }}
       onClick={stop}
       onPointerDown={stop}
@@ -46,12 +46,12 @@ export const QueuePanel: React.FC<QueuePanelProps> = ({ theme, head, onSkip, onW
           {head.number}
         </p>
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2.5">
         <button
           type="button"
           onClick={() => void skip()}
           disabled={busy}
-          className="rounded-full border-2 px-3 py-1 text-xs font-black uppercase tracking-[0.08em] disabled:opacity-50 sm:text-sm"
+          className="min-h-14 min-w-36 rounded-full border-[3px] px-5 py-2 text-base font-black uppercase tracking-[0.08em] disabled:opacity-50"
           style={{ borderColor: theme.destructive, color: theme.destructive }}
         >
           {busy ? '…' : 'Lewati'}
@@ -59,7 +59,7 @@ export const QueuePanel: React.FC<QueuePanelProps> = ({ theme, head, onSkip, onW
         <button
           type="button"
           onClick={onWalkIn}
-          className="rounded-full border-2 px-3 py-1 text-xs font-black uppercase tracking-[0.08em] sm:text-sm"
+          className="min-h-14 min-w-36 rounded-full border-[3px] px-5 py-2 text-base font-black uppercase tracking-[0.08em]"
           style={{ borderColor: theme.secondary, color: theme.secondary }}
         >
           Walk-in
