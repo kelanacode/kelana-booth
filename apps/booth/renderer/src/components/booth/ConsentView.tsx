@@ -67,6 +67,8 @@ export const ConsentView: React.FC<ConsentViewProps> = ({ copy, theme, onAnswer,
             type="button"
             onClick={() => onAnswer?.(true)}
             disabled={!onAnswer}
+            data-remote="consent-yes"
+            data-remote-kind="primary"
             className="min-h-[64px] rounded-[14px] border-[3px] px-6 py-4 text-lg font-black uppercase tracking-[0.08em] shadow-[0_5px_0_rgba(0,0,0,0.2)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
             style={{ backgroundColor: theme.action, color: theme.actionForeground, borderColor: theme.deep }}
           >
@@ -76,6 +78,8 @@ export const ConsentView: React.FC<ConsentViewProps> = ({ copy, theme, onAnswer,
             type="button"
             onClick={() => onAnswer?.(false)}
             disabled={!onAnswer}
+            data-remote="consent-no"
+            data-remote-kind="secondary"
             className="min-h-[64px] rounded-[14px] border-[3px] px-6 py-4 text-lg font-black uppercase tracking-[0.08em] shadow-[0_5px_0_rgba(0,0,0,0.2)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
             style={{ backgroundColor: theme.card, color: theme.cardForeground, borderColor: theme.deep }}
           >

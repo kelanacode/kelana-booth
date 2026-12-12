@@ -184,6 +184,9 @@ export const TutorialView: React.FC<TutorialViewProps> = ({ copy, theme, flowMod
                 type="button"
                 onClick={onStart}
                 disabled={!onStart}
+                data-remote="tutorial-next"
+                data-remote-label="Lanjut"
+                data-remote-kind="primary"
                 className="w-full rounded-[14px] border-[3px] px-10 py-4 text-[0.95rem] font-black uppercase tracking-[0.18em] transition-transform hover:-translate-y-0.5 active:translate-y-0 sm:w-auto"
                 style={
                   {

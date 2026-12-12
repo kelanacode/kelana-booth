@@ -140,6 +140,22 @@ export interface IElectronAPIPrinter {
   ) => () => void;
 }
 
+export interface IElectronAPIRemoteInfo {
+  running: boolean;
+  port: number;
+  token: string;
+  urls: string[];
+}
+
+export interface IElectronAPIRemote {
+  info: () => Promise<IElectronAPIRemoteInfo>;
+  publish: (state: {
+    screen: string;
+    actions: { id: string; label: string; kind?: string; disabled?: boolean }[];
+  }) => void;
+  onCommand: (callback: (id: string) => void) => () => void;
+}
+
 export interface IElectronAPI {
   ping: () => Promise<string>;
   printToPDF: () => Promise<string | null>;
@@ -147,6 +163,7 @@ export interface IElectronAPI {
   window: IElectronAPIWindow;
   camera: IElectronAPICamera;
   printer: IElectronAPIPrinter;
+  remote: IElectronAPIRemote;
 }
 
 declare global {

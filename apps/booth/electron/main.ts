@@ -5,6 +5,7 @@ import { GphotoCameraService } from './camera/GphotoCameraService';
 import { MjpegLoopbackServer } from './camera/MjpegLoopbackServer';
 import { PrinterService } from './printer/PrinterService';
 import { PrintJob, PrintQueue } from './printer/PrintQueue';
+import { RemoteControlServer, type RemoteState } from './remote/RemoteControlServer';
 
 /**
  * Kelana app icon for the window / taskbar. Windows wants the multi-size .ico
@@ -42,6 +43,7 @@ let printQueue: PrintQueue | null = null;
 
 const mjpegServer = new MjpegLoopbackServer();
 const printerService = new PrinterService();
+let remoteServer: RemoteControlServer | null = null;
 
 /** Sends an IPC event to every open window (booth + dev admin window). */
 const broadcast = (channel: string, payload: unknown) => {
@@ -227,6 +229,26 @@ app.setName('Kelana Photobooth');
 app.whenReady().then(() => {
   ipcMain.handle('print-to-pdf', async () => printWindowToPdf());
 
+  // Phone remote over the local network: the renderer reports which buttons the
+  // current screen has, the phone presses them, the press goes back as a command.
+  remoteServer = new RemoteControlServer({
+    tokenFile: path.join(app.getPath('userData'), 'remote-token.txt'),
+    onCommand: (id) => {
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('remote:command', id);
+    },
+  });
+  void remoteServer.start();
+  ipcMain.handle('remote:info', () => remoteServer?.info() ?? { running: false, port: 0, token: '', urls: [] });
+  ipcMain.on('remote:state', (_event, state: RemoteState) => {
+    if (!state || typeof state.screen !== 'string' || !Array.isArray(state.actions)) return;
+    remoteServer?.setState({
+      screen: state.screen,
+      actions: state.actions
+        .filter((item) => item && typeof item.id === 'string' && typeof item.label === 'string')
+        .slice(0, 40),
+    });
+  });
+
   cameraService = new GphotoCameraService();
   forwardCameraEvents();
   ipcMain.handle('camera:available', () => cameraService?.isAvailable() ?? false);
@@ -343,6 +365,7 @@ app.on('activate', () => {
 });
 
 app.on('will-quit', () => {
+  remoteServer?.stop();
   mjpegServer.stop();
   printQueue?.dispose();
   if (cameraService) {

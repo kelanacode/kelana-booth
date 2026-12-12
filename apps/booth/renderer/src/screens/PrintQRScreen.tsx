@@ -195,6 +195,9 @@ export const PrintQRScreen: React.FC = () => {
             )}
             <button
               onClick={() => setQrOpen(false)}
+              data-remote="qr-close"
+              data-remote-label="Tutup QR"
+              data-remote-kind="primary"
               className="rounded-full px-8 py-2.5 text-[clamp(0.7rem,1.8dvh,1.1rem)] font-black uppercase tracking-[0.14em] text-white"
               style={{ backgroundColor: theme.primary, boxShadow: '0 3px 0 rgba(0,0,0,0.15)' }}
             >

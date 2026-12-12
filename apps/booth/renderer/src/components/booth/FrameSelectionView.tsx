@@ -109,6 +109,9 @@ export const FrameSelectionView: React.FC<FrameSelectionViewProps> = ({
     <button
       onClick={onClose}
       onPointerDown={(e) => e.stopPropagation()}
+      data-remote="frame-close"
+      data-remote-label="Tutup"
+      data-remote-kind="secondary"
       className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full text-[1.1rem] font-black shadow-[0_4px_12px_rgba(0,0,0,0.45)] transition-transform hover:scale-110 active:scale-95 sm:right-6 sm:top-6 sm:h-11 sm:w-11"
       style={{ backgroundColor: theme.primary, color: theme.primaryForeground }}
       aria-label="Close"
@@ -135,6 +138,9 @@ export const FrameSelectionView: React.FC<FrameSelectionViewProps> = ({
     <button
       onClick={onConfirm}
       onPointerDown={(e) => e.stopPropagation()}
+      data-remote="frame-confirm"
+      data-remote-label="Pilih frame ini"
+      data-remote-kind="primary"
       className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-8 py-3.5 text-[0.95rem] font-black uppercase tracking-[0.12em] shadow-[0_4px_0_rgba(0,0,0,0.25)] transition-all hover:-translate-y-0.5 active:translate-y-0 sm:px-10 sm:text-[1.05rem]"
       style={
         {
@@ -190,6 +196,9 @@ export const FrameSelectionView: React.FC<FrameSelectionViewProps> = ({
             type="button"
             onClick={() => step(-1)}
             onPointerDown={(e) => e.stopPropagation()}
+            data-remote="frame-prev"
+            data-remote-label="◀ Sebelumnya"
+            data-remote-kind="secondary"
             aria-label="Frame sebelumnya"
             className={`${arrowClass} ${sideLayout ? 'left-6' : landscapeScreen ? 'left-1 sm:left-4' : 'left-1'}`}
             style={{ backgroundColor: theme.card, color: theme.cardForeground }}
@@ -200,6 +209,9 @@ export const FrameSelectionView: React.FC<FrameSelectionViewProps> = ({
             type="button"
             onClick={() => step(1)}
             onPointerDown={(e) => e.stopPropagation()}
+            data-remote="frame-next"
+            data-remote-label="Berikutnya ▶"
+            data-remote-kind="secondary"
             aria-label="Frame berikutnya"
             className={`${arrowClass} ${sideLayout ? 'right-6' : landscapeScreen ? 'right-1 sm:right-4' : 'right-1'}`}
             style={{ backgroundColor: theme.card, color: theme.cardForeground }}
@@ -327,6 +339,9 @@ export const FrameSelectionView: React.FC<FrameSelectionViewProps> = ({
                   >
                     <div
                       onClick={() => onSelect(frame)}
+                      data-remote={selected ? undefined : `frame-pick-${frame.id}`}
+                      data-remote-label={frame.name}
+                      data-remote-kind="list"
                       className="flex h-full w-full cursor-pointer flex-col rounded-[16px] border-[4px] p-2 transition-all duration-200 hover:-translate-y-1.5 hover:rotate-[-1deg] sm:p-2.5"
                       style={{
                         borderColor: theme.deep,

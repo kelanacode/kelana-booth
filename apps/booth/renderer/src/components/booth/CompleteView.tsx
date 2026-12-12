@@ -133,6 +133,9 @@ export const CompleteView: React.FC<CompleteViewProps> = ({ copy, theme, onDone,
               type="button"
               onClick={onDone}
               disabled={!onDone}
+              data-remote="done"
+              data-remote-label="Selesai"
+              data-remote-kind="primary"
               className="flex w-full max-w-md items-center justify-center gap-3 rounded-[14px] border-[3px] px-6 py-3 text-[0.85rem] font-black uppercase tracking-[0.16em] shadow-[0_5px_0_rgba(0,0,0,0.2)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
               style={{ backgroundColor: theme.action, color: theme.actionForeground, borderColor: theme.deep }}
             >

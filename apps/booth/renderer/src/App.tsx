@@ -5,6 +5,7 @@ import { AdminApp } from './screens/admin/AdminApp';
 import { OrganizeScreen } from './screens/OrganizeScreen';
 import { EventGalleryScreen } from './screens/EventGalleryScreen';
 import { BoothHomeButton } from './components/booth/BoothHomeButton';
+import { useRemoteBridge } from './lib/remoteControl';
 import {
   ContextBumperScreen,
   UnlockScreen,
@@ -67,6 +68,7 @@ function App() {
     startNewSession: state.startNewSession,
     resetSession: state.resetSession,
   }));
+  useRemoteBridge();
   const isFrameFitterRoute = isFrameFitterPath(route.path, route.hash);
   const isBoothSetupRoute = isBoothSetupPath(route.path, route.hash);
   const isAdminRoute = isAdminPath(route.path, route.hash);

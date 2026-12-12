@@ -36,6 +36,17 @@ contextBridge.exposeInMainWorld('electronAPI', {
       return () => ipcRenderer.removeListener('camera:liveview', listener);
     },
   },
+  remote: {
+    info: () => ipcRenderer.invoke('remote:info'),
+    publish: (state: unknown) => ipcRenderer.send('remote:state', state),
+    onCommand: (callback: (id: string) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, id: unknown) => {
+        if (typeof id === 'string') callback(id);
+      };
+      ipcRenderer.on('remote:command', listener);
+      return () => ipcRenderer.removeListener('remote:command', listener);
+    },
+  },
   printer: {
     list: () => ipcRenderer.invoke('printer:list'),
     status: (queueName: string) => ipcRenderer.invoke('printer:status', queueName),

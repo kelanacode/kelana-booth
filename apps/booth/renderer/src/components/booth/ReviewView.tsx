@@ -147,6 +147,9 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
             type="button"
             onClick={onRetake}
             disabled={maxAttemptsReached || !onRetake}
+            data-remote="retake"
+            data-remote-label="Foto ulang"
+            data-remote-kind="secondary"
             className="flex min-h-[8cqmin] flex-1 items-center justify-center gap-[1.2cqmin] rounded-[1.6cqmin] border-[0.4cqmin] px-[2cqmin] text-[2.4cqmin] font-black uppercase tracking-[0.1em] transition-all enabled:hover:-translate-y-0.5 enabled:active:translate-y-0"
             style={
               maxAttemptsReached
@@ -174,6 +177,9 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
             type="button"
             onClick={onUse}
             disabled={!onUse}
+            data-remote="use-photo"
+            data-remote-label="Pakai foto ini"
+            data-remote-kind="primary"
             className="flex min-h-[8cqmin] flex-1 items-center justify-center gap-[1.2cqmin] rounded-[1.6cqmin] border-[0.4cqmin] px-[2cqmin] text-[2.4cqmin] font-black uppercase tracking-[0.1em] transition-all hover:-translate-y-0.5 active:translate-y-0"
             style={
               {

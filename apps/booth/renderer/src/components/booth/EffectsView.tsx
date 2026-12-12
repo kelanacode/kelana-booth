@@ -668,6 +668,9 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
           <button
             type="button"
             onClick={() => setMobileTab('photo')}
+            data-remote="effects-back"
+            data-remote-label="← Kembali"
+            data-remote-kind="secondary"
             className="min-h-12 shrink-0 rounded-xl border-2 px-4 py-3 text-sm font-black uppercase tracking-[0.08em]"
             style={{ borderColor: withAlpha(theme.foreground, 0.4), color: theme.foreground }}
           >
@@ -678,6 +681,9 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
           <button
             type="button"
             onClick={() => setMobileTab('gif')}
+            data-remote="effects-tab-next"
+            data-remote-label="Lanjut"
+            data-remote-kind="primary"
             className="min-h-12 w-full max-w-md rounded-xl border-2 px-6 py-3 text-sm font-black uppercase tracking-[0.12em] shadow-[0_4px_0_rgba(0,0,0,0.18)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
             style={
               {
@@ -695,6 +701,9 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
           <button
             type="button"
             onClick={onNext}
+            data-remote="effects-next"
+            data-remote-label="Lanjut"
+            data-remote-kind="primary"
             className="min-h-12 w-full max-w-md rounded-xl border-2 px-6 py-3 text-sm font-black uppercase tracking-[0.12em] shadow-[0_4px_0_rgba(0,0,0,0.18)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
             style={
               {

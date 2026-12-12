@@ -4,9 +4,10 @@ import PrinterSetupPanel from './setup/PrinterSetupPanel';
 import FlowSetupPanel from './setup/FlowSetupPanel';
 import OutputSetupPanel from './setup/OutputSetupPanel';
 import AccessSetupPanel from './setup/AccessSetupPanel';
+import RemoteSetupPanel from './setup/RemoteSetupPanel';
 import { navigateToBooth } from '../lib/navigation';
 
-type SetupTab = 'camera' | 'printer' | 'flow' | 'output' | 'access';
+type SetupTab = 'camera' | 'printer' | 'flow' | 'output' | 'access' | 'remote';
 
 const TABS: { id: SetupTab; label: string; icon: string }[] = [
   { id: 'camera', label: 'Camera', icon: '📷' },
@@ -14,6 +15,7 @@ const TABS: { id: SetupTab; label: string; icon: string }[] = [
   { id: 'flow', label: 'Flow', icon: '🎬' },
   { id: 'output', label: 'Output', icon: '📤' },
   { id: 'access', label: 'Access', icon: '🎟️' },
+  { id: 'remote', label: 'Remote', icon: '📱' },
 ];
 
 const TAB_DESCRIPTIONS: Record<SetupTab, string> = {
@@ -22,6 +24,7 @@ const TAB_DESCRIPTIONS: Record<SetupTab, string> = {
   flow: 'How customers capture: retake, timed session or auto sequence.',
   output: 'Which results are produced and uploaded to the gallery.',
   access: 'Who can start a session: open to everyone, or only with a voucher QR.',
+  remote: 'Control the booth flow from a phone over the local network.',
 };
 
 export const BoothSetUpScreen: React.FC = () => {
@@ -71,6 +74,7 @@ export const BoothSetUpScreen: React.FC = () => {
               {tab === 'flow' && <FlowSetupPanel />}
               {tab === 'output' && <OutputSetupPanel />}
               {tab === 'access' && <AccessSetupPanel />}
+              {tab === 'remote' && <RemoteSetupPanel />}
             </section>
           </div>
 

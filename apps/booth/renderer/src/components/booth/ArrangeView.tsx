@@ -244,6 +244,9 @@ export const ArrangeView: React.FC<ArrangeViewProps> = ({
             type="button"
             onClick={() => onNext?.(adjust.isDirty && adjust.adjustedFrame ? adjust.adjustedFrame : undefined)}
             disabled={busy}
+            data-remote="arrange-next"
+            data-remote-label="Lanjut"
+            data-remote-kind="primary"
             className="mt-auto min-h-12 rounded-xl border-2 px-6 py-3 text-sm font-black uppercase tracking-[0.12em] shadow-[0_4px_0_rgba(0,0,0,0.18)] transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60"
             style={
               {

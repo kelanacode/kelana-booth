@@ -6,6 +6,7 @@ import { usePhotoBoothCamera } from '../hooks/usePhotoBoothCamera';
 import { getSelectedPhotoUrls } from '../utils/photoSlots';
 import { openBoothWebcam } from '../lib/webcam';
 import CaptureView from '../components/booth/CaptureView';
+import { useRemoteAction } from '../lib/remoteControl';
 
 export const PhotoCaptureScreen: React.FC = () => {
   const { currentPhotoSlot, sessionId, photoSlots, addPhotoAttempt, usePhoto, setScreen } =
@@ -518,10 +519,8 @@ export const PhotoCaptureScreen: React.FC = () => {
     setScreen,
   ]);
 
-  const handleLiveViewClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    // Controls (mirror toggle, retry, slot arrows) must not double as the
-    // tap-anywhere shutter.
-    if ((event.target as HTMLElement).closest('button')) return;
+  // The tap-anywhere shutter, shared by a tap on the screen and the phone remote.
+  const pressShutter = () => {
     if (isTimedFlow) {
       if (timedPhase === 'idle') startTimedSession();
       else if (timedPhase === 'active') captureNow();
@@ -529,6 +528,18 @@ export const PhotoCaptureScreen: React.FC = () => {
     }
     if ((!isAutoFlow || awaitingFirstTap) && !isStarted && feedReady && !shownError) setIsStarted(true);
   };
+  const handleLiveViewClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    // Controls (mirror toggle, retry, slot arrows) must not double as the
+    // tap-anywhere shutter.
+    if ((event.target as HTMLElement).closest('button')) return;
+    pressShutter();
+  };
+  // Phone remote: offered only while a press would actually do something.
+  const shutterReady = isTimedFlow
+    ? (timedPhase === 'idle' || timedPhase === 'active') && !shownError
+    : (!isAutoFlow || awaitingFirstTap) && !isStarted && feedReady && !shownError;
+  const shutterLabel = isTimedFlow ? (timedPhase === 'idle' ? 'Mulai sesi' : 'Ambil foto sekarang') : 'Ambil foto';
+  useRemoteAction('shutter', shutterLabel, pressShutter, { enabled: shutterReady });
   const latestPhoto = currentSlot?.attempts[currentSlot.attempts.length - 1]?.localPath;
   const timedClock = timedPhase === 'active' ? timedRemaining : flowSettings.timeBudgetSeconds;
 

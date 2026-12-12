@@ -13,6 +13,7 @@ import HauntedNightView from '../components/booth/startScreen/HauntedNightView';
 import KliwonNightView from '../components/booth/startScreen/KliwonNightView';
 import RodeoView, { type RodeoVariant } from '../components/booth/startScreen/RodeoView';
 import QueuePanel from '../components/booth/QueuePanel';
+import { useRemoteAction } from '../lib/remoteControl';
 import { skipQueueTicket, useQueueState } from '../lib/queue';
 
 type Flavor = 'pink' | 'lime';
@@ -307,6 +308,9 @@ export const ContextBumperScreen: React.FC = () => {
     if (queueHead) startForQueueTicket(queueHead.id, queueHead.frameId);
     else walkInStart();
   }, [queueHead, startForQueueTicket, walkInStart]);
+
+  // Phone remote: the same as tapping the start screen.
+  useRemoteAction('start', 'Mulai', requestStart);
 
   // Re-check the global access / print mode before each new guest.
   useEffect(() => {

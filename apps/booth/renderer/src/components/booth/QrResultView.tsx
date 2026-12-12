@@ -217,6 +217,9 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
             type="button"
             onClick={onFinish}
             disabled={!canFinish || !onFinish}
+            data-remote="finish"
+            data-remote-label="Selesai"
+            data-remote-kind="primary"
             className="mt-1 min-h-12 w-full rounded-xl border-2 px-6 py-3 font-black uppercase tracking-[0.12em] landscape:text-[clamp(0.85rem,2.2cqh,1.4rem)] portrait:text-[clamp(0.85rem,1.6cqh,1.3rem)] shadow-[0_4px_0_rgba(0,0,0,0.18)] transition-transform enabled:hover:-translate-y-0.5 enabled:active:translate-y-0 disabled:opacity-50"
             style={
               {

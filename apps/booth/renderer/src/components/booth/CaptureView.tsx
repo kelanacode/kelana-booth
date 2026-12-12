@@ -280,6 +280,9 @@ export const CaptureView: React.FC<CaptureViewProps> = ({
         <button
           type="button"
           onClick={onRetry}
+          data-remote="capture-retry"
+          data-remote-label="Coba kamera lagi"
+          data-remote-kind="primary"
           className="rounded-[8px] border-[3px] px-5 py-3 text-sm font-black uppercase tracking-[0.12em] shadow-[0_4px_0_rgba(0,0,0,0.25)] transition-all hover:-translate-y-0.5 active:translate-y-0"
           style={{
             borderColor: theme.secondary,
