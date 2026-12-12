@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { BoothTheme } from '@photo-booth/types';
 import { withAlpha } from '../../lib/appearance';
+import { useRemoteAction } from '../../lib/remoteControl';
 
 const HomeIcon: React.FC = () => (
   <svg
@@ -29,6 +30,8 @@ const HomeIcon: React.FC = () => (
  */
 export const BoothHomeButton: React.FC<{ theme: BoothTheme; onReset: () => void }> = ({ theme, onReset }) => {
   const [asking, setAsking] = useState(false);
+  // Phone remote: the phone asks for confirmation itself, so no dialog on the booth.
+  useRemoteAction('home', 'Kembali ke layar awal', onReset, { kind: 'danger' });
 
   return (
     <>

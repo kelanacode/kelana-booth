@@ -81,7 +81,11 @@ export const REMOTE_PAGE = String.raw`<!DOCTYPE html>
       b.disabled = !!action.disabled;
       var kind = action.kind || 'secondary';
       b.className = kind === 'list' ? 'list' : kind + (kind === 'danger' ? ' secondary' : '');
-      b.addEventListener('click', function () { press(action.id, b); });
+      b.addEventListener('click', function () {
+        // Destructive buttons (end the guest's session) ask first, so a stray tap does nothing.
+        if (kind === 'danger' && !window.confirm(action.label + '? Sesi tamu saat ini akan diakhiri.')) return;
+        press(action.id, b);
+      });
       box.appendChild(b);
     });
   }
