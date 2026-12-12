@@ -236,6 +236,9 @@ app.whenReady().then(() => {
     onCommand: (id) => {
       if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('remote:command', id);
     },
+    onResync: () => {
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('remote:resync');
+    },
   });
   void remoteServer.start();
   ipcMain.handle('remote:info', () => remoteServer?.info() ?? { running: false, port: 0, token: '', urls: [] });

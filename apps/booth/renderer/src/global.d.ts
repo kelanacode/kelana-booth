@@ -154,6 +154,7 @@ export interface IElectronAPIRemote {
     actions: { id: string; label: string; kind?: string; disabled?: boolean }[];
   }) => void;
   onCommand: (callback: (id: string) => void) => () => void;
+  onResync: (callback: () => void) => () => void;
 }
 
 export interface IElectronAPI {

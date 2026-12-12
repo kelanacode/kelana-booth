@@ -138,7 +138,15 @@ export const useRemoteBridge = () => {
     registryListeners.add(schedule);
     const unsubscribeStore = useSessionStore.subscribe(schedule);
     const offCommand = api.onCommand(run);
-    // Safety net: re-sync now and then (a phone that joins late gets it from the server anyway).
+    // The phone asked for a fresh report (it saw no buttons, or reconnected).
+    const offResync = api.onResync(() => {
+      last = '';
+      publish();
+    });
+    // Screens finish drawing (animations, lazy lists) without always touching an
+    // observed attribute, so also look every second. Only changes are sent.
+    const poll = window.setInterval(publish, 1000);
+    // Safety net: resend the same report now and then.
     const interval = window.setInterval(() => {
       last = '';
       publish();
@@ -150,6 +158,8 @@ export const useRemoteBridge = () => {
       registryListeners.delete(schedule);
       unsubscribeStore();
       offCommand();
+      offResync();
+      window.clearInterval(poll);
       window.clearInterval(interval);
       if (timer) window.clearTimeout(timer);
     };

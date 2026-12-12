@@ -39,6 +39,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   remote: {
     info: () => ipcRenderer.invoke('remote:info'),
     publish: (state: unknown) => ipcRenderer.send('remote:state', state),
+    onResync: (callback: () => void) => {
+      const listener = () => callback();
+      ipcRenderer.on('remote:resync', listener);
+      return () => ipcRenderer.removeListener('remote:resync', listener);
+    },
     onCommand: (callback: (id: string) => void) => {
       const listener = (_event: Electron.IpcRendererEvent, id: unknown) => {
         if (typeof id === 'string') callback(id);

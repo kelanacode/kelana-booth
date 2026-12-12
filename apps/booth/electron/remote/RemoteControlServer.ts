@@ -29,6 +29,8 @@ interface Options {
   tokenFile: string;
   /** Runs an action in the booth renderer. */
   onCommand: (id: string) => void;
+  /** Asks the booth renderer to report its buttons again. */
+  onResync?: () => void;
   port?: number;
 }
 
@@ -79,7 +81,7 @@ export class RemoteControlServer {
         });
         server.listen(port, '0.0.0.0', () => {
           this.listenPort = port;
-          this.heartbeat = setInterval(() => this.broadcastRaw(': ping\n\n'), 15000);
+          this.heartbeat = setInterval(() => this.broadcastRaw('event: ping\ndata: 1\n\n'), 8000);
           resolve();
         });
       };
@@ -162,6 +164,20 @@ export class RemoteControlServer {
         'X-Content-Type-Options': 'nosniff',
       });
       res.end(REMOTE_PAGE);
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/state') {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(this.state));
+      return;
+    }
+
+    // The phone saw no buttons (or reconnected): have the booth report again.
+    if (req.method === 'POST' && url.pathname === '/resync') {
+      this.options.onResync?.();
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(this.state));
       return;
     }
 
