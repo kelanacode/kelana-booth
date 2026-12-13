@@ -11,6 +11,7 @@ import StartCameraFeed from '../components/booth/startScreen/StartCameraFeed';
 import WeddingRomanceView from '../components/booth/startScreen/WeddingRomanceView';
 import HauntedNightView from '../components/booth/startScreen/HauntedNightView';
 import KliwonNightView from '../components/booth/startScreen/KliwonNightView';
+import PixelArcadeView from '../components/booth/startScreen/PixelArcadeView';
 import RodeoView, { type RodeoVariant } from '../components/booth/startScreen/RodeoView';
 import QueuePanel from '../components/booth/QueuePanel';
 import { useRemoteAction } from '../lib/remoteControl';
@@ -388,6 +389,16 @@ export const ContextBumperScreen: React.FC = () => {
         />
       ) : startScreen.style === 'kliwon' ? (
         <KliwonNightView
+          copy={copy}
+          theme={theme}
+          photos={PHOTOS}
+          cameraFeed={<StartCameraFeed fallbackSrc={PHOTOS[0]} />}
+          background={background}
+          onAdvance={requestStart}
+          onOpenPin={openPin}
+        />
+      ) : startScreen.style === 'arcade' ? (
+        <PixelArcadeView
           copy={copy}
           theme={theme}
           photos={PHOTOS}

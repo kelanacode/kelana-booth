@@ -240,6 +240,7 @@ export const ArrangeView: React.FC<ArrangeViewProps> = ({
             </div>
           </div>
 
+          {/* Right under the photo order (not pinned to the bottom of the side panel). */}
           <button
             type="button"
             onClick={() => onNext?.(adjust.isDirty && adjust.adjustedFrame ? adjust.adjustedFrame : undefined)}
@@ -247,7 +248,7 @@ export const ArrangeView: React.FC<ArrangeViewProps> = ({
             data-remote="arrange-next"
             data-remote-label="Lanjut"
             data-remote-kind="primary"
-            className="mt-auto min-h-12 rounded-xl border-2 px-6 py-3 text-sm font-black uppercase tracking-[0.12em] shadow-[0_4px_0_rgba(0,0,0,0.18)] transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60"
+            className="mt-1 min-h-12 rounded-xl border-2 px-6 py-3 text-sm font-black uppercase tracking-[0.12em] shadow-[0_4px_0_rgba(0,0,0,0.18)] transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60"
             style={
               {
                 borderColor: theme.deep,

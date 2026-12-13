@@ -5,6 +5,7 @@ import { AdminApp } from './screens/admin/AdminApp';
 import { OrganizeScreen } from './screens/OrganizeScreen';
 import { EventGalleryScreen } from './screens/EventGalleryScreen';
 import { BoothHomeButton } from './components/booth/BoothHomeButton';
+import { useBoothConfig } from './store/boothConfigStore';
 import { useRemoteBridge } from './lib/remoteControl';
 import {
   ContextBumperScreen,
@@ -78,6 +79,8 @@ function App() {
   // dashboard and the hosted arrange page keep their own fixed styling.
   const appearance = useBoothAppearance((state) => state.appearance);
   const appearanceReady = useBoothAppearance((state) => state.ready);
+  // Booth setup → Flow: off hides the home button (staff use Ctrl + R instead).
+  const showHomeButton = useBoothConfig((state) => state.flow.showHomeButton !== false);
 
   useEffect(() => {
     const updateRoute = () => {
@@ -187,7 +190,9 @@ function App() {
       }}
     >
       <main className="mx-auto w-full max-w-[1200px]">{renderScreen()}</main>
-      {currentScreen !== 'CONTEXT_BUMPER' && <BoothHomeButton theme={appearance.theme} onReset={resetSession} />}
+      {currentScreen !== 'CONTEXT_BUMPER' && (
+        <BoothHomeButton theme={appearance.theme} onReset={resetSession} showButton={showHomeButton} />
+      )}
     </div>
   );
 }

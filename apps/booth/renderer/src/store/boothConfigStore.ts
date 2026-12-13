@@ -201,13 +201,22 @@ export interface CaptureFlowSettings {
    *  gap between captures — the next countdown begins the moment the
    *  previous photo lands, so the shot-to-shot gap equals the countdown. */
   shotCountdown: number;
+  /** All flows: show the home button (back to the start screen, ending the
+   *  session) on the booth screens. Off: guests cannot leave mid-session; staff
+   *  return to the start screen by reloading the booth (Ctrl + R) or from the
+   *  phone remote. */
+  showHomeButton: boolean;
 }
+
+/** The flow settings that are numbers (edited with a stepper). */
+export type NumericFlowSetting = Exclude<keyof CaptureFlowSettings, 'showHomeButton'>;
 
 export const DEFAULT_FLOW_SETTINGS: CaptureFlowSettings = {
   maxAttempts: 3,
   timeBudgetSeconds: 120,
   timedStartCountdown: 5,
   shotCountdown: 5,
+  showHomeButton: true,
 };
 
 /**
@@ -272,7 +281,7 @@ export const useBoothConfig = create<BoothConfigState>()(
     }),
     {
       name: BOOTH_CONFIG_KEY,
-      version: 18,
+      version: 19,
       migrate: (persistedState, version) => {
         const state = persistedState as {
           flow?: Record<string, unknown>;
@@ -281,6 +290,10 @@ export const useBoothConfig = create<BoothConfigState>()(
           camera?: Record<string, unknown>;
           access?: Record<string, unknown>;
         };
+        if (version < 19 && state.flow && state.flow.showHomeButton === undefined) {
+          // v19: the home button can be hidden; existing booths keep it.
+          state.flow.showHomeButton = true;
+        }
         if (version < 2 && state.flow) {
           // Auto flow had a separate "gap between shots" — the countdown now
           // doubles as the gap, so drop the deprecated field.

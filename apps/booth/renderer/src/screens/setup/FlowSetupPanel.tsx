@@ -4,6 +4,7 @@ import {
   CAPTURE_FLOW_LABELS,
   CaptureFlowMode,
   CaptureFlowSettings,
+  type NumericFlowSetting,
 } from '../../store/boothConfigStore';
 import { NumberStepper } from '../../components/fields/Stepper';
 
@@ -13,7 +14,7 @@ interface FlowOption {
   title: string;
   description: string;
   /** Settings that are editable for this flow — the panel adapts per mode. */
-  fields: Array<{ key: keyof CaptureFlowSettings; label: string; suffix: string; min: number; max: number }>;
+  fields: Array<{ key: NumericFlowSetting; label: string; suffix: string; min: number; max: number }>;
 }
 
 const FLOW_OPTIONS: FlowOption[] = [
@@ -175,6 +176,43 @@ export const FlowSetupPanel: React.FC = () => {
           {draftMode === 'auto' &&
             `The booth fires a ${draftFlow.shotCountdown}s countdown that doubles as the gap, so the next slot starts immediately after each capture.`}
         </p>
+      </div>
+
+      {/* Home button: one switch for every flow. Part of the draft, saved with the bar below. */}
+      <div
+        className={`flex items-center gap-4 rounded-[12px] border-[3px] p-4 transition-colors ${
+          draftFlow.showHomeButton ? 'border-pbx-accent bg-pbx-paper' : 'border-pbx-line bg-white'
+        }`}
+      >
+        <div className="text-2xl" aria-hidden="true">
+          🏠
+        </div>
+        <div className="min-w-0 flex-1">
+          <div id="flow-home-label" className="text-sm font-black uppercase tracking-[0.12em] text-pbx-ink">
+            Home button
+          </div>
+          <p className="mt-0.5 text-xs font-semibold leading-relaxed text-pbx-ink/75">
+            {draftFlow.showHomeButton
+              ? 'Shown on every booth screen after the start screen: guests can end the session and go back to the start screen.'
+              : 'Hidden: guests cannot leave mid-session. Staff go back to the start screen with Ctrl + R (reloads the booth) or the phone remote.'}
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={draftFlow.showHomeButton}
+          aria-labelledby="flow-home-label"
+          onClick={() => setDraftFlow((draft) => ({ ...draft, showHomeButton: !draft.showHomeButton }))}
+          className={`relative h-8 w-14 shrink-0 rounded-full border-[3px] transition-colors ${
+            draftFlow.showHomeButton ? 'border-pbx-accent bg-pbx-accent' : 'border-pbx-line bg-pbx-tint'
+          }`}
+        >
+          <span
+            className={`absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-white shadow transition-[left] ${
+              draftFlow.showHomeButton ? 'left-[calc(100%-1.4rem)]' : 'left-[0.15rem]'
+            }`}
+          />
+        </button>
       </div>
 
       {/* Save bar — flow settings are committed to the booth only on Save. */}

@@ -6,11 +6,13 @@ import { listFrameTemplates } from '../lib/frames';
 import { useGlobalBoothSettings } from '../lib/boothSettings';
 import { useSessionStore } from '../store/sessionStore';
 import { useBoothAppearance } from '../store/appearanceStore';
+import { useBoothConfig } from '../store/boothConfigStore';
 import FrameSelectionView from '../components/booth/FrameSelectionView';
 
 export const FrameSelectionScreen: React.FC = () => {
   const selectFrame = useSessionStore((state) => state.selectFrame);
   const { copy, theme } = useBoothAppearance((state) => state.appearance);
+  const printSize = useBoothConfig((state) => state.printer.printSize);
   const [frames, setFrames] = useState<FrameConfig[]>(MOCK_FRAMES);
   const [isLoading, setIsLoading] = useState(true);
   const framesWithDrafts = useFramesWithDrafts(frames, 3);
@@ -55,7 +57,9 @@ export const FrameSelectionScreen: React.FC = () => {
   };
 
   return (
-    <div className="relative h-[calc(100dvh-3rem)]">
+    // 2R: the clothesline wall spans the whole screen, edge to edge, over the
+    // booth background; 4R keeps the framed grid inside the page shell.
+    <div className={printSize === '2r' ? 'fixed inset-0 z-40 h-[100dvh] w-full' : 'relative h-[calc(100dvh-3rem)]'}>
       <FrameSelectionView
         copy={copy}
         theme={theme}
@@ -66,6 +70,7 @@ export const FrameSelectionScreen: React.FC = () => {
         onClose={() => setSelected(null)}
         onConfirm={handleConfirm}
         fullscreenModal
+        printSize={printSize}
       />
     </div>
   );

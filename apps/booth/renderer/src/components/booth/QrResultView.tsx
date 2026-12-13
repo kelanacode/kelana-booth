@@ -28,11 +28,42 @@ export interface QrResultViewProps {
   onOpenQr?: () => void;
 }
 
-const STATUS_COLORS = {
+export const STATUS_COLORS = {
   busy: { bg: '#fff4d6', fg: '#8a5a00', dot: '#f0a020' },
   ok: { bg: '#e3f6e9', fg: '#1f7a3b', dot: '#2e9e4f' },
   err: { bg: '#fde4e4', fg: '#a12a2a', dot: '#d64545' },
 } as const;
+
+export interface ResultStatus {
+  tone: keyof typeof STATUS_COLORS;
+  label: string;
+  /** Still in progress: the dot pulses. */
+  busy: boolean;
+}
+
+/** Print and cloud-upload status chips for the result screen (print is null when printing is off). */
+export const getResultStatuses = (
+  copy: BoothCopywriting,
+  printState: ResultsPrintState,
+  uploadState: ResultsUploadState,
+): { print: ResultStatus | null; upload: ResultStatus } => ({
+  print:
+    printState === 'off'
+      ? null
+      : printState === 'ready'
+        ? { tone: 'ok', label: copy.resultsPrintReady, busy: false }
+        : printState === 'error'
+          ? { tone: 'err', label: copy.resultsPrintError, busy: false }
+          : printState === 'queued'
+            ? { tone: 'ok', label: copy.resultsPrintQueued, busy: false }
+            : { tone: 'busy', label: copy.resultsPrinting, busy: true },
+  upload:
+    uploadState === 'done'
+      ? { tone: 'ok', label: copy.resultsUploaded, busy: false }
+      : uploadState === 'error'
+        ? { tone: 'err', label: copy.resultsUploadError, busy: false }
+        : { tone: 'busy', label: copy.resultsUploading, busy: true },
+});
 
 const StatusChip: React.FC<{ tone: keyof typeof STATUS_COLORS; label: string; pulse?: boolean }> = ({ tone, label, pulse }) => {
   const c = STATUS_COLORS[tone];
@@ -73,22 +104,7 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
   onFinish,
   onOpenQr,
 }) => {
-  const print =
-    printState === 'off'
-      ? null
-      : printState === 'ready'
-        ? { tone: 'ok' as const, label: copy.resultsPrintReady }
-        : printState === 'error'
-          ? { tone: 'err' as const, label: copy.resultsPrintError }
-          : printState === 'queued'
-            ? { tone: 'ok' as const, label: copy.resultsPrintQueued }
-            : { tone: 'busy' as const, label: copy.resultsPrinting, pulse: true };
-  const upload =
-    uploadState === 'done'
-      ? { tone: 'ok' as const, label: copy.resultsUploaded }
-      : uploadState === 'error'
-        ? { tone: 'err' as const, label: copy.resultsUploadError }
-        : { tone: 'busy' as const, label: copy.resultsUploading, pulse: true };
+  const { print, upload } = getResultStatuses(copy, printState, uploadState);
 
   // Everything is sized from the screen (container query units), so the print
   // is as large as the screen allows and the whole page always fits on one
@@ -209,8 +225,8 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
           </button>
 
           <div className="flex flex-wrap justify-center gap-2" style={{ animation: 'pb-rise-pop 0.5s ease-out 0.5s both' }}>
-            {print && <StatusChip tone={print.tone} label={print.label} pulse={'pulse' in print} />}
-            <StatusChip tone={upload.tone} label={upload.label} pulse={upload.tone === 'busy'} />
+            {print && <StatusChip tone={print.tone} label={print.label} pulse={print.busy} />}
+            <StatusChip tone={upload.tone} label={upload.label} pulse={upload.busy} />
           </div>
 
           <button

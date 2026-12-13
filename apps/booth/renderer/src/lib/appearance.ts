@@ -63,7 +63,7 @@ export const withAlpha = (hex: string, alpha: number): string => {
 
 const BACKGROUND_FITS: BoothBackgroundFit[] = ['cover', 'contain', 'repeat'];
 const BACKGROUND_TYPES: BoothBackgroundType[] = ['color', 'image'];
-const START_SCREEN_STYLES: BoothStartScreenStyle[] = ['gradient3d', 'flat', 'camera', 'wedding', 'halloween', 'kliwon', 'cowboy-saloon', 'cowboy-wanted', 'cowboy-sunset', 'cowboy-barn', 'cowboy-sheriff'];
+const START_SCREEN_STYLES: BoothStartScreenStyle[] = ['gradient3d', 'flat', 'camera', 'wedding', 'halloween', 'kliwon', 'arcade', 'cowboy-saloon', 'cowboy-wanted', 'cowboy-sunset', 'cowboy-barn', 'cowboy-sheriff'];
 
 /** Cowboy looks from the earlier six-style set, mapped to the nearest of the five frame-matched looks. */
 const LEGACY_START_SCREEN_STYLES: Record<string, BoothStartScreenStyle> = {

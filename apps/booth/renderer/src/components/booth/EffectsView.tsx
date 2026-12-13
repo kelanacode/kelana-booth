@@ -474,7 +474,12 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
   const chipLabel = 'max-w-[4.5rem] truncate text-center text-[0.65rem] font-bold sm:text-xs';
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden" style={{ ...surfaceStyle, color: theme.foreground }}>
+    // Margin on every side (more at the bottom): the booth's photo-box bezel
+    // overlaps the screen edges, so the buttons must sit well inside them.
+    <div
+      className="flex h-full w-full flex-col overflow-hidden px-4 pb-6 pt-3 sm:px-8 sm:pb-10 sm:pt-6 lg:px-12 lg:pb-16 lg:pt-8"
+      style={{ ...surfaceStyle, color: theme.foreground }}
+    >
       <header className="flex shrink-0 flex-col items-center gap-1 px-4 pb-2 pt-3 text-center sm:pt-4">
         <p
           className="inline-block -rotate-2 rounded-full px-3 py-0.5 text-[0.65rem] font-black uppercase tracking-[0.22em] sm:text-xs"

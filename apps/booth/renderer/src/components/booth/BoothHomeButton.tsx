@@ -27,11 +27,21 @@ const HomeIcon: React.FC = () => (
  * blocks a shot; a shot already on its way still finishes (the camera service
  * queues it first). It never keeps focus, and it asks first so a guest's stray
  * tap does not end their session.
+ *
+ * `showButton` false (Booth setup → Flow → Home button off): nothing is drawn
+ * on the booth, so guests cannot leave mid-session. The phone remote's home
+ * action stays, since only paired staff hold the remote.
  */
-export const BoothHomeButton: React.FC<{ theme: BoothTheme; onReset: () => void }> = ({ theme, onReset }) => {
+export const BoothHomeButton: React.FC<{ theme: BoothTheme; onReset: () => void; showButton?: boolean }> = ({
+  theme,
+  onReset,
+  showButton = true,
+}) => {
   const [asking, setAsking] = useState(false);
   // Phone remote: the phone asks for confirmation itself, so no dialog on the booth.
   useRemoteAction('home', 'Kembali ke layar awal', onReset, { kind: 'danger' });
+
+  if (!showButton) return null;
 
   return (
     <>

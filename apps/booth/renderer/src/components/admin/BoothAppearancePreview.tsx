@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import type { BoothAppearance } from '@photo-booth/types';
-import { CAPTURE_FLOW_LABELS } from '../../store/boothConfigStore';
+import { CAPTURE_FLOW_LABELS, useBoothConfig } from '../../store/boothConfigStore';
 import { appearanceBackgroundStyle, appearanceSurfaceStyle } from '../../store/appearanceStore';
 import { MOCK_FRAMES } from '../../data/mockData';
 import { withAlpha } from '../../lib/appearance';
@@ -12,6 +12,7 @@ import FrameSelectionView from '../booth/FrameSelectionView';
 import CaptureView from '../booth/CaptureView';
 import ReviewView from '../booth/ReviewView';
 import QrResultView from '../booth/QrResultView';
+import PixelQrResultView from '../booth/PixelQrResultView';
 import ArrangeView from '../booth/ArrangeView';
 import EffectsView from '../booth/EffectsView';
 import CompleteView from '../booth/CompleteView';
@@ -45,6 +46,8 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
 }) => {
   const { copy, theme } = appearance;
   const [index, setIndex] = useState(0);
+  // The frame picker follows the booth's print size (2R: clothesline layout).
+  const printSize = useBoothConfig((state) => state.printer.printSize);
 
   const slides = useMemo<Slide[]>(() => {
     const isTimed = flowMode === 'timed';
@@ -98,6 +101,7 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
           onSelect={() => {}}
           onClose={() => {}}
           onConfirm={() => {}}
+          printSize={printSize}
         />
       ),
     };
@@ -207,11 +211,12 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
       ),
     };
 
+    const ResultView = appearance.startScreen.style === 'arcade' ? PixelQrResultView : QrResultView;
     const results: Slide = {
       key: 'results',
       label: isTimed ? 'Scan & arrange' : 'Scan QR',
       render: () => (
-        <QrResultView
+        <ResultView
           copy={copy}
           theme={theme}
           isTimedFlow={isTimed}
@@ -243,7 +248,7 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
       return [bumper, unlock, tutorial, results, complete];
     }
     return [bumper, unlock, tutorial, frameSelect, ...captureReviewPair, arrange, effects, results, complete];
-  }, [appearance, copy, theme, flowMode]);
+  }, [appearance, copy, theme, flowMode, printSize]);
 
   // Booth display (16:9) or a guest's phone. On a small admin screen the
   // phone view is the readable default.

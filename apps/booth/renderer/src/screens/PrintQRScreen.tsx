@@ -8,6 +8,7 @@ import { getSelectedPhotoUrls } from '../utils/photoSlots';
 import { getCanvasFilter } from '../utils/filters';
 import { generateQrDataUrl } from '../utils/qr';
 import QrResultView, { type ResultsPrintState, type ResultsUploadState } from '../components/booth/QrResultView';
+import PixelQrResultView from '../components/booth/PixelQrResultView';
 
 /** Enlarged QR: the window height minus the dialog's title, button and margins, capped by its width. */
 const MODAL_QR_SIZE = 'min(calc(100dvh - 15rem), calc(100vw - 6rem), 64rem)';
@@ -35,6 +36,7 @@ export const PrintQRScreen: React.FC = () => {
   const printerEnabled = useBoothConfig((state) => state.printer.enabled);
   const active = useBoothAppearance((state) => state.appearance);
   const { copy, theme } = active;
+  const ResultView = active.startScreen.style === 'arcade' ? PixelQrResultView : QrResultView;
   const isTimedFlow = flowMode === 'timed';
   // Manual mode queues the print for the operator; the customer never waits on
   // a physical print, so the screen finishes as soon as the upload/QR is ready.
@@ -140,7 +142,8 @@ export const PrintQRScreen: React.FC = () => {
       )}
 
       <div className="print-no-show h-full w-full">
-        <QrResultView
+        {/* The pixel arcade style gets its football result screen; every other style the standard one. */}
+        <ResultView
           copy={copy}
           theme={theme}
           isTimedFlow={isTimedFlow}

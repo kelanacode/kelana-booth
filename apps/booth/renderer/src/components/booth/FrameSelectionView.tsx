@@ -4,6 +4,9 @@ import type { BoothCopywriting, BoothTheme, FrameConfig } from '@photo-booth/typ
 import FrameCanvas from '../FrameCanvas';
 import { resolveFrameTemplate } from '../../utils/frameConfig';
 import { withAlpha } from '../../lib/appearance';
+import type { PrintSize } from '../../lib/printSheet';
+import Print2rStrip, { print2rGeometry } from './Print2rStrip';
+import RopeFrameRows, { RopeBackdrop } from './RopeFrameRows';
 
 export interface FrameSelectionViewProps {
   copy: BoothCopywriting;
@@ -20,13 +23,19 @@ export interface FrameSelectionViewProps {
    * admin appearance preview leaves it off so the modal stays in its stage.
    */
   fullscreenModal?: boolean;
+  /**
+   * The booth's print size. '2r': the frames are shown as the 2R strips that
+   * print, hanging from clotheslines (RopeFrameRows), and the confirm modal
+   * shows the strip too. '4r' (default): the bento grid of whole frames.
+   */
+  printSize?: PrintSize;
 }
 
 /**
  * Presentational core of the frame selection screen: a responsive grid of frame
- * previews (two-up on phones, three-up on booth displays) plus the full-screen
- * confirm modal. Shared with the admin appearance preview; the screen owns the
- * frame fetch.
+ * previews (two-up on phones, three-up on booth displays) — or, for 2R prints,
+ * clotheslines of 2R strips — plus the full-screen confirm modal. Shared with
+ * the admin appearance preview; the screen owns the frame fetch.
  */
 export const FrameSelectionView: React.FC<FrameSelectionViewProps> = ({
   copy,
@@ -38,12 +47,16 @@ export const FrameSelectionView: React.FC<FrameSelectionViewProps> = ({
   onClose,
   onConfirm,
   fullscreenModal = false,
+  printSize = '4r',
 }) => {
+  const strip2r = printSize === '2r';
   const selectedPreviewRatio = selected
-    ? (() => {
-        const template = resolveFrameTemplate(selected, selected.photoSlots ?? 3);
-        return template.width / template.height;
-      })()
+    ? strip2r
+      ? print2rGeometry(selected).ratio
+      : (() => {
+          const template = resolveFrameTemplate(selected, selected.photoSlots ?? 3);
+          return template.width / template.height;
+        })()
     : 0.75;
 
   // Carousel: previous / next frame from the modal (arrows, swipe, keys).
@@ -177,17 +190,32 @@ export const FrameSelectionView: React.FC<FrameSelectionViewProps> = ({
                 : 'pb-modal-zoom 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both',
         }}
       >
-        <FrameCanvas
-          frame={selected}
-          photoSlotCount={selected.photoSlots ?? 3}
-          className="rounded-[14px] border-[3px] shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
-          style={{
-            borderColor: theme.accent,
-            // As large as the stage allows, keeping the frame's proportions.
-            width: `min(100cqh * ${selectedPreviewRatio}, 100cqw)`,
-            aspectRatio: `${selectedPreviewRatio}`,
-          }}
-        />
+        {strip2r ? (
+          // The 2R strip exactly as it prints: as large as the stage allows. The
+          // border sits on a wrapper so the strip's own box keeps the exact
+          // print ratio (a border inside it would leave a white band).
+          <div
+            className="overflow-hidden rounded-[14px] border-[3px] shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
+            style={{
+              borderColor: theme.accent,
+              width: `min(100cqh * ${selectedPreviewRatio}, 100cqw)`,
+            }}
+          >
+            <Print2rStrip frame={selected} style={{ width: '100%' }} />
+          </div>
+        ) : (
+          <FrameCanvas
+            frame={selected}
+            photoSlotCount={selected.photoSlots ?? 3}
+            className="rounded-[14px] border-[3px] shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
+            style={{
+              borderColor: theme.accent,
+              // As large as the stage allows, keeping the frame's proportions.
+              width: `min(100cqh * ${selectedPreviewRatio}, 100cqw)`,
+              aspectRatio: `${selectedPreviewRatio}`,
+            }}
+          />
+        )}
       </div>
 
       {canStep && (
@@ -259,6 +287,31 @@ export const FrameSelectionView: React.FC<FrameSelectionViewProps> = ({
       )}
     </div>
   ) : null;
+
+  const modal =
+    selected &&
+    (fullscreenModal && typeof document !== 'undefined'
+      ? createPortal(previewModal, document.body)
+      : previewModal);
+
+  if (strip2r) {
+    // 2R print: the whole screen is the clothesline wall, no panel around it;
+    // the booth background shows through.
+    return (
+      <div className="pb-flow-anim relative h-full w-full select-none overflow-hidden" style={{ containerType: 'size' }}>
+        <RopeBackdrop theme={theme} />
+        <RopeFrameRows
+          copy={copy}
+          theme={theme}
+          frames={frames}
+          isLoading={isLoading}
+          interactive={!selected}
+          onSelect={onSelect}
+        />
+        {modal}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -375,10 +428,7 @@ export const FrameSelectionView: React.FC<FrameSelectionViewProps> = ({
         </div>
       </div>
 
-      {selected &&
-        (fullscreenModal && typeof document !== 'undefined'
-          ? createPortal(previewModal, document.body)
-          : previewModal)}
+      {modal}
     </div>
   );
 };

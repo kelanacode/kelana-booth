@@ -388,6 +388,8 @@ export interface BoothBackground {
  *  - kliwon:     Indonesian ghosts (Malam Jumat Kliwon): kuntilanak, pocong,
  *                tuyul and kunang-kunang over a village graveyard, the camera
  *                in a carved teak window crowned with a gunungan
+ *  - arcade:     pixel-game arcade: a purple pixel city at night, the camera
+ *                on the screen of an arcade cabinet with a PLAY button under it
  *  - cowboy-*:   American western ("Last Rodeo"), five looks matching the photostrip frames:
  *                saloon, wanted, sunset, barn and sheriff, one per photostrip frame
  */
@@ -398,6 +400,7 @@ export type BoothStartScreenStyle =
   | 'wedding'
   | 'halloween'
   | 'kliwon'
+  | 'arcade'
   | 'cowboy-saloon'
   | 'cowboy-wanted'
   | 'cowboy-sunset'
@@ -451,6 +454,11 @@ export const BOOTH_START_SCREEN_PRESETS: BoothStartScreenPreset[] = [
     id: 'kliwon',
     label: 'Malam Jumat Kliwon',
     description: 'Indonesian ghosts: a floating kuntilanak, a hopping pocong, a peeking tuyul and kunang-kunang; the live camera in a carved teak window.',
+  },
+  {
+    id: 'arcade',
+    label: 'Pixel Arcade',
+    description: 'Pixel-game look: a purple pixel city at night and an arcade cabinet with the live camera on its screen and a PLAY button under it.',
   },
   {
     id: 'cowboy-saloon',
@@ -1213,6 +1221,54 @@ export const BOOTH_THEME_PRESETS: BoothThemePreset[] = [
       bumperAltInner: '#F2B544',
       bumperAltMid: '#12251C',
       bumperAltOuter: '#060C09',
+    },
+  },
+  {
+    id: 'gelora-81',
+    label: 'Gelora 81',
+    // Neon pink, arcade purple, screen cyan, coin yellow, joystick orange.
+    swatches: ['#FF4FD8', '#7B3FE4', '#3FE0FF', '#FFD23F', '#FF7A1A'],
+    backgroundColor: '#24104F',
+    // The start screen draws its own pixel city; drop any image an earlier event preset left behind.
+    background: { type: 'color' },
+    copy: {
+      bumperBrand: 'GELORA 81',
+      bumperCaption1: 'ARE YOU READY?',
+      bumperCaption2: 'Tekan PLAY untuk mulai foto',
+      // Not shown by the arcade start screen ("photobooth by Kelana" sits under the title instead).
+      bumperCaption3: 'SMA Negeri 1 Cirebon',
+      bumperTapToStart: 'PLAY',
+    },
+    startScreen: { style: 'arcade' },
+    theme: {
+      // Night-purple surfaces with white text; orange carries the calls to action like the joystick balls.
+      primary: '#FF4FD8',
+      primaryForeground: '#24104F',
+      secondary: '#7B3FE4',
+      secondaryForeground: '#FFFFFF',
+      tertiary: '#3FE0FF',
+      tertiaryForeground: '#14082E',
+      accent: '#FFD23F',
+      accentForeground: '#2A1300',
+      action: '#FF7A1A',
+      actionForeground: '#2A1300',
+      background: '#24104F',
+      foreground: '#F6F0FF',
+      card: '#FFF4D6',
+      cardForeground: '#24104F',
+      surface: '#3A1C80',
+      surfaceForeground: '#F6F0FF',
+      muted: '#6B5A9E',
+      mutedForeground: '#F6F0FF',
+      destructive: '#FF3B5C',
+      destructiveForeground: '#FFFFFF',
+      deep: '#14082E',
+      bumperInner: '#FF4FD8',
+      bumperMid: '#7B3FE4',
+      bumperOuter: '#14082E',
+      bumperAltInner: '#3FE0FF',
+      bumperAltMid: '#3A1C80',
+      bumperAltOuter: '#14082E',
     },
   },
   // "Last Rodeo": five looks that match the five photostrip frames (docs/frames/last-rodeo).
