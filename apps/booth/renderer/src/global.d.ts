@@ -131,6 +131,7 @@ export interface IElectronAPIPrinter {
   enqueue: (payload: IElectronAPIPrintEnqueueInput) => Promise<IElectronAPIPrintJob>;
   startBatch: (ids: string[]) => Promise<void>;
   retry: (id: string) => Promise<IElectronAPIPrintJob | null>;
+  setCopies: (id: string, copies: number) => Promise<IElectronAPIPrintJob | null>;
   cancel: (id: string) => Promise<void>;
   remove: (id: string) => Promise<void>;
   provideImage: (payload: { jobId: string; dataUrl?: string; error?: string }) => Promise<boolean>;

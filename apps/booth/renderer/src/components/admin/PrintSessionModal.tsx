@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { sessionFileUrl, SessionRecord } from '../../lib/sessions';
+import { sessionFileUrl, sessionPrintedCopies, SessionRecord } from '../../lib/sessions';
 import { FRAME_TOP_MAX_MM } from '../../lib/printSheet';
 import { DEFAULT_PRINTER, useBoothConfig } from '../../store/boothConfigStore';
 import { IconPrinter } from './AdminIcons';
@@ -24,6 +24,9 @@ interface PrintSessionModalProps {
   session: SessionRecord | null;
   eventName?: string;
   busy: boolean;
+  /** Prints to make (1-10); confirming also saves it on the session. */
+  copies: number;
+  onCopiesChange: (copies: number) => void;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -39,6 +42,8 @@ export const PrintSessionModal: React.FC<PrintSessionModalProps> = ({
   session,
   eventName,
   busy,
+  copies,
+  onCopiesChange,
   onConfirm,
   onCancel,
 }) => {
@@ -75,7 +80,7 @@ export const PrintSessionModal: React.FC<PrintSessionModalProps> = ({
           <Detail label="Event" value={eventName ?? 'Unassigned'} />
           <Detail label="Taken" value={formatTimestamp(session.created_at)} />
           <Detail label="Printer" value={printer.queueName || '—'} />
-          <Detail label="Copies" value={printer.copies} />
+          <Detail label="Printed so far" value={`${sessionPrintedCopies(session)}×`} />
         </dl>
       </div>
 
@@ -91,6 +96,34 @@ export const PrintSessionModal: React.FC<PrintSessionModalProps> = ({
       )}
 
       <div className="mt-4 flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-white">Prints</p>
+          <p className="text-xs leading-snug text-white/50">Copies for this print only, starting at 1. Added to the session's total.</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onCopiesChange(Math.max(1, copies - 1))}
+            disabled={busy || copies <= 1}
+            aria-label="Fewer prints"
+            className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-lg font-semibold text-white transition hover:bg-white/20 disabled:opacity-40"
+          >
+            −
+          </button>
+          <span className="w-10 text-center font-mono text-sm text-white">{copies}×</span>
+          <button
+            type="button"
+            onClick={() => onCopiesChange(Math.min(10, copies + 1))}
+            disabled={busy || copies >= 10}
+            aria-label="More prints"
+            className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-lg font-semibold text-white transition hover:bg-white/20 disabled:opacity-40"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-white">Frame top</p>
           <p className="text-xs leading-snug text-white/50">

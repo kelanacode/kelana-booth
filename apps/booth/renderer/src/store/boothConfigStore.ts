@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { CameraSettingKey, CameraSettingsValues } from '@photo-booth/types';
-import { GUTENPRINT_FRAME_TOP_MM, WINDOWS_FRAME_TOP_MM } from '../lib/printSheet';
+import { GUTENPRINT_FRAME_TOP_MM, WINDOWS_FRAME_TOP_MM, type PrintSize } from '../lib/printSheet';
 
 /**
  * Booth setup configuration (camera, printer, capture flow, outputs).
@@ -61,22 +61,22 @@ export const DEFAULT_CAMERA_SETTINGS: BoothCameraSettings = {
   pollIntervalSeconds: 5,
   // Left empty on purpose: the exposure mode is the camera's physical dial.
   exposureMode: '',
-  aperture: '5',
-  shutterSpeed: '1/160',
-  iso: '200',
+  aperture: '4',
+  shutterSpeed: '1/100',
+  iso: '800',
   exposureCompensation: '0',
   whiteBalance: 'Auto',
   meteringMode: 'Evaluative',
   imageQuality: 'L',
   // EOS bodies fold size into `imageformat`; this one has no separate size/flash menu.
   imageSize: '',
-  pictureStyle: 'Standard',
+  pictureStyle: 'Landscape',
   focusMode: 'One Shot',
   driveMode: 'Single',
   flashMode: '',
   autoPowerOff: '',
   // Live View is as bright as the exposure settings, so it gets a higher ISO.
-  liveViewIso: '6400',
+  liveViewIso: '3200',
   webcamDeviceId: '',
 };
 
@@ -160,6 +160,13 @@ export interface BoothPrinterSettings {
    * lib/printSheet.ts); tuned per booth with a test print.
    */
   frameTopMm: number;
+  /**
+   * `4r` prints the whole 4R sheet. `2r` prints a 2 × 6 in strip centred on the
+   * 4R sheet (for 2R paper): a 4R frame is cut in half, a 2R frame is centred.
+   */
+  printSize: PrintSize;
+  /** 2R only: moves the strip sideways on the sheet in mm (+ right, - left). */
+  shift2rMm: number;
 }
 
 /** Ubuntu desktop (CUPS + Gutenprint); Android phones also say "Linux". */
@@ -179,6 +186,8 @@ export const DEFAULT_PRINTER: BoothPrinterSettings = {
   quality: 5,
   colorMode: 'color',
   frameTopMm: IS_LINUX_DESKTOP ? GUTENPRINT_FRAME_TOP_MM : WINDOWS_FRAME_TOP_MM,
+  printSize: '4r',
+  shift2rMm: 0,
 };
 
 export interface CaptureFlowSettings {
@@ -263,7 +272,7 @@ export const useBoothConfig = create<BoothConfigState>()(
     }),
     {
       name: BOOTH_CONFIG_KEY,
-      version: 15,
+      version: 18,
       migrate: (persistedState, version) => {
         const state = persistedState as {
           flow?: Record<string, unknown>;
@@ -300,6 +309,25 @@ export const useBoothConfig = create<BoothConfigState>()(
         if (version < 8 && state.printer && state.printer.frameTopMm === undefined) {
           // v8 adds the frame's top position on the print sheet (platform default).
           state.printer.frameTopMm = DEFAULT_PRINTER.frameTopMm;
+        }
+        if (version < 18 && state.printer && state.printer.printSize === undefined) {
+          // v18 adds the 2R print option (default: full 4R).
+          state.printer.printSize = DEFAULT_PRINTER.printSize;
+        }
+        if (version < 18 && state.printer && state.printer.shift2rMm === undefined) {
+          state.printer.shift2rMm = DEFAULT_PRINTER.shift2rMm;
+        }
+        if (version < 17 && state.camera) {
+          // v17: Landscape picture style looks less pale than Standard.
+          state.camera.pictureStyle = DEFAULT_CAMERA_SETTINGS.pictureStyle;
+        }
+        if (version < 16 && state.camera) {
+          // v16 re-tuned exposure for the dark backdrop under continuous light.
+          const c = state.camera;
+          c.aperture = DEFAULT_CAMERA_SETTINGS.aperture;
+          c.shutterSpeed = DEFAULT_CAMERA_SETTINGS.shutterSpeed;
+          c.iso = DEFAULT_CAMERA_SETTINGS.iso;
+          c.liveViewIso = DEFAULT_CAMERA_SETTINGS.liveViewIso;
         }
         if (version < 15 && state.camera && state.camera.aperture === '5.6') {
           // v15: f/5 gives a clean white backdrop with the booth lighting.

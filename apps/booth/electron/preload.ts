@@ -60,6 +60,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     enqueue: (payload: unknown) => ipcRenderer.invoke('printer:enqueue', payload),
     startBatch: (ids: string[]) => ipcRenderer.invoke('printer:start-batch', ids),
     retry: (id: string) => ipcRenderer.invoke('printer:retry', id),
+    setCopies: (id: string, copies: number) => ipcRenderer.invoke('printer:set-copies', id, copies),
     cancel: (id: string) => ipcRenderer.invoke('printer:cancel', id),
     remove: (id: string) => ipcRenderer.invoke('printer:remove', id),
     provideImage: (payload: { jobId: string; dataUrl?: string; error?: string }) =>

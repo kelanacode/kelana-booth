@@ -4,10 +4,11 @@ import { FrameCanvas } from '../../components/FrameCanvas';
 import { deleteFrameTemplate, listAdminFrameTemplates, setFrameTemplateEnabled, type AdminFrameConfig } from '../../lib/frames';
 import { resolveFrameTemplate } from '../../utils/frameConfig';
 import { navigateToAdmin } from '../../lib/navigation';
+import { printBlankFrame } from '../../lib/blankFramePrint';
 import { ConfirmModal } from '../../components/admin/Modal';
 import { SkeletonCard } from '../../components/admin/Skeleton';
 import { RefreshIcon } from '../../components/admin/StatusBadge';
-import { IconEye, IconPencil, IconPlus, IconSearch, IconStar, IconTrash } from '../../components/admin/AdminIcons';
+import { IconEye, IconPencil, IconPlus, IconPrinter, IconSearch, IconStar, IconTrash } from '../../components/admin/AdminIcons';
 import { Snackbar, SnackbarVariant } from '../../components/admin/Snackbar';
 import { DefaultStarButton } from '../../components/admin/DefaultStarButton';
 import { refreshBoothSettings, saveBoothSettings, useGlobalBoothSettings } from '../../lib/boothSettings';
@@ -26,6 +27,24 @@ export const AdminFramesScreen: React.FC = () => {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [snackbar, setSnackbar] = useState<{ message: string; variant: SnackbarVariant } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [printingId, setPrintingId] = useState<string | null>(null);
+
+  /** Prints the frame with no photos: only the slots, in their slot colours. */
+  const printBlank = async (template: FrameConfig) => {
+    setPrintingId(template.id);
+    try {
+      const result = await printBlankFrame(template);
+      setSnackbar(
+        result.ok
+          ? { message: `"${template.name}" slots sent to the printer`, variant: 'success' }
+          : { message: `Print failed: ${result.error}`, variant: 'error' },
+      );
+    } catch (err) {
+      setSnackbar({ message: `Print failed: ${err instanceof Error ? err.message : 'Unknown error'}`, variant: 'error' });
+    } finally {
+      setPrintingId(null);
+    }
+  };
 
   const refresh = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -222,6 +241,14 @@ export const AdminFramesScreen: React.FC = () => {
                       <IconEye />
                     </button>
                     <button
+                      onClick={() => void printBlank(template)}
+                      disabled={printingId !== null}
+                      title="Print slots only (no photos)"
+                      className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30 disabled:opacity-50"
+                    >
+                      <IconPrinter />
+                    </button>
+                    <button
                       onClick={() => goEdit(template.id, false)}
                       title="Edit"
                       className="grid h-10 w-10 place-items-center rounded-full bg-pbx-ui-hi text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong"
@@ -338,6 +365,14 @@ export const AdminFramesScreen: React.FC = () => {
                     </a>
                   )}
                 </div>
+                <button
+                  onClick={() => void printBlank(viewing)}
+                  disabled={printingId !== null}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white/15 px-6 py-3 text-[0.78rem] font-black uppercase tracking-[0.1em] text-white backdrop-blur transition hover:bg-white/25 disabled:opacity-50 sm:text-[0.85rem]"
+                >
+                  <IconPrinter className="h-4 w-4" />
+                  {printingId === viewing.id ? 'Sending…' : 'Print slots'}
+                </button>
                 <button
                   onClick={() => goEdit(viewing.id, false)}
                   className="inline-flex shrink-0 items-center gap-2 rounded-full bg-pbx-ui-hi px-6 py-3 text-[0.78rem] font-black uppercase tracking-[0.1em] text-pbx-ui-hi-fg shadow-[0_4px_0_rgba(0,0,0,0.25)] transition-all hover:-translate-y-0.5 active:translate-y-0 sm:text-[0.85rem]"

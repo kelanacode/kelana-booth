@@ -3,7 +3,7 @@ import { useBoothConfig } from '../../store/boothConfigStore';
 import { IElectronAPIPrinterStatusResult } from '../../global';
 import { NumberStepper } from '../../components/fields/Stepper';
 import { GlobalSettingNote, useGlobalSettingsEditor } from './GlobalSettingNote';
-import { composePrintSheet, FRAME_TOP_MAX_MM, printSheetDataUrl } from '../../lib/printSheet';
+import { composePrintSheet, FRAME_TOP_MAX_MM, printSheetDataUrl, type PrintSize } from '../../lib/printSheet';
 
 const PAPER_SIZES = [
   { value: '4x6in', label: '4R — 102×152mm (4×6 in)' },
@@ -123,7 +123,7 @@ export const PrinterSetupPanel: React.FC = () => {
     setTestResult(null);
     try {
       const result = await window.electronAPI.printer.print({
-        dataUrl: printSheetDataUrl(composePrintSheet(makeTestSheet(), printer.frameTopMm)),
+        dataUrl: printSheetDataUrl(composePrintSheet(makeTestSheet(), printer.frameTopMm, printer.printSize, printer.shift2rMm)),
         fileName: 'selphy-test.jpg',
         queueName: printer.queueName,
         copies: printer.copies,
@@ -333,6 +333,15 @@ export const PrinterSetupPanel: React.FC = () => {
                 onChange={(paperSize) => updatePrinter({ paperSize })}
               />
               <Select
+                label="Print size"
+                value={printer.printSize ?? '4r'}
+                options={[
+                  { value: '4r', label: '4R — full sheet' },
+                  { value: '2r', label: '2R — centred strip (4R frame cut in half)' },
+                ]}
+                onChange={(printSize) => updatePrinter({ printSize: printSize as PrintSize })}
+              />
+              <Select
                 label="Media type"
                 value={printer.mediaType}
                 options={MEDIA_TYPES.map((value) => ({ value, label: value }))}
@@ -366,6 +375,19 @@ export const PrinterSetupPanel: React.FC = () => {
                 step={1}
                 onChange={(copies) => updatePrinter({ copies })}
               />
+              {printer.printSize === '2r' && (
+                <NumberStepper
+                  label="2R shift"
+                  value={printer.shift2rMm ?? 0}
+                  min={-10}
+                  max={10}
+                  step={0.25}
+                  decimals={2}
+                  suffix="mm"
+                  hint="Moves the 2R strip sideways. Spills past the right edge: lower it (negative = left). Spills past the left edge: raise it."
+                  onChange={(shift2rMm) => updatePrinter({ shift2rMm })}
+                />
+              )}
               <NumberStepper
                 label="Frame top"
                 value={printer.frameTopMm}

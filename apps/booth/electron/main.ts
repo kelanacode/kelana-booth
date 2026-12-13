@@ -311,6 +311,10 @@ app.whenReady().then(() => {
   );
   ipcMain.handle('printer:start-batch', (_event, ids: string[]) => printQueue?.startBatch(ids ?? []));
   ipcMain.handle('printer:retry', (_event, id: string) => printQueue?.retry(id) ?? Promise.resolve(null));
+  ipcMain.handle(
+    'printer:set-copies',
+    (_event, id: string, copies: number) => printQueue?.setCopies(id, copies) ?? Promise.resolve(null),
+  );
   ipcMain.handle('printer:cancel', (_event, id: string) => printQueue?.cancel(id));
   ipcMain.handle('printer:remove', (_event, id: string) => printQueue?.remove(id));
   ipcMain.handle(

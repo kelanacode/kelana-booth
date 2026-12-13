@@ -4,6 +4,7 @@ import {
   deleteUploadedBlob,
   getUploadedBlob,
   LOCAL_PRINT_SHEET,
+  recordPrintedJob,
   sessionFileUrl,
   updateSessionRecord,
 } from './sessions';
@@ -57,13 +58,13 @@ const resolvePrintSheet = async (token: string, name: string): Promise<string> =
   let attempt = 0;
 
   // Latest saved value: Frame top may have just been changed in another window.
-  const { frameTopMm } = savedPrinterSettings();
+  const { frameTopMm, printSize, shift2rMm } = savedPrinterSettings();
   while (Date.now() < deadline) {
     // The lossless print sheet first; once deleted (after a successful print)
     // or never made, the 600 dpi JPEG framed.png is just as good for a reprint.
     const cached = (await getUploadedBlob(token, LOCAL_PRINT_SHEET)) ?? (await getUploadedBlob(token, name));
     if (cached) {
-      return framedToPrintSheet(cached, frameTopMm);
+      return framedToPrintSheet(cached, frameTopMm, printSize, shift2rMm);
     }
 
     // Only reach for the gallery on the first pass and then occasionally.
@@ -73,7 +74,7 @@ const resolvePrintSheet = async (token: string, name: string): Promise<string> =
         try {
           const response = await fetch(url);
           if (response.ok) {
-            return await framedToPrintSheet(await response.blob(), frameTopMm);
+            return await framedToPrintSheet(await response.blob(), frameTopMm, printSize, shift2rMm);
           }
           lastError = `Gallery returned ${response.status}.`;
         } catch (error) {
@@ -128,6 +129,8 @@ export const startPrintQueueSync = () => {
       // limited); framed.png stays for reprints.
       if (job.state === 'completed') {
         void deleteUploadedBlob(job.token, LOCAL_PRINT_SHEET);
+        // Count the prints made (once per job, even across windows / restarts).
+        recordPrintedJob(job.token, job.id, job.copies ?? 1);
       }
       const status = JOB_TO_SESSION_STATUS[job.state];
       if (status) {
@@ -206,7 +209,8 @@ export const startAutoQueueSync = () => {
             token,
             fileName: 'framed.png',
             queueName: printer.queueName,
-            copies: printer.copies,
+            // Latest saved default: the admin may have changed it in the other window.
+            copies: savedPrinterSettings().copies,
             paperSize: printer.paperSize,
             mediaType: printer.mediaType,
             quality: printer.quality,

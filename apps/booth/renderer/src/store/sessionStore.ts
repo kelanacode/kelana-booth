@@ -5,7 +5,8 @@ import {
   FrameConfig,
 } from '@photo-booth/types';
 import { BoothPrintStatus, SessionFileState, normalizePrintStatus, normalizeUploadStatus, updateSessionRecord } from '../lib/sessions';
-import { useBoothConfig } from './boothConfigStore';
+import { savedPrinterSettings, useBoothConfig } from './boothConfigStore';
+import { takePlannedSession } from '../lib/plannedSessions';
 import { GALLERY_URL } from '../config';
 import { getSelectedPhotoUrls } from '../utils/photoSlots';
 import { transformPhotoUrl, type PhotoTransform } from '../utils/photoTransform';
@@ -41,6 +42,14 @@ export interface SessionStore {
   paymentConfirmed: boolean;
   /** Voucher redeemed to start this session (voucher-locked booths only). */
   voucherId: string | null;
+  /**
+   * Prints for this session, locked when it starts (the guest taps Start /
+   * redeems a voucher): the admin's planned session for this queue number or
+   * walk-in (Admin → Sessions), else the Setup default.
+   */
+  printCopies: number;
+  /** Guest-queue number being served (null = walk-in). */
+  queueTicketNumber: number | null;
   /**
    * Guest queue ticket this session serves (null = walk-in / queue off). Only
    * completing the whole run advances the queue; cancelling never does.
@@ -85,7 +94,7 @@ export interface SessionStore {
   /** Start-screen tap: straight in when the booth is open, else the unlock screen. */
   requestStart: () => void;
   /** Start-screen tap while the queue has a guest in line: serve that ticket. */
-  startForQueueTicket: (ticketId: string, frameId: string | null) => void;
+  startForQueueTicket: (ticketId: string, frameId: string | null, queueNumber?: number) => void;
   /** Session unlocked: a queued guest with a frame goes straight to shooting, else the tutorial. */
   _enterSession: () => void;
   /** A voucher was redeemed on the unlock screen: start the session. */
@@ -131,6 +140,8 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   photoSlots: [],
   paymentConfirmed: false,
   voucherId: null,
+  printCopies: 1,
+  queueTicketNumber: null,
   queueTicketId: null,
   queueFrameId: null,
   originalPhotos: [],
@@ -157,6 +168,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
       photoSlots: [],
       paymentConfirmed: false,
       voucherId: null,
+      queueTicketNumber: null,
       queueTicketId: null,
       queueFrameId: null,
       originalPhotos: [],
@@ -179,6 +191,9 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   },
 
   _enterSession: () => {
+    // The session starts here: lock in its print count.
+    const planned = takePlannedSession(get().queueTicketNumber);
+    set({ printCopies: planned?.copies ?? (savedPrinterSettings().copies || 1) });
     const { queueFrameId, sessionId } = get();
     // With the admin's auto-selected default frame everyone gets that frame
     // (the queue page stops offering a choice), so a phone pick is ignored.
@@ -206,8 +221,8 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     get().confirmPayment();
   },
 
-  startForQueueTicket: (ticketId, frameId) => {
-    set({ queueTicketId: ticketId, queueFrameId: frameId });
+  startForQueueTicket: (ticketId, frameId, queueNumber) => {
+    set({ queueTicketId: ticketId, queueFrameId: frameId, queueTicketNumber: queueNumber ?? null });
     void markQueueStarted(ticketId);
     get().requestStart();
   },
@@ -497,7 +512,8 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
         token,
         fileName: 'framed.png',
         queueName: printer.queueName,
-        copies: printer.copies,
+        // Locked when the session started (_enterSession).
+        copies: get().printCopies,
         paperSize: printer.paperSize,
         mediaType: printer.mediaType,
         quality: printer.quality,

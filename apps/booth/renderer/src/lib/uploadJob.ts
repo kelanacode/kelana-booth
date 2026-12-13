@@ -60,6 +60,8 @@ interface UploadJob {
   filterId: string | null;
   /** Voucher that paid for the session, stamped on its row. */
   voucherId?: string | null;
+  /** Prints chosen when the session started, stamped on its row. */
+  printCopies?: number | null;
   /** GIF frame overlay chosen on the effects screen. */
   gifFrameUrl?: string | null;
   /** Zoom / pan / mirror of the GIF photos chosen on the effects screen. */
@@ -254,7 +256,7 @@ const run = async (job: UploadJob) => {
     // idempotently before each attempt, so a transient network failure here
     // never hides the session from the dashboard.
     if (token) {
-      createSessionRecord(token, job.downloadUrl ?? `${endpoint}/p/${token}`, flowMode, job.voucherId ?? null);
+      createSessionRecord(token, job.downloadUrl ?? `${endpoint}/p/${token}`, flowMode, job.voucherId ?? null, job.printCopies ?? null);
     }
     try {
       if (token) {
@@ -456,6 +458,7 @@ const maybeStart = () => {
     photoSlots: store.photoSlots,
     filterId: store.filterId,
     voucherId: store.voucherId,
+    printCopies: store.printCopies,
     gifFrameUrl: store.gifFrame?.url ?? null,
     gifAdjust: store.gifAdjust,
     originalPhotos: store.originalPhotos,

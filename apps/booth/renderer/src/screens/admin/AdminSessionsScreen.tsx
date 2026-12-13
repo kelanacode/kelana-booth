@@ -9,6 +9,9 @@ import {
   getUploadedBlob,
   listSessions,
   sessionFileUrl,
+  patchSessionMeta,
+  sessionPrintCopies,
+  sessionPrintedCopies,
   updateSessionRecord,
 } from '../../lib/sessions';
 import { registerGallerySession, SessionUploadFile, uploadSessionFiles, deleteGallerySession } from '../../utils/sessionUpload';
@@ -22,6 +25,7 @@ import { ConfirmModal } from '../../components/admin/Modal';
 import { PrintSessionModal } from '../../components/admin/PrintSessionModal';
 import { SkeletonCard } from '../../components/admin/Skeleton';
 import { EventsManager } from '../../components/admin/EventsManager';
+import { PlannedSessions } from '../../components/admin/PlannedSessions';
 import { assignSessionsToEvent, BoothEvent, listEvents } from '../../lib/events';
 import {
   formatTimestamp,
@@ -55,6 +59,24 @@ type EventFilter = 'all' | 'none' | string;
  * the booth routes the customer to arranging, but by the time the admin opens a
  * session the finished outputs live on the gallery page.
  */
+/** Prints made so far / prints chosen for the session (counted when each print job finishes). */
+const PrintCountBadge: React.FC<{ session: SessionRecord }> = ({ session }) => {
+  const chosen = sessionPrintCopies(session);
+  const printed = sessionPrintedCopies(session);
+  if (chosen === null && printed === 0) return null;
+  const done = chosen !== null && printed >= chosen;
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[0.7rem] font-bold ${
+        done ? 'border-pbx-ui-hi/30 bg-pbx-ui-hi/10 text-pbx-ui-hi' : 'border-white/15 bg-white/5 text-white/70'
+      }`}
+      title={`Printed ${printed}${chosen !== null ? ` of ${chosen}` : ''} cop${printed === 1 ? 'y' : 'ies'}`}
+    >
+      {chosen !== null ? `${printed}/${chosen}` : printed} printed
+    </span>
+  );
+};
+
 const galleryUrl = (token: string): string => (GALLERY_URL ? `${GALLERY_URL}/p/${token}` : '');
 
 /**
@@ -323,6 +345,7 @@ const SessionRow: React.FC<SessionCardProps> = ({
         <div className="flex flex-wrap gap-1.5">
           <UploadBadge status={session.upload_status} />
           {link.pending ? <OrganizePendingBadge /> : <PrintBadge status={session.print_status} />}
+          <PrintCountBadge session={session} />
           <SocialConsentBadge consent={session.social_consent} />
         </div>
       </td>
@@ -534,6 +557,7 @@ const SessionCard: React.FC<SessionCardProps> = ({
         <div className="flex flex-wrap gap-1.5">
           <UploadBadge status={session.upload_status} />
           {link.pending ? <OrganizePendingBadge /> : <PrintBadge status={session.print_status} />}
+          <PrintCountBadge session={session} />
           <SocialConsentBadge consent={session.social_consent} />
         </div>
       </div>
@@ -576,6 +600,7 @@ export const AdminSessionsScreen: React.FC = () => {
   const [downloadProgress, setDownloadProgress] = useState<string | null>(null);
   const [printTarget, setPrintTarget] = useState<SessionRecord | null>(null);
   const [printBusy, setPrintBusy] = useState(false);
+  const [printCopies, setPrintCopies] = useState(1);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
   const [resultsToken, setResultsToken] = useState<string | null>(null);
@@ -746,7 +771,11 @@ export const AdminSessionsScreen: React.FC = () => {
   const canPrint = typeof window.electronAPI?.printer?.enqueue === 'function';
   const printHandler = (session: SessionRecord) =>
     canPrint && session.files.some((file) => file.name === 'framed.png')
-      ? () => setPrintTarget(session)
+      ? () => {
+          // A manual print is its own run: always starts at 1, never from earlier prints.
+          setPrintCopies(1);
+          setPrintTarget(session);
+        }
       : undefined;
 
   useEffect(() => {
@@ -774,11 +803,12 @@ export const AdminSessionsScreen: React.FC = () => {
     setPrintBusy(true);
     setError(null);
     try {
+      const startedAt = Date.now();
       const job = await api.enqueue({
         token: session.token,
         fileName: 'framed.png',
         queueName: printer.queueName,
-        copies: printer.copies,
+        copies: printCopies,
         paperSize: printer.paperSize,
         mediaType: printer.mediaType,
         quality: printer.quality,
@@ -786,6 +816,20 @@ export const AdminSessionsScreen: React.FC = () => {
       });
       const label = session.token.slice(0, 8);
       if (job.state === 'pending') {
+        // A job already waiting for this session keeps its old count: apply the chosen one.
+        const waitingBefore = job.createdAt < startedAt - 1000;
+        if (job.copies !== printCopies) await api.setCopies(job.id, printCopies);
+        // Add these prints to the session's print total (a job that was already
+        // waiting only changes by the difference).
+        const added = waitingBefore ? printCopies - (job.copies ?? 1) : printCopies;
+        if (added !== 0) {
+          const meta = await patchSessionMeta(session.token, (current) => {
+            const known = Number(current.print_copies);
+            const base = Number.isInteger(known) && known >= 1 ? known : sessionPrintedCopies({ meta: current });
+            return { ...current, print_copies: Math.max(1, base + added) };
+          }).catch(() => null);
+          if (meta) setSessions((all) => all.map((entry) => (entry.token === session.token ? { ...entry, meta } : entry)));
+        }
         await api.startBatch([job.id]);
         setNotice(`Session ${label} sent to the printer.`);
       } else {
@@ -1085,6 +1129,7 @@ export const AdminSessionsScreen: React.FC = () => {
           <RefreshIcon onClick={() => { setRefreshing(true); refresh(true); }} spinning={refreshing} />
         </div>
       </header>
+      <PlannedSessions />
 
       {error && (
         <div className="rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-3 text-sm text-[#ff8aa8]">
@@ -1328,6 +1373,8 @@ export const AdminSessionsScreen: React.FC = () => {
         session={printTarget}
         eventName={printTarget?.event_id ? eventsById.get(printTarget.event_id)?.name : undefined}
         busy={printBusy}
+        copies={printCopies}
+        onCopiesChange={setPrintCopies}
         onConfirm={() => void handlePrint()}
         onCancel={() => setPrintTarget(null)}
       />

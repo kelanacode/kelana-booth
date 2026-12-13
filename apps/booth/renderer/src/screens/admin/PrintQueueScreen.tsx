@@ -4,6 +4,8 @@ import {
   getUploadedBlob,
   listSessions,
   sessionFileUrl,
+  patchSessionMeta,
+  sessionPrintCopies,
 } from '../../lib/sessions';
 import { useBoothConfig } from '../../store/boothConfigStore';
 import { Modal } from '../../components/admin/Modal';
@@ -229,7 +231,7 @@ export const PrintQueueScreen: React.FC = () => {
         token: session.token,
         fileName: 'framed.png',
         queueName: printer.queueName,
-        copies: printer.copies,
+        copies: sessionPrintCopies(session) ?? printer.copies,
         paperSize: printer.paperSize,
         mediaType: printer.mediaType,
         quality: printer.quality,
@@ -256,6 +258,21 @@ export const PrintQueueScreen: React.FC = () => {
       setError(err instanceof Error ? err.message : 'Starting the batch failed');
     } finally {
       setBusy(null);
+    }
+  };
+
+  const setJobCopies = async (id: string, copies: number) => {
+    try {
+      const job = await window.electronAPI.printer.setCopies(id, copies);
+      // Keep the session's own data in step with what will print.
+      const session = job?.token ? sessionsByToken.get(job.token) : undefined;
+      if (job?.token && session) {
+        const meta = await patchSessionMeta(job.token, (current) => ({ ...current, print_copies: job.copies ?? copies }));
+        if (meta) setSessions((all) => all.map((entry) => (entry.token === job.token ? { ...entry, meta } : entry)));
+      }
+      await loadQueue();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Changing the copies failed');
     }
   };
 
@@ -403,6 +420,7 @@ export const PrintQueueScreen: React.FC = () => {
                   <th className="px-4 py-3">Photo</th>
                   <th className="px-4 py-3">Session</th>
                   <th className="px-4 py-3">State</th>
+                  <th className="px-4 py-3">Prints</th>
                   <th className="px-4 py-3">Info</th>
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
@@ -437,6 +455,33 @@ export const PrintQueueScreen: React.FC = () => {
                       </td>
                       <td className="px-4 py-3">
                         <JobStateBadge state={job.state} priority={job.priority} />
+                      </td>
+                      <td className="px-4 py-3">
+                        {job.state === 'submitted' || job.state === 'processing' || job.state === 'completed' ? (
+                          <span className="font-bold text-white/80">{job.copies ?? 1}×</span>
+                        ) : (
+                          <div className="inline-flex items-center overflow-hidden rounded-full border border-white/15 bg-white/5">
+                            <button
+                              onClick={() => void setJobCopies(job.id, (job.copies ?? 1) - 1)}
+                              disabled={(job.copies ?? 1) <= 1}
+                              aria-label="Fewer prints"
+                              className="h-8 w-8 text-base font-bold text-white/80 transition hover:bg-white/10 disabled:opacity-30"
+                            >
+                              −
+                            </button>
+                            <span className="w-8 text-center text-sm font-black tabular-nums text-white">
+                              {job.copies ?? 1}
+                            </span>
+                            <button
+                              onClick={() => void setJobCopies(job.id, (job.copies ?? 1) + 1)}
+                              disabled={(job.copies ?? 1) >= 10}
+                              aria-label="More prints"
+                              className="h-8 w-8 text-base font-bold text-white/80 transition hover:bg-white/10 disabled:opacity-30"
+                            >
+                              +
+                            </button>
+                          </div>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-xs text-white/50">
                         {job.error ? (

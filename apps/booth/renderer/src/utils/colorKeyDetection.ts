@@ -38,8 +38,10 @@ export interface ColorKeyedFrame {
 export interface ColorKeyOptions {
   /** Max size of the detection copy, in px (longest side). */
   detectSize?: number;
-  /** Max RGB distance between pixels of one flat area. */
+  /** Max RGB distance from the area's first pixel (its whole range, so soft gradients still count). */
   tolerance?: number;
+  /** Max RGB step between neighbouring pixels (stops growth at edges while following a gradient). */
+  stepTolerance?: number;
   /** Smallest area, as a share of the image. */
   minRegionRatio?: number;
   /** Largest area, as a share of the image (bigger = background). */
@@ -89,7 +91,8 @@ export const detectColorKeyRegions = async (
   options: ColorKeyOptions = {},
 ): Promise<{ regions: ColorKeyRegion[]; width: number; height: number; sourceCount: number }> => {
   const detectSize = options.detectSize ?? 400;
-  const tolerance = options.tolerance ?? 28;
+  const tolerance = options.tolerance ?? 75;
+  const stepTolerance = options.stepTolerance ?? 14;
   const minRegionRatio = options.minRegionRatio ?? 0.003;
   const maxRegionRatio = options.maxRegionRatio ?? 0.6;
   const minFill = options.minFill ?? 0.8;
@@ -165,7 +168,12 @@ export const detectColorKeyRegions = async (
       for (const n of neighbours) {
         if (n < 0 || visited[n]) continue;
         const q = n * 4;
-        if (data[q + 3] >= 200 && dist(data[q], data[q + 1], data[q + 2], sr, sg, sb) <= tolerance) {
+        if (
+          data[q + 3] >= 200 &&
+          saturation(data[q], data[q + 1], data[q + 2]) >= minSaturation * 0.75 &&
+          dist(data[q], data[q + 1], data[q + 2], data[idx * 4], data[idx * 4 + 1], data[idx * 4 + 2]) <= stepTolerance &&
+          dist(data[q], data[q + 1], data[q + 2], sr, sg, sb) <= tolerance
+        ) {
           visited[n] = 1;
           stack.push(n);
         }
@@ -233,18 +241,29 @@ export const removeColorKeys = async (
     const kg = parseInt(region.color.slice(3, 5), 16);
     const kb = parseInt(region.color.slice(5, 7), 16);
     const margin = Math.max(2, Math.round(Math.max(width, height) * 0.004));
+    // Inside the area itself the paint may be a gradient: key a wider range there.
+    const ix0 = region.x + margin;
+    const iy0 = region.y + margin;
+    const ix1 = region.x + region.width - margin;
+    const iy1 = region.y + region.height - margin;
     const x0 = Math.max(0, region.x - margin);
     const y0 = Math.max(0, region.y - margin);
     const x1 = Math.min(width, region.x + region.width + margin);
     const y1 = Math.min(height, region.y + region.height + margin);
     const img = ctx.getImageData(x0, y0, x1 - x0, y1 - y0);
     const d = img.data;
+    const w = x1 - x0;
     for (let i = 0; i < d.length; i += 4) {
+      const px = x0 + ((i / 4) % w);
+      const py = y0 + Math.floor(i / 4 / w);
+      const inside = px >= ix0 && px < ix1 && py >= iy0 && py < iy1;
+      const hardLimit = inside ? hard + 40 : hard;
+      const softLimit = inside ? soft + 40 : soft;
       const distance = dist(d[i], d[i + 1], d[i + 2], kr, kg, kb);
-      if (distance <= hard) {
+      if (distance <= hardLimit) {
         d[i + 3] = 0;
-      } else if (distance < soft) {
-        const keep = (distance - hard) / (soft - hard);
+      } else if (distance < softLimit) {
+        const keep = (distance - hardLimit) / (softLimit - hardLimit);
         d[i + 3] = Math.min(d[i + 3], Math.round(255 * keep));
       }
     }

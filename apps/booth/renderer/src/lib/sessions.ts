@@ -77,6 +77,59 @@ const mapSessionRow = (row: Record<string, unknown>): SessionRecord => ({
   social_consent: typeof row.social_consent === 'boolean' ? row.social_consent : null,
 });
 
+/** Prints chosen for the session when it started (kept in the row's `meta`, no schema change); null on older sessions. */
+export const sessionPrintCopies = (session: Pick<SessionRecord, 'meta'>): number | null => {
+  const value = Number(session.meta?.print_copies);
+  return Number.isInteger(value) && value >= 1 ? value : null;
+};
+
+/**
+ * Prints actually made for the session: the sum over finished print jobs kept
+ * in `meta.printed_jobs` ({ jobId: copies }). Keyed by job id so a job is never
+ * counted twice (several windows watch the queue, and a restart re-reads it).
+ */
+export const sessionPrintedCopies = (session: Pick<SessionRecord, 'meta'>): number => {
+  const jobs = session.meta?.printed_jobs;
+  if (!jobs || typeof jobs !== 'object') return 0;
+  return Object.values(jobs as Record<string, unknown>).reduce<number>(
+    (sum, copies) => sum + (Number.isInteger(copies) && (copies as number) > 0 ? (copies as number) : 0),
+    0,
+  );
+};
+
+/**
+ * Merges `patch` into the row's `meta` from its current server value, so a stale
+ * copy in this window never wipes keys another window wrote. `update` can edit
+ * the fresh meta (e.g. to add a printed job); return null to skip the write.
+ */
+export const patchSessionMeta = async (
+  token: string,
+  update: (meta: Record<string, unknown>) => Record<string, unknown> | null,
+): Promise<Record<string, unknown> | null> => {
+  const client = requireSupabase();
+  const { data, error } = await client.from('sessions').select('meta').eq('token', token).maybeSingle();
+  if (error) throw new Error(error.message);
+  // No row readable (RLS only lets signed-in users read sessions): never write a blind meta over the real one.
+  if (!data) return null;
+  const next = update((data.meta ?? {}) as Record<string, unknown>);
+  if (!next) return null;
+  const { error: writeError } = await client.from('sessions').update({ meta: next }).eq('token', token);
+  if (writeError) throw new Error(writeError.message);
+  return next;
+};
+
+/** A print job finished: add its copies to the session's printed total (once per job). */
+export const recordPrintedJob = (token: string, jobId: string, copies: number): void => {
+  persistGuard(
+    patchSessionMeta(token, (meta) => {
+      const jobs = { ...((meta.printed_jobs as Record<string, number> | undefined) ?? {}) };
+      if (jobs[jobId] !== undefined) return null;
+      jobs[jobId] = Math.max(1, Math.round(copies) || 1);
+      return { ...meta, printed_jobs: jobs };
+    }),
+  );
+};
+
 /** Session print status values produced by the booth (store/PRINT_QR). */
 export type BoothPrintStatus = 'IDLE' | 'PRINTING' | 'QUEUED' | 'READY_TO_PRINT' | 'SUCCESS' | 'ERROR';
 /** Session upload status values produced by the booth (store/PRINT_QR). */
@@ -107,6 +160,7 @@ export const createSessionRecord = (
   downloadUrl: string,
   flowMode: SessionFlowMode = 'retake',
   voucherId: string | null = null,
+  printCopies: number | null = null,
 ): void => {
   persistGuard(
     (async () => {
@@ -120,7 +174,7 @@ export const createSessionRecord = (
         files: [],
         flow_mode: flowMode,
         ...(voucherId ? { voucher_id: voucherId } : {}),
-        meta: { build: 'persist-v3' },
+        meta: { build: 'persist-v3', ...(printCopies ? { print_copies: printCopies } : {}) },
       });
       // 23505 = token already exists (a retried request that already landed).
       // Harmless: the row is there and the later status patches still apply.

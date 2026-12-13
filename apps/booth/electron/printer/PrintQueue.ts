@@ -211,6 +211,22 @@ export class PrintQueue {
     return { ...job };
   }
 
+  /**
+   * Sets how many prints a job makes (1-10). Allowed until the job is sent to
+   * the printer; a failed/canceled job can be changed before it is retried.
+   */
+  async setCopies(id: string, copies: number): Promise<PrintJob | null> {
+    const job = this.jobs.find((entry) => entry.id === id);
+    if (!job || job.state === 'submitted' || job.state === 'processing' || job.state === 'completed') {
+      return null;
+    }
+    job.copies = Math.min(10, Math.max(1, Math.round(Number(copies)) || 1));
+    job.updatedAt = Date.now();
+    await this.persist();
+    this.emit();
+    return { ...job };
+  }
+
   async cancel(id: string): Promise<void> {
     const job = this.jobs.find((entry) => entry.id === id);
     if (!job) {
