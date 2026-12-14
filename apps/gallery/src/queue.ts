@@ -505,7 +505,7 @@ function showEmailForm(reason) {
     e.preventDefault();
     var email = document.getElementById('email').value.trim();
     var btn = document.getElementById('take');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showEmailForm('invalid_email'); return; }
+    if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) { showEmailForm('invalid_email'); return; }
     btn.disabled = true;
     api('/api/queue/take', 'POST', { email: email, nonce: loadNonce() }).then(function (res) {
       if (res && res.ok) { saveNonce(null); store(TICKET_KEY, res.ticket_id); lastStage = ''; poll(); }
