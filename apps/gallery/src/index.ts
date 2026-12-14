@@ -1,6 +1,7 @@
 import { DEFAULT_BOOTH_APPEARANCE, type BoothTheme } from '@photo-booth/types';
 import { renderGallery } from './gallery';
 import { qrSvgDataUrl } from './qr';
+import { EMAIL_HEADER_PNG_BASE64 } from './emailAssets';
 import { renderQueuePage } from './queue';
 import {
   buildDisplayQr,
@@ -542,6 +543,13 @@ export default {
     if (request.method === 'GET' && (pathname === '/q/display' || pathname === '/q/display/')) {
       return new Response(renderQueueDisplayPage(), {
         headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' },
+      });
+    }
+    // Banner used by the "your turn is near" email (mail clients can't render SVG).
+    if (request.method === 'GET' && pathname === '/assets/email-header.png') {
+      const bytes = Uint8Array.from(atob(EMAIL_HEADER_PNG_BASE64), (c) => c.charCodeAt(0));
+      return new Response(bytes, {
+        headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' },
       });
     }
     // Retired service worker (the queue page no longer uses notifications).

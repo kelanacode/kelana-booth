@@ -1,3 +1,4 @@
+import { nearTurnCopy, renderNearTurnEmail } from './emailTemplate';
 import { qrSvgDataUrl } from './qr';
 
 /**
@@ -134,9 +135,6 @@ export async function buildDisplayQr(env: QueueSecureEnv, origin: string): Promi
   return qr ? { qr, nonce } : null;
 }
 
-const escapeHtml = (text: string): string =>
-  text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
-
 export interface NearTurn {
   id: string;
   number: number;
@@ -148,14 +146,12 @@ export interface NearTurn {
 export async function sendNearTurnEmail(env: QueueSecureEnv, origin: string, guest: NearTurn): Promise<boolean> {
   if (!env.RESEND_API_KEY) return false;
   const from = env.QUEUE_EMAIL_FROM || 'Kelana Photobooth <antrian@send.ruangkelana.com>';
-  const link = `${origin}/q?t=${guest.id}`;
-  const ahead = guest.ahead <= 0 ? 'Kamu berikutnya' : `Tinggal ${guest.ahead} antrian di depanmu`;
-  const html = `<div style="font-family:system-ui,sans-serif;max-width:420px;margin:0 auto;padding:24px">
-<p style="margin:0 0 8px">Nomor antrianmu</p>
-<p style="font-size:56px;font-weight:800;margin:0 0 12px">${guest.number}</p>
-<p style="font-size:18px;margin:0 0 16px"><b>${escapeHtml(ahead)}.</b> Silakan menuju booth sekarang ya.</p>
-<p style="margin:0 0 20px"><a href="${escapeHtml(link)}">Lihat posisi antrianmu</a></p>
-<p style="color:#888;font-size:12px;margin:0">Email ini hanya dikirim sekali untuk antrian ini.</p></div>`;
+  const { html, text } = renderNearTurnEmail({
+    number: guest.number,
+    ahead: guest.ahead,
+    link: `${origin}/q?t=${guest.id}`,
+    headerUrl: `${origin}/assets/email-header.png`,
+  });
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -163,9 +159,9 @@ export async function sendNearTurnEmail(env: QueueSecureEnv, origin: string, gue
       body: JSON.stringify({
         from,
         to: [guest.email],
-        subject: `Giliranmu sebentar lagi · nomor ${guest.number}`,
+        subject: nearTurnCopy(guest.ahead).subject(guest.number),
         html,
-        text: `Nomor antrianmu ${guest.number}. ${ahead}. Silakan menuju booth. ${link}`,
+        text,
       }),
       signal: AbortSignal.timeout(8000),
     });
