@@ -271,7 +271,9 @@ export const PhotoCaptureScreen: React.FC = () => {
           // Full-size DSLR frame: mirrored off the UI thread; the shutter UI
           // stays in its "capturing" state until it is done.
           try {
-            dataUrl = await transformPhotoUrl(dataUrl, 'flip', 1);
+            // 0.95, not 1.0: a camera JPEG re-encoded at 1.0 doubles in size (6 MB -> ~12 MB),
+            // and this is the raw file that is uploaded. 0.95 stays visually lossless (~7 MB).
+            dataUrl = await transformPhotoUrl(dataUrl, 'flip', 0.95);
           } catch (error) {
             console.error('Mirroring the photo failed, keeping it as shot:', error);
           }

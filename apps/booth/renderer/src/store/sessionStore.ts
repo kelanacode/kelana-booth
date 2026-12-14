@@ -391,7 +391,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
       : slot?.attempts[slot.attempts.length - 1];
     if (!slot || !selected?.localPath) return;
     const [localPath, liveFrames] = await Promise.all([
-      transformPhotoUrl(selected.localPath, op, 1, MAX_WORKING_EDGE),
+      transformPhotoUrl(selected.localPath, op, 0.95, MAX_WORKING_EDGE),
       selected.liveFrames ? Promise.all(selected.liveFrames.map((frame) => transformPhotoUrl(frame, op, 0.8))) : undefined,
     ]);
     // Re-read: the guest may have reordered while the image was re-encoding.
