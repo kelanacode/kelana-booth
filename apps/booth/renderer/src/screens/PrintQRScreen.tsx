@@ -37,7 +37,9 @@ export const PrintQRScreen: React.FC = () => {
   const active = useBoothAppearance((state) => state.appearance);
   const { copy, theme } = active;
   const ResultView = active.startScreen.style === 'arcade' ? PixelQrResultView : QrResultView;
-  const isTimedFlow = flowMode === 'timed';
+  // A manual (admin) session always runs the retake flow, whatever the booth is set to.
+  const isManualSession = useSessionStore((state) => state.manualPool !== null);
+  const isTimedFlow = flowMode === 'timed' && !isManualSession;
   // Manual mode queues the print for the operator; the customer never waits on
   // a physical print, so the screen finishes as soon as the upload/QR is ready.
   const manualPrint = printerEnabled && printMode === 'manual';

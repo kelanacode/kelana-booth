@@ -432,7 +432,7 @@ const run = async (job: UploadJob) => {
     if (
       token &&
       baseOk &&
-      useBoothConfig.getState().flowMode === 'timed' &&
+      flowMode === 'timed' &&
       outputs.allPhotos
     ) {
       try {
