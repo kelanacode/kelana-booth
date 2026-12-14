@@ -492,12 +492,12 @@ function showScan(reason) {
 }
 
 function showEmailForm(reason) {
-  var hint = reason === 'invalid_email' ? '<p class="hint">Email belum benar, cek lagi ya.</p>'
+  var hint = reason === 'invalid_email' ? '<p class="hint">Email belum benar. Cek lagi atau kosongkan saja.</p>'
     : reason === 'rate_limited' ? '<p class="hint">Antrian sedang ramai, coba lagi sebentar.</p>'
     : reason === 'error' ? '<p class="hint">Gagal mengambil nomor, coba lagi.</p>' : '';
-  view('<p class="msg">Masukkan emailmu. Kami kabari saat giliranmu tinggal 1\u20132 antrian lagi.</p>' +
+  view('<p class="msg">Mau dikabari lewat email saat giliranmu tinggal 1\u20132 antrian lagi?<br/>Boleh dikosongkan, kamu tetap bisa memantau di halaman ini.</p>' +
     '<form id="emailForm" novalidate>' +
-    '<input id="email" type="email" inputmode="email" autocomplete="email" placeholder="nama@email.com" required ' +
+    '<input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Email (opsional)" ' +
     'style="width:100%;padding:14px 16px;border-radius:14px;border:0;font-size:1rem;margin:0 0 12px"/>' +
     '<button class="btn" id="take" type="submit">Ambil Nomor</button></form>' + hint);
   var form = document.getElementById('emailForm');
@@ -505,7 +505,7 @@ function showEmailForm(reason) {
     e.preventDefault();
     var email = document.getElementById('email').value.trim();
     var btn = document.getElementById('take');
-    if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) { showEmailForm('invalid_email'); return; }
+    if (email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) { showEmailForm('invalid_email'); return; }
     btn.disabled = true;
     api('/api/queue/take', 'POST', { email: email, nonce: loadNonce() }).then(function (res) {
       if (res && res.ok) { saveNonce(null); store(TICKET_KEY, res.ticket_id); lastStage = ''; poll(); }
