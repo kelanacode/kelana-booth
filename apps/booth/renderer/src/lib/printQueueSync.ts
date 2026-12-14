@@ -15,6 +15,7 @@ import {
 import { framedToPrintSheet } from './printSheet';
 import { savedPrinterSettings, useBoothConfig } from '../store/boothConfigStore';
 import { useSessionStore } from '../store/sessionStore';
+import { isSessionJobRunning } from './uploadJob';
 import { IElectronAPIPrintJobState, IElectronAPIPrintQueueSnapshot } from '../global';
 
 /**
@@ -45,7 +46,14 @@ const SESSION_TO_BOOTH_STATUS: Record<SessionPrintStatus, BoothPrintStatus> = {
   error: 'ERROR',
 };
 
+/** How long to wait for a sheet nobody is producing (reprints, a crashed job). */
 const IMAGE_WAIT_MS = 45000;
+/**
+ * Upper bound while the session's own render/upload job is still running: on a
+ * slow booth PC (DSLR photos, GIFs rendering alongside) the print sheet can take
+ * a while, and a poor connection must never be the reason a print is skipped.
+ */
+const IMAGE_WAIT_MAX_MS = 200000;
 
 /**
  * Resolves the framed image for a job and returns it laid out as the print
@@ -53,13 +61,15 @@ const IMAGE_WAIT_MS = 45000;
  * in auto mode it may still be generating, so poll briefly.
  */
 const resolvePrintSheet = async (token: string, name: string): Promise<string> => {
-  const deadline = Date.now() + IMAGE_WAIT_MS;
+  const startedAt = Date.now();
   let lastError = 'No framed image is available for this session.';
   let attempt = 0;
 
   // Latest saved value: Frame top may have just been changed in another window.
   const { frameTopMm, printSize, shift2rMm } = savedPrinterSettings();
-  while (Date.now() < deadline) {
+  for (;;) {
+    const waited = Date.now() - startedAt;
+    if (waited >= IMAGE_WAIT_MAX_MS || (waited >= IMAGE_WAIT_MS && !isSessionJobRunning(token))) break;
     // The lossless print sheet first; once deleted (after a successful print)
     // or never made, the 600 dpi JPEG framed.png is just as good for a reprint.
     const cached = (await getUploadedBlob(token, LOCAL_PRINT_SHEET)) ?? (await getUploadedBlob(token, name));
@@ -72,7 +82,8 @@ const resolvePrintSheet = async (token: string, name: string): Promise<string> =
       const url = sessionFileUrl(token, name);
       if (url) {
         try {
-          const response = await fetch(url);
+          // Bad signal must not hang the whole wait on one request.
+          const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
           if (response.ok) {
             return await framedToPrintSheet(await response.blob(), frameTopMm, printSize, shift2rMm);
           }

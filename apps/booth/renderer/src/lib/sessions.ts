@@ -155,6 +155,38 @@ const persistGuard = (promise: Promise<unknown>): void => {
   promise.catch((error) => console.warn('[sessions] persist skipped:', error));
 };
 
+const insertSessionRow = async (
+  token: string,
+  downloadUrl: string,
+  flowMode: SessionFlowMode,
+  voucherId: string | null,
+  printCopies: number | null,
+  manual?: { manual: true; eventId: string | null },
+): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('sessions').insert({
+    token,
+    created_at: new Date().toISOString(),
+    upload_status: 'uploading',
+    print_status: 'printing',
+    download_url: downloadUrl,
+    files: [],
+    flow_mode: flowMode,
+    ...(voucherId ? { voucher_id: voucherId } : {}),
+    ...(manual?.eventId ? { event_id: manual.eventId } : {}),
+    meta: {
+      build: 'persist-v3',
+      ...(printCopies ? { print_copies: printCopies } : {}),
+      ...(manual ? { manual: true } : {}),
+    },
+  });
+  // 23505 = token already exists (a retried request that already landed).
+  // Harmless: the row is there and the later status patches still apply.
+  if (error && error.code !== '23505') {
+    throw new Error(error.message);
+  }
+};
+
 /** Creates the initial row once a gallery token exists. */
 export const createSessionRecord = (
   token: string,
@@ -164,32 +196,28 @@ export const createSessionRecord = (
   printCopies: number | null = null,
   manual?: { manual: true; eventId: string | null },
 ): void => {
-  persistGuard(
-    (async () => {
-      const client = requireSupabase();
-      const { error } = await client.from('sessions').insert({
-        token,
-        created_at: new Date().toISOString(),
-        upload_status: 'uploading',
-        print_status: 'printing',
-        download_url: downloadUrl,
-        files: [],
-        flow_mode: flowMode,
-        ...(voucherId ? { voucher_id: voucherId } : {}),
-        ...(manual?.eventId ? { event_id: manual.eventId } : {}),
-        meta: {
-          build: 'persist-v3',
-          ...(printCopies ? { print_copies: printCopies } : {}),
-          ...(manual ? { manual: true } : {}),
-        },
-      });
-      // 23505 = token already exists (a retried request that already landed).
-      // Harmless: the row is there and the later status patches still apply.
-      if (error && error.code !== '23505') {
-        throw new Error(error.message);
-      }
-    })(),
-  );
+  persistGuard(insertSessionRow(token, downloadUrl, flowMode, voucherId, printCopies, manual));
+};
+
+/**
+ * Same insert, but awaitable and never throwing. The first insert is fire and
+ * forget: with no signal at that moment the row never exists, and every later
+ * status patch then matches zero rows without an error. Callers re-assert the
+ * row (a duplicate is harmless) before they patch it.
+ */
+export const ensureSessionRecord = async (
+  token: string,
+  downloadUrl: string,
+  flowMode: SessionFlowMode = 'retake',
+  voucherId: string | null = null,
+  printCopies: number | null = null,
+  manual?: { manual: true; eventId: string | null },
+): Promise<void> => {
+  try {
+    await insertSessionRow(token, downloadUrl, flowMode, voucherId, printCopies, manual);
+  } catch (error) {
+    console.warn('[sessions] ensure row skipped:', error);
+  }
 };
 
 /** Patches a subset of fields on the row (never clobbers the ones not given). */

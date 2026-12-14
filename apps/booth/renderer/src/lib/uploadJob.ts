@@ -20,12 +20,14 @@ import { buildOrganizeManifest, uploadOrganizeManifest, buildLiveClips, LIVE_CLI
 import {
   cacheUploadBlob,
   createSessionRecord,
+  ensureSessionRecord,
   listUploadedBlobs,
   LOCAL_PRINT_SHEET,
   pruneUploadCache,
   sessionFileUrl,
   updateSessionRecord,
   SessionFileState,
+  SessionFlowMode,
 } from './sessions';
 
 /**
@@ -47,7 +49,8 @@ import {
  */
 
 const REGISTER_TIMEOUT = 8000;
-const UPLOAD_TIMEOUT = 120000;
+/** Safety net for a whole batch; each file has its own (size-scaled) limit in uploadSessionFile. */
+const UPLOAD_TIMEOUT = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
 const ATTEMPT_DELAY = 2000;
 
@@ -72,6 +75,8 @@ interface UploadJob {
   manual?: boolean;
   /** Event a manual session is filed under. */
   eventId?: string | null;
+  /** Flow the session ran in (kept so its row can be re-created later). */
+  flowMode?: SessionFlowMode;
   /** Per-token statuses accumulated by this job (survives a store reset). */
   fileStates: SessionFileState[];
 }
@@ -85,6 +90,12 @@ interface PendingUploadRecord {
   token: string | null;
   downloadUrl: string | null;
   fileStates: SessionFileState[];
+  /** What the session row needs if it never got created (no signal at the time). */
+  flowMode?: SessionFlowMode;
+  voucherId?: string | null;
+  printCopies?: number | null;
+  manual?: boolean;
+  eventId?: string | null;
 }
 
 const readPendingUploads = (): PendingUploadRecord[] => {
@@ -112,6 +123,11 @@ const upsertPendingUpload = (job: UploadJob): void => {
     token: job.token,
     downloadUrl: job.downloadUrl,
     fileStates: job.fileStates,
+    flowMode: job.flowMode,
+    voucherId: job.voucherId ?? null,
+    printCopies: job.printCopies ?? null,
+    manual: job.manual,
+    eventId: job.eventId ?? null,
   });
   writePendingUploads(records);
 };
@@ -126,9 +142,26 @@ export const dropPendingUploads = (tokens: string[]): void => {
   writePendingUploads(readPendingUploads().filter((record) => !(record.token && drop.has(record.token))));
 };
 
-const resumedTokens = new Set<string>();
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** True while this session's render/upload job is alive in this window. */
+export const isSessionJobRunning = (token: string): boolean =>
+  [...runningJobs.values()].some((job) => job.token === token);
+
+/** Re-asserts the session row (it may never have been created without signal), then patches it. */
+const syncSessionRow = (job: UploadJob, patch: Parameters<typeof updateSessionRecord>[1]): void => {
+  const { token } = job;
+  if (!token) return;
+  void ensureSessionRecord(
+    token,
+    job.downloadUrl ?? (GALLERY_URL ? `${GALLERY_URL}/p/${token}` : ''),
+    job.flowMode ?? 'retake',
+    job.voucherId ?? null,
+    job.printCopies ?? null,
+    job.manual ? { manual: true, eventId: job.eventId ?? null } : undefined,
+  ).then(() => updateSessionRecord(token, patch));
+};
 
 const stillCurrentToken = (token: string) => useSessionStore.getState().sessionToken === token;
 const stillCurrentSession = (sessionId: string) => useSessionStore.getState().sessionId === sessionId;
@@ -137,7 +170,7 @@ const finishWith = (job: UploadJob, status: 'success' | 'error') => {
   const { token, fileStates, downloadUrl } = job;
   if (!token) return;
   upsertPendingUpload(job);
-  updateSessionRecord(token, {
+  syncSessionRow(job, {
     upload_status: status,
     download_url: downloadUrl ?? undefined,
     files: fileStates,
@@ -230,6 +263,7 @@ const run = async (job: UploadJob) => {
     // Token (and therefore the QR URL) is generated client-side and published to
     // the store in this same tick, so the QR is never delayed by background work.
     const flowMode = job.manual ? 'retake' : useBoothConfig.getState().flowMode;
+    job.flowMode = flowMode;
     if (!job.token) {
       const token = generateSessionToken();
       job.token = token;
@@ -269,14 +303,15 @@ const run = async (job: UploadJob) => {
         job.manual ? { manual: true, eventId: job.eventId ?? null } : undefined,
       );
     }
-    try {
-      if (token) {
-        await withTimeout(registerGallerySession(endpoint, token), REGISTER_TIMEOUT, 'Reserving gallery session');
-      }
-    } catch (error) {
-      // Not fatal — uploadBatch re-registers idempotently before each attempt.
-      console.error('Session register failed:', error);
-    }
+    // Reserved in the background: rendering and caching never wait on the
+    // network (an 8 s register timeout used to sit in front of every render).
+    // Not fatal either way — uploadBatch re-registers idempotently per attempt.
+    const registered: Promise<void> = token
+      ? withTimeout(registerGallerySession(endpoint, token), REGISTER_TIMEOUT, 'Reserving gallery session').then(
+          () => undefined,
+          (error) => console.error('Session register failed:', error),
+        )
+      : Promise.resolve();
 
     // Prepare + CACHE every file BEFORE the first byte leaves the device. The
     // IndexedDB mirror is committed (awaited) before any upload starts, so a
@@ -391,33 +426,34 @@ const run = async (job: UploadJob) => {
       }
     })();
 
-    const [framedResult, photoFiles, framedLiveResult, gifResultResolved, clipsResult] = await Promise.all([
-      framed,
-      photos,
-      framedLive,
-      gifResult,
-      liveClips,
-    ]);
+    // The raw photos exist at once: make them durable and resumable FIRST, so a
+    // crash, a restart or a dead connection mid-render can no longer leave the
+    // session empty. Heavier outputs follow as they finish.
+    const photoFiles = await photos;
+    await Promise.all(cacheWrites.splice(0));
+    upsertPendingUpload(job);
+
+    const [framedResult, clipsResult] = await Promise.all([framed, liveClips]);
     const baseFiles = [
       ...(framedResult ? [framedResult] : []),
       ...photoFiles,
       ...(clipsResult ? [clipsResult] : []),
     ];
 
-    // All blobs are now durable in IndexedDB — nothing above has been sent yet.
-    await Promise.all(cacheWrites);
-
-    // Record the resumable work only now that the blobs it depends on are
-    // committed, so a reload can always rebuild every file.
+    // Every base blob is durable in IndexedDB before its first byte is sent.
+    await Promise.all(cacheWrites.splice(0));
     upsertPendingUpload(job);
 
-    // Upload the base files first, then fold the animated results (framed
-    // "live photo" + plain GIF) in when they are ready — one job owns the whole
-    // flow, no cross-effect coordination.
+    // Upload the base files now; the GIF and live photo are still rendering
+    // meanwhile and no longer hold the photos back.
+    await registered;
     let baseOk = false;
     if (baseFiles.length > 0) {
       baseOk = await uploadBatch(job, baseFiles);
     }
+
+    const [framedLiveResult, gifResultResolved] = await Promise.all([framedLive, gifResult]);
+    await Promise.all(cacheWrites.splice(0));
     const animatedFiles = [framedLiveResult, gifResultResolved].flatMap((result) =>
       result ? [result] : [],
     );
@@ -493,45 +529,80 @@ const maybeStart = () => {
  * session row is patched through finishWith so the admin sees success even
  * though the process the customer was looking at is long gone.
  */
+/** Per-token backoff for retries after a failed attempt (poor or no signal). */
+const RETRY_MIN_MS = 15 * 1000;
+const RETRY_MAX_MS = 5 * 60 * 1000;
+const retryState = new Map<string, { nextAt: number; delay: number }>();
+let resumeRunning = false;
+
+/**
+ * Pushes whatever a session still has cached locally. Runs at startup, then
+ * every RETRY_CHECK_MS and when the connection comes back, so a session whose
+ * upload failed (no signal) is finished later without anyone touching the
+ * booth. Sessions whose own job is still running are left alone.
+ */
 const resumePendingUploads = async () => {
-  if (!GALLERY_URL) return;
-  const records = readPendingUploads();
-  for (const record of records) {
-    const { sessionId, token, downloadUrl, fileStates } = record;
-    if (!token || resumedTokens.has(token)) continue;
-    if (stillCurrentToken(token)) continue;
-    resumedTokens.add(token);
+  if (!GALLERY_URL || resumeRunning) return;
+  resumeRunning = true;
+  try {
+    for (const record of readPendingUploads()) {
+      const { sessionId, token, downloadUrl, fileStates } = record;
+      if (!token || isSessionJobRunning(token)) continue;
+      const retry = retryState.get(token);
+      if (retry && Date.now() < retry.nextAt) continue;
 
-    const cached = await listUploadedBlobs(token);
-    const files = cached
-      .filter(({ name }) => !fileStates.some((state) => state.name === name && state.uploaded))
-      .map(({ name, blob }) => ({ blob, name }));
-    if (files.length === 0) {
-      dropPendingUpload(token);
-      continue;
-    }
+      const cached = await listUploadedBlobs(token);
+      const files = cached
+        .filter(({ name }) => !fileStates.some((state) => state.name === name && state.uploaded))
+        .map(({ name, blob }) => ({ blob, name }));
 
-    const job: UploadJob = {
-      sessionId,
-      token,
-      downloadUrl,
-      frame: null,
-      photoSlots: [],
-      filterId: null,
-      fileStates: [...fileStates],
-    };
-    runningJobs.set(sessionId, job);
-    try {
-      const ok = await uploadBatch(job, files);
-      finishWith(job, ok ? 'success' : 'error');
-    } catch (error) {
-      console.error('Resumed upload failed:', error);
-      finishWith(job, 'error');
-    } finally {
-      runningJobs.delete(sessionId);
+      const job: UploadJob = {
+        sessionId,
+        token,
+        downloadUrl,
+        frame: null,
+        photoSlots: [],
+        filterId: null,
+        fileStates: [...fileStates],
+        flowMode: record.flowMode,
+        voucherId: record.voucherId ?? null,
+        printCopies: record.printCopies ?? null,
+        manual: record.manual,
+        eventId: record.eventId ?? null,
+      };
+      if (files.length === 0) {
+        // Everything recorded as uploaded: only the final status patch may be
+        // missing. With nothing recorded there is nothing to claim or retry
+        // (the local copies are gone), so just drop the record.
+        if (fileStates.length > 0 && fileStates.every((state) => state.uploaded)) finishWith(job, 'success');
+        else dropPendingUpload(token);
+        retryState.delete(token);
+        continue;
+      }
+
+      runningJobs.set(sessionId, job);
+      try {
+        const ok = await uploadBatch(job, files);
+        finishWith(job, ok ? 'success' : 'error');
+        if (ok) {
+          retryState.delete(token);
+        } else {
+          const delay = Math.min(RETRY_MAX_MS, (retry?.delay ?? RETRY_MIN_MS / 2) * 2);
+          retryState.set(token, { nextAt: Date.now() + delay, delay });
+        }
+      } catch (error) {
+        console.error('Resumed upload failed:', error);
+        finishWith(job, 'error');
+      } finally {
+        runningJobs.delete(sessionId);
+      }
     }
+  } finally {
+    resumeRunning = false;
   }
 };
+
+const RETRY_CHECK_MS = 20 * 1000;
 
 /** Local copies of finished uploads are kept this long (for admin re-upload / reprint). */
 const UPLOAD_CACHE_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
@@ -558,4 +629,10 @@ export const startUploadWatcher = () => {
   maybeStart();
   void resumePendingUploads().finally(() => void pruneOldUploads());
   setInterval(() => void pruneOldUploads(), UPLOAD_CACHE_SWEEP_MS);
+  setInterval(() => void resumePendingUploads(), RETRY_CHECK_MS);
+  // The connection is back: retry right away instead of waiting out the backoff.
+  window.addEventListener('online', () => {
+    retryState.clear();
+    void resumePendingUploads();
+  });
 };

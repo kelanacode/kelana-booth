@@ -83,17 +83,27 @@ const UPLOAD_CONCURRENCY = 2;
  * Pushes a single file as its own request so one failure never re-uploads the
  * whole session. The Worker streams the raw body straight into R2.
  */
+/**
+ * A file's own time limit: a minute plus ~1 s per 50 KB, so a 10 MB DSLR raw
+ * on a weak connection gets minutes, not the seconds a whole batch used to.
+ */
+export const uploadTimeoutFor = (bytes: number): number => 60000 + Math.ceil(bytes / 50000) * 1000;
+
 export async function uploadSessionFile(
   file: SessionUploadFile,
   endpoint: string,
   token: string,
 ): Promise<SessionUploadFileResult> {
   const name = encodeURIComponent(file.name);
+  // Aborting (unlike abandoning the promise) stops a stalled request from
+  // landing later on top of its own retry.
+  const signal = AbortSignal.timeout(uploadTimeoutFor(file.blob.size));
   try {
     let response = await fetch(`${endpoint}/api/sessions/${token}/files/${name}`, {
       method: 'POST',
       headers: { 'content-type': file.blob.type || 'application/octet-stream' },
       body: file.blob,
+      signal,
     });
 
     // Older Worker deployments only expose the multipart append route; fall
@@ -105,6 +115,7 @@ export async function uploadSessionFile(
       response = await fetch(`${endpoint}/api/sessions/${token}/files`, {
         method: 'POST',
         body: form,
+        signal,
       });
     }
 

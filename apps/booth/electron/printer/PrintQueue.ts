@@ -327,6 +327,11 @@ export class PrintQueue {
       this.poll(job);
     } finally {
       this.processing = false;
+      // A failure inside process() (image never ready, CUPS rejected the job)
+      // calls pump() while `processing` is still set, so it returned at once and
+      // the next waiting guest stayed pending until yet another guest arrived.
+      // With a job in flight pump() is a no-op, so this is always safe.
+      void this.pump();
     }
   }
 

@@ -69,7 +69,7 @@ const requestImage = (job: PrintJob): Promise<string> =>
     const timer = setTimeout(() => {
       pendingImages.delete(job.id);
       reject(new Error('Timed out waiting for the framed image.'));
-    }, 60000);
+    }, 240000);
     pendingImages.set(job.id, { resolve, reject, timer });
     mainWindow.webContents.send('printer:resolve-image', {
       jobId: job.id,
