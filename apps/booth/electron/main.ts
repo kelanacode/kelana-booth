@@ -196,8 +196,7 @@ const ADMIN_SHORTCUT = 'CommandOrControl+Shift+A';
  * The admin dashboard in its own window, next to the booth. The booth window
  * stays the one that owns uploads/printing; this window is just the UI, so
  * closing it never touches the running booth. If it was closed by accident,
- * open it again with Ctrl+Shift+A, or File > Buka Panel Admin, without
- * restarting the app. Opens automatically in development.
+ * open it again with Ctrl+Shift+A without restarting the app. Opens automatically in development.
  */
 function createAdminWindow() {
   if (adminWindow && !adminWindow.isDestroyed()) {
@@ -231,21 +230,26 @@ function createAdminWindow() {
   });
 }
 
-/** Ctrl+Shift+A (in the booth window) and File > Buka Panel Admin reopen the admin window. */
+/**
+ * Ctrl+Shift+A reopens the admin window. No menu bar in any window, not even
+ * on Alt (also under `pnpm dev`, which is how the booth runs on site); set
+ * BOOTH_DEVTOOLS=1 to keep Electron's default menu for debugging.
+ * Must run before the first window is created, so every window gets the key.
+ */
 function setupAdminAccess() {
-  const template: Electron.MenuItemConstructorOptions[] = [
-    {
-      label: 'File',
-      submenu: [
-        { label: 'Buka Panel Admin', accelerator: ADMIN_SHORTCUT, click: () => createAdminWindow() },
-        { type: 'separator' },
-        { role: 'quit', label: 'Keluar' },
-      ],
-    },
-    { role: 'editMenu' },
-    { role: 'viewMenu' },
-  ];
-  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+  if (process.env.BOOTH_DEVTOOLS !== '1') {
+    Menu.setApplicationMenu(null);
+  }
+
+  // Works in every Kelana window (booth and admin), with or without a menu.
+  app.on('web-contents-created', (_event, contents) => {
+    contents.on('before-input-event', (event, input) => {
+      if (input.type === 'keyDown' && input.control && input.shift && !input.alt && input.key.toLowerCase() === 'a') {
+        event.preventDefault();
+        createAdminWindow();
+      }
+    });
+  });
 
   // Also works while no Kelana window has focus (not every Linux desktop allows it).
   try {
@@ -395,8 +399,8 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
     callback(permission === 'media');
   });
-  createWindow();
   setupAdminAccess();
+  createWindow();
   if (process.env.NODE_ENV === 'development') {
     createAdminWindow();
   }
