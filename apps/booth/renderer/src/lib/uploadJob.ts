@@ -68,6 +68,10 @@ interface UploadJob {
   gifAdjust?: GifAdjust | null;
   /** Photos as captured (before Organize): the GIF's source. */
   originalPhotos?: string[];
+  /** Admin-made session (photos picked from a gallery): always the plain flow. */
+  manual?: boolean;
+  /** Event a manual session is filed under. */
+  eventId?: string | null;
   /** Per-token statuses accumulated by this job (survives a store reset). */
   fileStates: SessionFileState[];
 }
@@ -225,7 +229,7 @@ const run = async (job: UploadJob) => {
   try {
     // Token (and therefore the QR URL) is generated client-side and published to
     // the store in this same tick, so the QR is never delayed by background work.
-    const flowMode = useBoothConfig.getState().flowMode;
+    const flowMode = job.manual ? 'retake' : useBoothConfig.getState().flowMode;
     if (!job.token) {
       const token = generateSessionToken();
       job.token = token;
@@ -256,7 +260,14 @@ const run = async (job: UploadJob) => {
     // idempotently before each attempt, so a transient network failure here
     // never hides the session from the dashboard.
     if (token) {
-      createSessionRecord(token, job.downloadUrl ?? `${endpoint}/p/${token}`, flowMode, job.voucherId ?? null, job.printCopies ?? null);
+      createSessionRecord(
+        token,
+        job.downloadUrl ?? `${endpoint}/p/${token}`,
+        flowMode,
+        job.voucherId ?? null,
+        job.printCopies ?? null,
+        job.manual ? { manual: true, eventId: job.eventId ?? null } : undefined,
+      );
     }
     try {
       if (token) {
@@ -462,6 +473,8 @@ const maybeStart = () => {
     gifFrameUrl: store.gifFrame?.url ?? null,
     gifAdjust: store.gifAdjust,
     originalPhotos: store.originalPhotos,
+    manual: store.manualPool !== null,
+    eventId: store.manualEventId,
     fileStates: [...(store.sessionFilesByToken[store.sessionToken ?? ''] ?? [])],
   };
   runningJobs.set(sessionId, job);

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal } from './Modal';
 import { IconPlus, IconUpload } from './AdminIcons';
 import { createManualSession, type ManualSessionResult } from '../../lib/sessions';
+import { MANUAL_MAX_PHOTOS, startManualFromFiles } from '../../lib/manualSession';
 import type { BoothEvent } from '../../lib/events';
 import { generateQrDataUrl } from '../../utils/qr';
 
@@ -159,7 +160,8 @@ export const ManualSessionModal: React.FC<ManualSessionModalProps> = ({
       ) : (
         <div className="grid gap-4">
           <p className="text-sm text-white/60">
-            Pilih foto dari galeri HP atau folder PC. Sesi dibuat tanpa booth dan muncul di daftar sesi.
+            Pilih foto dari galeri HP atau folder PC, lalu lanjut seperti di booth: pilih frame, atur foto, pilih filter
+            dan GIF. Foto pertama masuk ke slot pertama (maksimal {MANUAL_MAX_PHOTOS} foto).
           </p>
 
           <input
@@ -247,11 +249,22 @@ export const ManualSessionModal: React.FC<ManualSessionModalProps> = ({
           <button
             type="button"
             disabled={busy || files.length === 0}
-            onClick={() => void submit()}
+            onClick={() => {
+              startManualFromFiles(files, eventId || null);
+              onClose();
+            }}
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-pbx-ui-hi px-5 py-3 text-sm font-bold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong disabled:opacity-50"
           >
+            Lanjut: pilih frame{files.length > 0 ? ` (${files.length} foto)` : ''}
+          </button>
+          <button
+            type="button"
+            disabled={busy || files.length === 0}
+            onClick={() => void submit()}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-white/80 transition hover:bg-white/10 disabled:opacity-50"
+          >
             <IconUpload className="h-4 w-4" />
-            {busy ? 'Mengunggah…' : `Buat sesi${files.length > 0 ? ` (${files.length} foto)` : ''}`}
+            {busy ? 'Mengunggah…' : 'Unggah saja, tanpa frame'}
           </button>
         </div>
       )}

@@ -7,6 +7,7 @@ import { EventGalleryScreen } from './screens/EventGalleryScreen';
 import { BoothHomeButton } from './components/booth/BoothHomeButton';
 import { useBoothConfig } from './store/boothConfigStore';
 import { useRemoteBridge } from './lib/remoteControl';
+import { resetSessionAndReturn } from './lib/manualSession';
 import {
   ContextBumperScreen,
   UnlockScreen,
@@ -63,11 +64,10 @@ function App() {
     path: window.location.pathname,
     hash: window.location.hash,
   }));
-  const { currentScreen, sessionId, startNewSession, resetSession } = useSessionStore((state) => ({
+  const { currentScreen, sessionId, startNewSession } = useSessionStore((state) => ({
     currentScreen: state.currentScreen,
     sessionId: state.sessionId,
     startNewSession: state.startNewSession,
-    resetSession: state.resetSession,
   }));
   useRemoteBridge();
   const isFrameFitterRoute = isFrameFitterPath(route.path, route.hash);
@@ -191,7 +191,7 @@ function App() {
     >
       <main className="mx-auto w-full max-w-[1200px]">{renderScreen()}</main>
       {currentScreen !== 'CONTEXT_BUMPER' && (
-        <BoothHomeButton theme={appearance.theme} onReset={resetSession} showButton={showHomeButton} />
+        <BoothHomeButton theme={appearance.theme} onReset={resetSessionAndReturn} showButton={showHomeButton} />
       )}
     </div>
   );

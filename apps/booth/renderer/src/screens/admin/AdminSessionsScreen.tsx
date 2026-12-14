@@ -25,6 +25,7 @@ import { BoothOutputSettings, savedPrinterSettings, useBoothConfig } from '../..
 import { ConfirmModal } from '../../components/admin/Modal';
 import { PrintSessionModal } from '../../components/admin/PrintSessionModal';
 import { ManualSessionModal } from '../../components/admin/ManualSessionModal';
+import { redoablePhotoNames, redoSessionFrame } from '../../lib/manualSession';
 import { SkeletonCard } from '../../components/admin/Skeleton';
 import { EventsManager } from '../../components/admin/EventsManager';
 import { PlannedSessions } from '../../components/admin/PlannedSessions';
@@ -276,6 +277,8 @@ interface SessionCardProps {
   onReupload: () => void;
   /** Opens the print confirmation; absent when the session cannot be printed here. */
   onPrint?: () => void;
+  /** Redo the frame with this session's own photos; absent when it has none. */
+  onChangeFrame?: () => void;
 }
 
 type SessionsView = 'gallery' | 'list';
@@ -299,6 +302,7 @@ const SessionRow: React.FC<SessionCardProps> = ({
   onOpen,
   onReupload,
   onPrint,
+  onChangeFrame,
 }) => {
   const preview = sessionPreviewUrl(session);
   const isFramed = session.files.some((file) => file.name === 'framed.png' && file.uploaded);
@@ -388,6 +392,16 @@ const SessionRow: React.FC<SessionCardProps> = ({
               {link.pending ? <IconPencil className="h-4 w-4" /> : <IconQr className="h-4 w-4" />}
             </a>
           )}
+          {onChangeFrame && (
+            <button
+              onClick={onChangeFrame}
+              title="Ubah frame"
+              aria-label="Ubah frame sesi"
+              className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+            >
+              <IconImage className="h-4 w-4" />
+            </button>
+          )}
           {onPrint && (
             <button
               onClick={onPrint}
@@ -468,6 +482,7 @@ const SessionCard: React.FC<SessionCardProps> = ({
   onOpen,
   onReupload,
   onPrint,
+  onChangeFrame,
 }) => {
   const preview = sessionPreviewUrl(session);
   const isFramed = session.files.some((file) => file.name === 'framed.png' && file.uploaded);
@@ -513,6 +528,16 @@ const SessionCard: React.FC<SessionCardProps> = ({
             >
               {link.pending ? <IconPencil className="h-5 w-5" /> : <IconQr className="h-5 w-5" />}
             </a>
+          )}
+          {onChangeFrame && (
+            <button
+              onClick={onChangeFrame}
+              title="Ubah frame"
+              aria-label="Ubah frame sesi"
+              className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30"
+            >
+              <IconImage className="h-5 w-5" />
+            </button>
           )}
           {onPrint && (
             <button
@@ -786,6 +811,21 @@ export const AdminSessionsScreen: React.FC = () => {
           // A manual print is its own run: always starts at 1, never from earlier prints.
           setPrintCopies(1);
           setPrintTarget(session);
+        }
+      : undefined;
+
+  /** Ubah frame: the session's own photos go through the booth's frame / arrange / effects screens again. */
+  const changeFrameHandler = (session: SessionRecord) =>
+    redoablePhotoNames(session).length > 0
+      ? () => {
+          setNotice('Memuat foto sesi…');
+          setError(null);
+          redoSessionFrame(session)
+            .then(() => setNotice(null))
+            .catch((err) => {
+              setNotice(null);
+              setError(err instanceof Error ? err.message : 'Gagal membuka sesi.');
+            });
         }
       : undefined;
 
@@ -1329,6 +1369,7 @@ export const AdminSessionsScreen: React.FC = () => {
                   onOpen={() => setResultsToken(session.token)}
                   onReupload={() => handleReupload(session)}
                   onPrint={printHandler(session)}
+                  onChangeFrame={changeFrameHandler(session)}
                 />
               ))}
             </div>
@@ -1358,6 +1399,7 @@ export const AdminSessionsScreen: React.FC = () => {
                       onOpen={() => setResultsToken(session.token)}
                       onReupload={() => handleReupload(session)}
                       onPrint={printHandler(session)}
+                      onChangeFrame={changeFrameHandler(session)}
                     />
                   ))}
                 </tbody>

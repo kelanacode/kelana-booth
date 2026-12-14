@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSessionStore } from '../store/sessionStore';
 import { useBoothAppearance } from '../store/appearanceStore';
 import { useGlobalBoothSettings } from '../lib/boothSettings';
+import { resetSessionAndReturn } from '../lib/manualSession';
 import { updateSessionRecord } from '../lib/sessions';
 import CompleteView from '../components/booth/CompleteView';
 import ConsentView from '../components/booth/ConsentView';
@@ -12,7 +13,7 @@ const AUTO_RESET_SECONDS = 8;
 const CONSENT_TIMEOUT_SECONDS = 30;
 
 export const CompleteScreen: React.FC = () => {
-  const resetSession = useSessionStore((state) => state.resetSession);
+  const resetSession = resetSessionAndReturn;
   const sessionToken = useSessionStore((state) => state.sessionToken);
   const { copy, theme } = useBoothAppearance((state) => state.appearance);
   // Asked only when the admin switched it on and the session has a record to

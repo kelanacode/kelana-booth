@@ -58,6 +58,14 @@ export interface SessionStore {
   /** Frame that queued guest picked on their phone; skips frame selection. */
   queueFrameId: string | null;
   /**
+   * Manual session (admin): the photos picked from a gallery instead of shot at
+   * the booth. Null for a normal session. The frame picked fills the slots from
+   * this pool, then the session runs the same arrange / effects / upload steps.
+   */
+  manualPool: string[] | null;
+  /** Event a manual session is filed under (null = none). */
+  manualEventId: string | null;
+  /**
    * The photos exactly as captured (selected shot per slot, capture order),
    * taken before Organize rotates / mirrors / reorders them. The GIF uses these.
    */
@@ -93,6 +101,12 @@ export interface SessionStore {
   confirmPayment: () => void;
   /** Start-screen tap: straight in when the booth is open, else the unlock screen. */
   requestStart: () => void;
+  /**
+   * Admin: runs a session from photos that already exist (picked from a phone's
+   * gallery, or an old session's photos with `token` set to redo its frame).
+   * Starts at frame selection; no camera step.
+   */
+  startManualSession: (photoUrls: string[], options?: { token?: string | null; eventId?: string | null }) => void;
   /** Start-screen tap while the queue has a guest in line: serve that ticket. */
   startForQueueTicket: (ticketId: string, frameId: string | null, queueNumber?: number) => void;
   /** Session unlocked: a queued guest with a frame goes straight to shooting, else the tutorial. */
@@ -157,6 +171,38 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   printJobId: null,
   sessionToken: null,
   sessionFilesByToken: {},
+  manualPool: null,
+  manualEventId: null,
+
+  startManualSession: (photoUrls, options = {}) => {
+    const token = options.token ?? null;
+    set({
+      sessionId: 'session_' + Math.random().toString(36).substring(2, 11),
+      frame: null,
+      filterId: null,
+      currentPhotoSlot: 1,
+      photoSlots: [],
+      paymentConfirmed: true,
+      voucherId: null,
+      queueTicketNumber: null,
+      queueTicketId: null,
+      queueFrameId: null,
+      originalPhotos: [],
+      gifFrame: null,
+      gifAdjust: null,
+      printStatus: 'IDLE',
+      uploadStatus: 'IDLE',
+      downloadUrl: token && GALLERY_URL ? `${GALLERY_URL}/p/${token}` : null,
+      printManagedByQueue: false,
+      printJobId: null,
+      printCopies: savedPrinterSettings().copies || 1,
+      sessionToken: token,
+      sessionFilesByToken: {},
+      manualPool: photoUrls,
+      manualEventId: options.eventId ?? null,
+      currentScreen: 'SELECT_FRAME',
+    });
+  },
 
   startNewSession: () => {
     const randomId = 'session_' + Math.random().toString(36).substring(2, 11);
@@ -181,6 +227,8 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
       printJobId: null,
       sessionToken: null,
       sessionFilesByToken: {},
+      manualPool: null,
+      manualEventId: null,
       currentScreen: 'CONTEXT_BUMPER',
     });
   },
@@ -236,6 +284,28 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     const config = useBoothConfig.getState();
     const flowMode = config.flowMode;
     const maxAttempts = Math.max(1, config.flow.maxAttempts);
+
+    // Manual session: the slots are filled from the picked photos (in the order
+    // they were picked, repeating them when there are fewer photos than slots),
+    // then straight to arranging. There is nothing to capture.
+    const pool = get().manualPool;
+    if (pool && pool.length > 0) {
+      const count = Math.max(1, Math.floor(frame.photoSlots ?? 3));
+      const manualSlots: PhotoSlotState[] = Array.from({ length: count }, (_, i) => ({
+        slotNumber: i + 1,
+        maxAttempts,
+        selectedAttempt: 1,
+        attempts: [{ attemptNumber: 1, localPath: pool[i % pool.length], status: 'SELECTED' as const }],
+      }));
+      set({
+        frame,
+        photoSlots: manualSlots,
+        currentPhotoSlot: 1,
+        originalPhotos: getSelectedPhotoUrls(manualSlots).filter((url): url is string => Boolean(url)),
+        currentScreen: 'ARRANGE',
+      });
+      return;
+    }
 
     if (flowMode === 'timed') {
       // Timed flow: one virtual slot holding every capture taken during the
@@ -453,7 +523,10 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   },
 
   startPrinting: () => {
-    const { printer, outputs, flowMode } = useBoothConfig.getState();
+    const config = useBoothConfig.getState();
+    const { printer, outputs } = config;
+    // A manual session is never the timed flow, whatever the booth is set to.
+    const flowMode = get().manualPool ? 'retake' : config.flowMode;
     const api = window.electronAPI?.printer;
     // Flow 2 (timed) has no booth-side print: the customer arranges the frame
     // on the /organize/:token page and the booth LISTENER regenerates + uploads
@@ -485,6 +558,10 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
 
     if (queueReady) {
       get()._syncSessionRow();
+      // A session that already has its token (redoing an old session's frame)
+      // never passes through the upload job's "token made" step, so queue the print here.
+      const presetToken = get().sessionToken;
+      if (presetToken) get().setSessionToken(presetToken);
       return;
     }
 

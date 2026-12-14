@@ -162,6 +162,7 @@ export const createSessionRecord = (
   flowMode: SessionFlowMode = 'retake',
   voucherId: string | null = null,
   printCopies: number | null = null,
+  manual?: { manual: true; eventId: string | null },
 ): void => {
   persistGuard(
     (async () => {
@@ -175,7 +176,12 @@ export const createSessionRecord = (
         files: [],
         flow_mode: flowMode,
         ...(voucherId ? { voucher_id: voucherId } : {}),
-        meta: { build: 'persist-v3', ...(printCopies ? { print_copies: printCopies } : {}) },
+        ...(manual?.eventId ? { event_id: manual.eventId } : {}),
+        meta: {
+          build: 'persist-v3',
+          ...(printCopies ? { print_copies: printCopies } : {}),
+          ...(manual ? { manual: true } : {}),
+        },
       });
       // 23505 = token already exists (a retried request that already landed).
       // Harmless: the row is there and the later status patches still apply.
