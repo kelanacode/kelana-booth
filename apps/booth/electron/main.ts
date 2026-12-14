@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, session } from 'electron';
+import { app, BrowserWindow, globalShortcut, ipcMain, Menu, session } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
 import { GphotoCameraService } from './camera/GphotoCameraService';
@@ -189,13 +189,20 @@ function createWindow() {
   });
 }
 
+/** Shortcut that opens (or brings back) the admin panel window. */
+const ADMIN_SHORTCUT = 'CommandOrControl+Shift+A';
+
 /**
- * Dev-only convenience: opens the admin dashboard in its own window so the
- * booth flow and the admin console can be seen side by side. The booth window
- * remains the one that owns uploads/printing; this window is just the UI.
+ * The admin dashboard in its own window, next to the booth. The booth window
+ * stays the one that owns uploads/printing; this window is just the UI, so
+ * closing it never touches the running booth. If it was closed by accident,
+ * open it again with Ctrl+Shift+A, or File > Buka Panel Admin, without
+ * restarting the app. Opens automatically in development.
  */
 function createAdminWindow() {
-  if (adminWindow) {
+  if (adminWindow && !adminWindow.isDestroyed()) {
+    if (adminWindow.isMinimized()) adminWindow.restore();
+    adminWindow.show();
     adminWindow.focus();
     return;
   }
@@ -214,9 +221,44 @@ function createAdminWindow() {
     autoHideMenuBar: true,
   });
 
-  adminWindow.loadURL(`http://localhost:${rendererPort}/#/admin`);
+  if (process.env.NODE_ENV === 'development') {
+    adminWindow.loadURL(`http://localhost:${rendererPort}/#/admin`);
+  } else {
+    adminWindow.loadFile(path.join(__dirname, '../renderer/index.html'), { hash: '/admin' });
+  }
   adminWindow.on('closed', () => {
     adminWindow = null;
+  });
+}
+
+/** Ctrl+Shift+A (in the booth window) and File > Buka Panel Admin reopen the admin window. */
+function setupAdminAccess() {
+  const template: Electron.MenuItemConstructorOptions[] = [
+    {
+      label: 'File',
+      submenu: [
+        { label: 'Buka Panel Admin', accelerator: ADMIN_SHORTCUT, click: () => createAdminWindow() },
+        { type: 'separator' },
+        { role: 'quit', label: 'Keluar' },
+      ],
+    },
+    { role: 'editMenu' },
+    { role: 'viewMenu' },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+
+  // Also works while no Kelana window has focus (not every Linux desktop allows it).
+  try {
+    if (!globalShortcut.register(ADMIN_SHORTCUT, () => createAdminWindow())) {
+      console.warn(`[electron] Could not register ${ADMIN_SHORTCUT} as a global shortcut.`);
+    }
+  } catch (error) {
+    console.warn('[electron] Global shortcut unavailable:', error);
+  }
+
+  ipcMain.handle('window:open-admin', () => {
+    createAdminWindow();
+    return true;
   });
 }
 
@@ -354,6 +396,7 @@ app.whenReady().then(() => {
     callback(permission === 'media');
   });
   createWindow();
+  setupAdminAccess();
   if (process.env.NODE_ENV === 'development') {
     createAdminWindow();
   }
@@ -372,6 +415,7 @@ app.on('activate', () => {
 });
 
 app.on('will-quit', () => {
+  globalShortcut.unregisterAll();
   remoteServer?.stop();
   mjpegServer.stop();
   printQueue?.dispose();
