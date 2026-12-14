@@ -1,5 +1,6 @@
 import { requireSupabase } from './supabase';
 import { GALLERY_URL } from '../config';
+import { deleteGallerySession, generateSessionToken, registerGallerySession, uploadSessionFile } from '../utils/sessionUpload';
 
 /**
  * Persisted session records (public.sessions) + a small IndexedDB blob cache.
@@ -245,6 +246,89 @@ export const sessionFileUrl = (token: string, name: string): string | null =>
 
 export const sessionGalleryUrl = (token: string): string | null =>
   GALLERY_URL ? `${GALLERY_URL}/p/${token}` : null;
+
+// --- Manual session (admin uploads the photos itself) -------------------------
+
+export interface ManualSessionResult {
+  token: string;
+  galleryUrl: string;
+  uploaded: number;
+  /** Names of files that did not make it (kept in the local cache for "reupload"). */
+  failed: string[];
+}
+
+const MANUAL_EXT = /\.(jpe?g|png|gif|webp|mp4)$/i;
+
+/** `foto-01.jpg`: short, safe names whatever the phone called its files. */
+const manualFileName = (file: File, index: number): string => {
+  const fromName = file.name.match(MANUAL_EXT)?.[1]?.toLowerCase();
+  const fromType = file.type.startsWith('image/') || file.type === 'video/mp4' ? file.type.split('/')[1] : '';
+  const raw = fromName ?? (fromType === 'jpeg' ? 'jpg' : fromType) ?? 'jpg';
+  const ext = raw === 'jpeg' ? 'jpg' : raw || 'jpg';
+  return `foto-${String(index + 1).padStart(2, '0')}.${ext}`;
+};
+
+/**
+ * Admin: makes a session by hand from photos the operator picks (a phone's
+ * gallery, a PC folder). The files go to the gallery like a booth session's
+ * would, a row is added to the dashboard, and the returned link/QR opens the
+ * guest's download page. No booth, camera or print job is involved.
+ */
+export const createManualSession = async (
+  files: File[],
+  options: { eventId?: string | null; onProgress?: (done: number, total: number) => void } = {},
+): Promise<ManualSessionResult> => {
+  if (!GALLERY_URL) throw new Error('Galeri belum dikonfigurasi (VITE_GALLERY_URL).');
+  if (files.length === 0) throw new Error('Pilih minimal satu foto.');
+  const endpoint = GALLERY_URL;
+  const token = generateSessionToken();
+
+  await registerGallerySession(endpoint, token);
+
+  const states: SessionFileState[] = [];
+  const failed: string[] = [];
+  for (let index = 0; index < files.length; index += 1) {
+    const name = manualFileName(files[index], index);
+    // Kept locally first, so a failed file can be sent again from the dashboard.
+    await cacheUploadBlob(token, name, files[index]).catch(() => undefined);
+    const result = await uploadSessionFile({ blob: files[index], name }, endpoint, token);
+    if (result.ok) {
+      states.push({ name, uploaded: true, size: files[index].size, url: sessionFileUrl(token, name) ?? undefined });
+    } else {
+      states.push({ name, uploaded: false, size: files[index].size });
+      failed.push(name);
+    }
+    options.onProgress?.(index + 1, files.length);
+  }
+
+  if (failed.length === files.length) {
+    await deleteGallerySession(endpoint, token).catch(() => undefined);
+    throw new Error('Semua foto gagal diunggah. Periksa koneksi internet lalu coba lagi.');
+  }
+
+  const client = requireSupabase();
+  const { error } = await client.from('sessions').insert({
+    token,
+    created_at: new Date().toISOString(),
+    upload_status: failed.length === 0 ? 'success' : 'error',
+    // Nothing is printed for a manual session; "success" keeps it out of the unfinished lists.
+    print_status: 'success',
+    download_url: `${endpoint}/p/${token}`,
+    files: states,
+    flow_mode: 'retake',
+    event_id: options.eventId ?? null,
+    meta: { build: 'manual-v1', manual: true },
+  });
+  if (error) {
+    await deleteGallerySession(endpoint, token).catch(() => undefined);
+    throw new Error(error.message);
+  }
+
+  return { token, galleryUrl: `${endpoint}/p/${token}`, uploaded: files.length - failed.length, failed };
+};
+
+/** True for a session the operator created by hand (see `createManualSession`). */
+export const isManualSession = (session: Pick<SessionRecord, 'meta'>): boolean => session.meta?.manual === true;
 
 // --- IndexedDB blob cache (Source for admin "reupload") ----------------------
 

@@ -7,6 +7,7 @@ import {
   deleteSessions,
   deleteUploadedBlobs,
   getUploadedBlob,
+  isManualSession,
   listSessions,
   sessionFileUrl,
   patchSessionMeta,
@@ -23,6 +24,7 @@ import { downloadBlob } from '../../lib/voucherCard';
 import { BoothOutputSettings, savedPrinterSettings, useBoothConfig } from '../../store/boothConfigStore';
 import { ConfirmModal } from '../../components/admin/Modal';
 import { PrintSessionModal } from '../../components/admin/PrintSessionModal';
+import { ManualSessionModal } from '../../components/admin/ManualSessionModal';
 import { SkeletonCard } from '../../components/admin/Skeleton';
 import { EventsManager } from '../../components/admin/EventsManager';
 import { PlannedSessions } from '../../components/admin/PlannedSessions';
@@ -41,6 +43,7 @@ import {
   IconGif,
   IconImage,
   IconPencil,
+  IconPlus,
   IconPrinter,
   IconQr,
   IconSearch,
@@ -60,6 +63,13 @@ type EventFilter = 'all' | 'none' | string;
  * session the finished outputs live on the gallery page.
  */
 /** Prints made so far / prints chosen for the session (counted when each print job finishes). */
+/** Replaces the print status on sessions the operator made by hand (nothing is printed for them). */
+const ManualBadge: React.FC = () => (
+  <span className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-white/70">
+    Manual
+  </span>
+);
+
 const PrintCountBadge: React.FC<{ session: SessionRecord }> = ({ session }) => {
   const chosen = sessionPrintCopies(session);
   const printed = sessionPrintedCopies(session);
@@ -344,7 +354,7 @@ const SessionRow: React.FC<SessionCardProps> = ({
       <td className="px-3 py-2">
         <div className="flex flex-wrap gap-1.5">
           <UploadBadge status={session.upload_status} />
-          {link.pending ? <OrganizePendingBadge /> : <PrintBadge status={session.print_status} />}
+          {isManualSession(session) ? <ManualBadge /> : link.pending ? <OrganizePendingBadge /> : <PrintBadge status={session.print_status} />}
           <PrintCountBadge session={session} />
           <SocialConsentBadge consent={session.social_consent} />
         </div>
@@ -556,7 +566,7 @@ const SessionCard: React.FC<SessionCardProps> = ({
         </p>
         <div className="flex flex-wrap gap-1.5">
           <UploadBadge status={session.upload_status} />
-          {link.pending ? <OrganizePendingBadge /> : <PrintBadge status={session.print_status} />}
+          {isManualSession(session) ? <ManualBadge /> : link.pending ? <OrganizePendingBadge /> : <PrintBadge status={session.print_status} />}
           <PrintCountBadge session={session} />
           <SocialConsentBadge consent={session.social_consent} />
         </div>
@@ -617,6 +627,7 @@ export const AdminSessionsScreen: React.FC = () => {
   const [events, setEvents] = useState<BoothEvent[]>([]);
   const [eventFilter, setEventFilter] = useState<EventFilter>('all');
   const [eventsOpen, setEventsOpen] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
   const [moveBusy, setMoveBusy] = useState(false);
   const [view, setView] = useState<SessionsView>(readSessionsView);
   const changeView = (next: SessionsView) => {
@@ -1101,6 +1112,13 @@ export const AdminSessionsScreen: React.FC = () => {
             </select>
           )}
           <button
+            onClick={() => setManualOpen(true)}
+            className="inline-flex items-center gap-2 rounded-full bg-pbx-ui-hi px-4 py-2 text-sm font-bold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong"
+          >
+            <IconPlus className="h-4 w-4" />
+            Sesi manual
+          </button>
+          <button
             onClick={() => setEventsOpen(true)}
             className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10"
           >
@@ -1348,6 +1366,14 @@ export const AdminSessionsScreen: React.FC = () => {
           )}
         </>
       )}
+
+      <ManualSessionModal
+        open={manualOpen}
+        events={events}
+        defaultEventId={activeEvent?.id ?? null}
+        onClose={() => setManualOpen(false)}
+        onCreated={() => refresh(true)}
+      />
 
       <EventsManager
         open={eventsOpen}
