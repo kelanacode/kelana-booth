@@ -85,6 +85,10 @@ export function renderQueueDisplayPage(): string {
   #bar { width:min(80vw,70vh,560px); height:8px; border-radius:99px; background:#333; overflow:hidden; }
   #bar i { display:block; height:100%; width:100%; background:#fff; transform-origin:left; }
   #msg { min-height:1.4em; }
+  #refresh { appearance:none; border:3px solid #fff; background:transparent; color:#fff; border-radius:999px; padding:12px 28px;
+    font:700 clamp(1rem,2.4vw,1.3rem) inherit; font-family:inherit; cursor:pointer; touch-action:manipulation; }
+  #refresh:active { background:#fff; color:#111; }
+  #qr { cursor:pointer; }
   .off { opacity:.35; }
 </style></head>
 <body>
@@ -92,12 +96,13 @@ export function renderQueueDisplayPage(): string {
 <div id="qr"><img id="img" alt="QR antrian"/></div>
 <div id="bar"><i id="fill"></i></div>
 <p id="msg">Memuat&hellip;</p>
+<button id="refresh" type="button">Ganti QR sekarang</button>
 <script>
 var params = new URLSearchParams(location.search);
 var KEY = params.get('key') || '';
 try { if (KEY) sessionStorage.setItem('kq_display_key', KEY); else KEY = sessionStorage.getItem('kq_display_key') || ''; } catch (e) {}
 var ROTATE = ${QR_ROTATE_MS};
-var nonce = '', shownAt = 0, busy = false;
+var nonce = '', shownAt = 0, busy = false, lastCheck = 0, lastTry = 0;
 
 function show(res) {
   if (!res || !res.ok) { document.getElementById('msg').textContent = res && res.reason === 'forbidden' ? 'Kunci tablet salah.' : 'Menunggu koneksi\\u2026'; document.getElementById('qr').classList.add('off'); return; }
@@ -108,7 +113,7 @@ function show(res) {
   nonce = res.nonce; shownAt = Date.now();
 }
 function fresh() {
-  if (busy) return; busy = true;
+  if (busy) return; busy = true; nonce = ''; lastTry = Date.now();
   fetch('/api/queue/display?key=' + encodeURIComponent(KEY), { cache: 'no-store' })
     .then(function (r) { return r.json(); }).then(show).catch(function () { show(null); })
     .then(function () { busy = false; });
@@ -116,12 +121,16 @@ function fresh() {
 function tick() {
   var age = Date.now() - shownAt;
   document.getElementById('fill').style.transform = 'scaleX(' + Math.max(0, 1 - age / ROTATE) + ')';
-  if (!nonce || age >= ROTATE) { fresh(); return; }
-  if (Math.floor(age / 1000) % 2 === 0 && age % 1000 < 300) {
+  if (!nonce || age >= ROTATE) { if (Date.now() - lastTry >= 1500) fresh(); return; }
+  if (Date.now() - lastCheck >= 1000) {
+    lastCheck = Date.now();
     fetch('/api/queue/display/used?key=' + encodeURIComponent(KEY) + '&n=' + encodeURIComponent(nonce), { cache: 'no-store' })
       .then(function (r) { return r.json(); }).then(function (r) { if (r && r.used) fresh(); }).catch(function () {});
   }
 }
+// Manual refresh: tap the button or the QR itself to swap it right away.
+document.getElementById('refresh').onclick = fresh;
+document.getElementById('qr').onclick = fresh;
 fresh();
 setInterval(tick, 250);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) fresh(); });
