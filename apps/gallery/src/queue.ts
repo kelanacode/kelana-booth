@@ -1,11 +1,11 @@
 import { KELANA_LOGO_PATHS, themeTokenCssVars, type BoothTheme } from '@photo-booth/types';
 
 /**
- * Guest queue page served at GET /q. One fixed QR near the booth points here;
- * it always serves the active event (see the 20261106000000_queue migration).
- *
- * The guest taps "Ambil nomor" (or opens /q?t=<ticket>) and the page polls
- * their place in line. No sound: when it is their turn the page flashes, and
+ * Guest queue page served at GET /q. The table tablet (/q/display) shows a
+ * disposable QR that opens /q?k=<token>; the guest enters their email, gets a
+ * number, and the page polls their place in line (see queueSecure.ts and the
+ * 20261214000000 migration). /q?t=<ticket> reopens an existing ticket.
+ * No sound: when it is their turn the page flashes, and
  * Android vibrates.
  * A skipped guest can rejoin right after the next guest. The ticket lives in
  * localStorage, so re-scanning shows the same number.
@@ -195,11 +195,25 @@ function deviceId() {
   return id;
 }
 
-function api(path, method) {
+function api(path, method, extra) {
+  var body = { device: deviceId() };
+  if (extra) { for (var k in extra) body[k] = extra[k]; }
   return fetch(path, { method: method || 'GET', headers: { 'content-type': 'application/json' },
-    body: method === 'POST' ? JSON.stringify({ device: deviceId() }) : undefined })
+    body: method === 'POST' ? JSON.stringify(body) : undefined })
     .then(function (r) { return r.json(); });
 }
+
+// Every number comes from a disposable QR on the table tablet. Opening it
+// (/q?k=<token>) reserves that token for this phone; the claimed nonce is kept
+// here until the guest submits their email.
+var NONCE_KEY = 'kq_nonce';
+function loadNonce() { try { return sessionStorage.getItem(NONCE_KEY); } catch (e) { return null; } }
+function saveNonce(v) { try { if (v) sessionStorage.setItem(NONCE_KEY, v); else sessionStorage.removeItem(NONCE_KEY); } catch (e) {} }
+var urlToken = (function () {
+  var m = location.search.match(/[?&]k=([0-9A-Za-z._-]{20,200})/);
+  if (m) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  return m ? m[1] : null;
+})();
 
 var frames = null;
 var current = null;
@@ -464,21 +478,62 @@ function alertGuest(stage, number) {
   buzz([300, 120, 300]);
 }
 
-function showTake(reason) {
-  var msg = reason === 'disabled'
-    ? '<p class="msg">Antrian sedang tidak aktif.<br/>Langsung saja ke booth!</p>'
-    : '<p class="msg">Ambil nomor antrian, lalu santai saja. Kami kabari lewat HP ini saat giliranmu dekat.</p>' +
-      '<button class="btn" id="take" type="button">Ambil Nomor</button>' +
-      (reason === 'error' ? '<p class="hint">Gagal mengambil nomor, coba lagi.</p>' : '');
-  view(msg);
-  var btn = document.getElementById('take');
-  if (btn) btn.onclick = function () {
+function showScan(reason) {
+  var text = reason === 'disabled'
+    ? 'Antrian sedang tidak aktif.<br/>Langsung saja ke booth!'
+    : reason === 'used'
+      ? 'QR ini sudah dipakai orang lain.<br/>Scan QR terbaru di tablet meja ya.'
+      : reason === 'expired'
+        ? 'QR sudah kedaluwarsa.<br/>Scan QR terbaru di tablet meja ya.'
+        : reason === 'offline'
+          ? 'Koneksi bermasalah.<br/>Coba scan QR di tablet meja lagi.'
+          : 'Untuk ambil nomor antrian, scan QR di tablet meja booth.';
+  view('<p class="msg">' + text + '</p>');
+}
+
+function showEmailForm(reason) {
+  var hint = reason === 'invalid_email' ? '<p class="hint">Email belum benar, cek lagi ya.</p>'
+    : reason === 'rate_limited' ? '<p class="hint">Antrian sedang ramai, coba lagi sebentar.</p>'
+    : reason === 'error' ? '<p class="hint">Gagal mengambil nomor, coba lagi.</p>' : '';
+  view('<p class="msg">Masukkan emailmu. Kami kabari saat giliranmu tinggal 1\u20132 antrian lagi.</p>' +
+    '<form id="emailForm" novalidate>' +
+    '<input id="email" type="email" inputmode="email" autocomplete="email" placeholder="nama@email.com" required ' +
+    'style="width:100%;padding:14px 16px;border-radius:14px;border:0;font-size:1rem;margin:0 0 12px"/>' +
+    '<button class="btn" id="take" type="submit">Ambil Nomor</button></form>' + hint);
+  var form = document.getElementById('emailForm');
+  form.onsubmit = function (e) {
+    e.preventDefault();
+    var email = document.getElementById('email').value.trim();
+    var btn = document.getElementById('take');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showEmailForm('invalid_email'); return; }
     btn.disabled = true;
-    api('/api/queue/take', 'POST').then(function (res) {
-      if (res && res.ok) { store(TICKET_KEY, res.ticket_id); lastStage = ''; poll(); }
-      else showTake(res && res.reason === 'disabled' ? 'disabled' : 'error');
-    }).catch(function () { showTake('error'); });
+    api('/api/queue/take', 'POST', { email: email, nonce: loadNonce() }).then(function (res) {
+      if (res && res.ok) { saveNonce(null); store(TICKET_KEY, res.ticket_id); lastStage = ''; poll(); }
+      else if (res && res.reason === 'qr_required') { saveNonce(null); showScan('expired'); }
+      else if (res && res.reason === 'disabled') { saveNonce(null); showScan('disabled'); }
+      else showEmailForm(res && (res.reason === 'invalid_email' || res.reason === 'rate_limited') ? res.reason : 'error');
+    }).catch(function () { showEmailForm('error'); });
   };
+}
+
+// No ticket yet: claim the QR that was just scanned, or ask for a scan.
+function showTake(reason) {
+  if (reason === 'disabled') { showScan('disabled'); return; }
+  if (urlToken) {
+    var token = urlToken; urlToken = null;
+    view('<p class="msg">Memeriksa QR&hellip;</p>');
+    api('/api/queue/claim', 'POST', { token: token }).then(function (res) {
+      if (res && res.ok && res.ticket_id) { store(TICKET_KEY, res.ticket_id); lastStage = ''; poll(); }
+      else if (res && res.ok && res.nonce) { saveNonce(res.nonce); showEmailForm(); }
+      else if (res && res.reason === 'disabled') showScan('disabled');
+      else if (res && res.reason === 'qr_used') showScan('used');
+      else if (res && res.reason === 'qr_expired') showScan('expired');
+      else showScan('offline');
+    }).catch(function () { showScan('offline'); });
+    return;
+  }
+  if (loadNonce()) { showEmailForm(reason === 'error' ? 'error' : undefined); return; }
+  showScan();
 }
 
 function minutes(seconds, ahead) {
@@ -492,7 +547,7 @@ function render(s) {
   if (s.status !== 'waiting') stopPager();
   if (s.status === 'done') {
     view(html + '<p class="msg">Terima kasih! Sesi fotomu sudah selesai. 🎉</p>' +
-      '<button class="btn ghost" id="again" type="button">Ambil nomor baru</button>');
+      '<button class="btn ghost" id="again" type="button">Selesai</button>');
     document.getElementById('again').onclick = function () { store(TICKET_KEY, null); lastStage = ''; showTake(); };
     return false;
   }
@@ -500,15 +555,9 @@ function render(s) {
     if (s.can_rejoin === false) {
       // Rejoined once already and skipped again: back of the line.
       view(html + '<p class="msg">Nomormu terlewat lagi.</p>' +
-        '<p class="hint">Kesempatan masuk antrian lagi hanya 1 kali. Silakan ambil nomor baru.</p>' +
-        '<button class="btn" id="fresh" type="button">Ambil nomor baru</button>');
-      document.getElementById('fresh').onclick = function () {
-        this.disabled = true;
-        api('/api/queue/take', 'POST').then(function (res) {
-          if (res && res.ok) { store(TICKET_KEY, res.ticket_id); lastStage = ''; }
-          poll();
-        }).catch(function () { poll(); });
-      };
+        '<p class="hint">Kesempatan masuk antrian lagi hanya 1 kali. Scan QR di tablet meja untuk ambil nomor baru.</p>' +
+        '<button class="btn" id="fresh" type="button">Mengerti</button>');
+      document.getElementById('fresh').onclick = function () { store(TICKET_KEY, null); lastStage = ''; showTake(); };
       return false;
     }
     view(html + '<p class="msg">Nomormu terlewat karena belum datang saat dipanggil.</p>' +

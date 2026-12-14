@@ -2,6 +2,14 @@ import { DEFAULT_BOOTH_APPEARANCE, type BoothTheme } from '@photo-booth/types';
 import { renderGallery } from './gallery';
 import { qrSvgDataUrl } from './qr';
 import { renderQueuePage } from './queue';
+import {
+  buildDisplayQr,
+  renderQueueDisplayPage,
+  safeEqual,
+  sendNearTurnEmail,
+  verifyQrToken,
+  type NearTurn,
+} from './queueSecure';
 
 export interface Env {
   GALLERY_BUCKET: R2Bucket;
@@ -9,6 +17,13 @@ export interface Env {
   SUPABASE_PUBLISHABLE_KEY: string;
   SUPABASE_SECRET_KEY: string;
   SUPABASE_JWKS_URL: string;
+  /** HMAC secret for the disposable queue QR tokens. */
+  QUEUE_QR_SECRET?: string;
+  /** Key the table tablet uses to open /q/display. */
+  QUEUE_DISPLAY_KEY?: string;
+  /** Resend API key for the "your turn is near" email. */
+  RESEND_API_KEY?: string;
+  QUEUE_EMAIL_FROM?: string;
 }
 
 const TOKEN_BYTES = 16;
@@ -369,6 +384,28 @@ async function rpc(env: Env, fn: string, args: Record<string, unknown>): Promise
   }
 }
 
+/** Calls a database function with the service role (queue QR / email only). */
+async function srpc(env: Env, fn: string, args: Record<string, unknown>): Promise<{ ok: boolean; data: unknown }> {
+  if (!env.SUPABASE_SECRET_KEY) return { ok: false, data: null };
+  const url = `${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/rpc/${fn}`;
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        apikey: env.SUPABASE_SECRET_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(args),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return { ok: false, data: null };
+    return { ok: true, data: await response.json() };
+  } catch {
+    return { ok: false, data: null };
+  }
+}
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Guest queue API behind the /q page (see the 20261106000000_queue migration). */
@@ -379,16 +416,57 @@ async function handleQueueApi(request: Request, env: Env, pathname: string): Pro
     const enabled = Boolean((res.data as { enabled?: boolean } | null)?.enabled);
     return json({ enabled }, noStore);
   }
+  // Tablet at the table: a QR that swaps itself (see queueSecure.ts).
+  if (request.method === 'GET' && (pathname === '/api/queue/display' || pathname === '/api/queue/display/used')) {
+    const key = new URL(request.url).searchParams.get('key') ?? '';
+    if (!env.QUEUE_DISPLAY_KEY || !safeEqual(key, env.QUEUE_DISPLAY_KEY)) {
+      return json({ ok: false, reason: 'forbidden' }, { status: 403, ...noStore });
+    }
+    if (pathname === '/api/queue/display/used') {
+      const nonce = new URL(request.url).searchParams.get('n') ?? '';
+      const res = await srpc(env, 'queue_qr_used', { p_nonce: nonce });
+      return json({ used: res.ok ? res.data === true : false }, noStore);
+    }
+    const state = await rpc(env, 'queue_booth_state', {});
+    const enabled = Boolean((state.data as { enabled?: boolean } | null)?.enabled);
+    if (!enabled) return json({ ok: true, enabled: false }, noStore);
+    const qr = await buildDisplayQr(env, new URL(request.url).origin);
+    return qr ? json({ ok: true, enabled: true, ...qr }, noStore) : json({ ok: false, reason: 'not_configured' }, { status: 503, ...noStore });
+  }
+  // Step 1: the phone opened the QR; reserve the token for this device.
+  if (request.method === 'POST' && pathname === '/api/queue/claim') {
+    let device = '';
+    let token = '';
+    try {
+      const body = (await request.json()) as { device?: unknown; token?: unknown };
+      if (typeof body.device === 'string') device = body.device;
+      if (typeof body.token === 'string') token = body.token.slice(0, 200);
+    } catch {
+      // invalid body: rejected below
+    }
+    if (!env.QUEUE_QR_SECRET || !env.SUPABASE_SECRET_KEY) return json({ ok: false, reason: 'not_configured' }, { status: 503, ...noStore });
+    const nonce = await verifyQrToken(env.QUEUE_QR_SECRET, token);
+    if (!nonce) return json({ ok: false, reason: 'qr_expired' }, noStore);
+    const res = await srpc(env, 'queue_qr_claim', { p_nonce: nonce, p_device: device });
+    if (!res.ok) return json({ ok: false, reason: 'offline' }, { status: 502, ...noStore });
+    return json({ ...(res.data as Record<string, unknown>), nonce }, noStore);
+  }
+  // Step 2: the phone submitted its email; the claimed token becomes a number.
   if (request.method === 'POST' && pathname === '/api/queue/take') {
     let device = '';
+    let email = '';
+    let nonce = '';
     try {
-      const body = (await request.json()) as { device?: unknown };
+      const body = (await request.json()) as { device?: unknown; email?: unknown; nonce?: unknown };
       if (typeof body.device === 'string') device = body.device;
+      if (typeof body.email === 'string') email = body.email.slice(0, 254);
+      if (typeof body.nonce === 'string') nonce = body.nonce.slice(0, 80);
     } catch {
-      // invalid body: the database rejects the empty device id
+      // invalid body: the database rejects it
     }
-    const res = await rpc(env, 'queue_take', { p_device: device });
-    return res.ok ? json(res.data, noStore) : json({ ok: false, reason: 'offline' }, { status: 502 });
+    if (!env.SUPABASE_SECRET_KEY) return json({ ok: false, reason: 'not_configured' }, { status: 503, ...noStore });
+    const res = await srpc(env, 'queue_take', { p_device: device, p_email: email, p_nonce: nonce });
+    return res.ok ? json(res.data, noStore) : json({ ok: false, reason: 'offline' }, { status: 502, ...noStore });
   }
   const statusId = pathname.startsWith('/api/queue/status/') ? pathname.slice('/api/queue/status/'.length) : '';
   if (request.method === 'GET' && statusId) {
@@ -459,6 +537,11 @@ export default {
       const theme = await fetchBoothTheme(env);
       return new Response(renderQueuePage({ theme }), {
         headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
+      });
+    }
+    if (request.method === 'GET' && (pathname === '/q/display' || pathname === '/q/display/')) {
+      return new Response(renderQueueDisplayPage(), {
+        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' },
       });
     }
     // Retired service worker (the queue page no longer uses notifications).
@@ -592,4 +675,23 @@ export default {
 
     return json({ error: 'Not found' }, { status: 404 });
   },
+
+  /** Cron (every minute): email guests who are 1-2 places from the front. */
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(runQueueCron(env));
+  },
 } satisfies ExportedHandler<Env>;
+
+async function runQueueCron(env: Env): Promise<void> {
+  const due = await srpc(env, 'queue_notify_due', { p_max_ahead: 2 });
+  const guests = due.ok && Array.isArray(due.data) ? (due.data as NearTurn[]) : [];
+  const failed: string[] = [];
+  const origin = 'https://gallery.ruangkelana.com';
+  for (const guest of guests) {
+    const sent = await sendNearTurnEmail(env, origin, guest);
+    if (!sent) failed.push(guest.id);
+  }
+  // Retry on the next run for the ones that failed.
+  if (failed.length > 0) await srpc(env, 'queue_notify_release', { p_ids: failed });
+  await srpc(env, 'queue_purge_emails', {});
+}
