@@ -7,6 +7,7 @@ import { createResultLiveFramed } from '../utils/resultExport';
 import { listActiveGifFrames, resolveGifFrameChoice } from '../lib/gifFrames';
 import { useGlobalBoothSettings } from '../lib/boothSettings';
 import EffectsView, { type EffectsGifFrame } from '../components/booth/EffectsView';
+import { useDeferredAction } from '../lib/useDeferredAction';
 import { DEFAULT_GIF_ADJUST, isDefaultGifAdjust, type GifAdjust } from '../utils/gifAdjust';
 
 /** Flows 1 and 3, step 2: pick the photo filter and the GIF frame, then the QR. */
@@ -22,6 +23,7 @@ export const EffectsScreen: React.FC = () => {
   const outputs = useBoothConfig((state) => state.outputs);
   const active = useBoothAppearance((state) => state.appearance);
 
+  const [nextPending, runDeferred] = useDeferredAction();
   const boothSettings = useGlobalBoothSettings((state) => state.settings);
 
   const [filterId, setFilterId] = useState('original');
@@ -50,15 +52,19 @@ export const EffectsScreen: React.FC = () => {
     if (!outputs.framedLive || !frame || photoSlots.length === 0) return;
     let url: string | null = null;
     let alive = true;
-    createResultLiveFramed(frame, photoSlots)
-      .then((blob) => {
-        if (!alive) return;
-        url = URL.createObjectURL(blob);
-        setLiveUrl(url);
-      })
-      .catch((error) => console.error('Live photo preview failed:', error));
+    // Start after the screen has painted so the first taps are not queued behind the render.
+    const timer = window.setTimeout(() => {
+      createResultLiveFramed(frame, photoSlots)
+        .then((blob) => {
+          if (!alive) return;
+          url = URL.createObjectURL(blob);
+          setLiveUrl(url);
+        })
+        .catch((error) => console.error('Live photo preview failed:', error));
+    }, 300);
     return () => {
       alive = false;
+      window.clearTimeout(timer);
       if (url) URL.revokeObjectURL(url);
     };
   }, [frame, photoSlots, outputs.framedLive]);
@@ -84,13 +90,16 @@ export const EffectsScreen: React.FC = () => {
         onGifFrameChange={setGifFrameId}
         gifAdjust={gifAdjust}
         onGifAdjustChange={setGifAdjustLocal}
-        onNext={() => {
-          const chosen = gifFrames.find((f) => f.id === gifChoice.id);
-          setGifFrame(chosen ? { id: chosen.id, url: chosen.url } : null);
-          setGifAdjust(isDefaultGifAdjust(gifAdjust) ? null : gifAdjust);
-          // Starts printing + upload and moves on to the QR screen.
-          selectFilter(filterId);
-        }}
+        nextPending={nextPending}
+        onNext={() =>
+          runDeferred(() => {
+            const chosen = gifFrames.find((f) => f.id === gifChoice.id);
+            setGifFrame(chosen ? { id: chosen.id, url: chosen.url } : null);
+            setGifAdjust(isDefaultGifAdjust(gifAdjust) ? null : gifAdjust);
+            // Starts printing + upload and moves on to the QR screen.
+            selectFilter(filterId);
+          })
+        }
       />
     </div>
   );

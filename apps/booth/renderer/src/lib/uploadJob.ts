@@ -455,6 +455,9 @@ const run = async (job: UploadJob) => {
   }
 };
 
+/** Pause between the screen change and the start of the background job. */
+const UPLOAD_START_DELAY_MS = 250;
+
 const maybeStart = () => {
   const store = useSessionStore.getState();
   const { sessionId } = store;
@@ -478,7 +481,9 @@ const maybeStart = () => {
     fileStates: [...(store.sessionFilesByToken[store.sessionToken ?? ''] ?? [])],
   };
   runningJobs.set(sessionId, job);
-  void run(job);
+  // Let the result screen paint (and taps register) before the heavy rendering
+  // starts; this subscriber otherwise runs synchronously inside the store update.
+  window.setTimeout(() => void run(job), UPLOAD_START_DELAY_MS);
 };
 
 /**

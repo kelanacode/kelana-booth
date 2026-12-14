@@ -20,6 +20,8 @@ export interface ArrangeViewProps {
   onTransform?: (photoIndex: number, op: PhotoTransform) => Promise<void>;
   /** Done: carries the frame with the guest's move/zoom when anything changed. */
   onNext?: (adjustedFrame?: FrameConfig) => void;
+  /** The button was tapped and the next screen is being prepared. */
+  nextPending?: boolean;
 }
 
 const ToolButton: React.FC<{
@@ -77,6 +79,7 @@ export const ArrangeView: React.FC<ArrangeViewProps> = ({
   onSwap,
   onTransform,
   onNext,
+  nextPending = false,
 }) => {
   const [showGuide, setShowGuide] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -244,7 +247,8 @@ export const ArrangeView: React.FC<ArrangeViewProps> = ({
           <button
             type="button"
             onClick={() => onNext?.(adjust.isDirty && adjust.adjustedFrame ? adjust.adjustedFrame : undefined)}
-            disabled={busy}
+            disabled={busy || nextPending}
+            aria-busy={nextPending}
             data-remote="arrange-next"
             data-remote-label="Lanjut"
             data-remote-kind="primary"
@@ -255,11 +259,12 @@ export const ArrangeView: React.FC<ArrangeViewProps> = ({
                 backgroundColor: theme.action,
                 color: theme.actionForeground,
                 '--glow': withAlpha(theme.action, 0.55),
-                animation: 'pb-cta-breathe 2.4s ease-in-out 2s infinite',
+                animation: nextPending ? 'none' : 'pb-cta-breathe 2.4s ease-in-out 2s infinite',
               } as React.CSSProperties
             }
           >
-            {copy.organizeNextButton} →
+            {nextPending ? <span className="mr-2 inline-block h-4 w-4 rounded-full border-[3px] align-[-2px]" style={{ borderColor: withAlpha(theme.actionForeground, 0.35), borderTopColor: theme.actionForeground, animation: 'pb-spin 0.8s linear infinite' }} aria-hidden="true" /> : null}
+            {copy.organizeNextButton} {nextPending ? '' : '→'}
           </button>
         </aside>
       </div>

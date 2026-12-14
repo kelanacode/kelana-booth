@@ -51,6 +51,8 @@ export interface EffectsViewProps {
   onFilterChange?: (filterId: string) => void;
   onGifFrameChange?: (gifFrameId: string | null) => void;
   onNext?: () => void;
+  /** The final button was tapped and the next screen is being prepared. */
+  nextPending?: boolean;
 }
 
 type Zoomed = 'live' | 'print' | 'gif' | null;
@@ -364,6 +366,7 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
   onFilterChange,
   onGifFrameChange,
   onNext,
+  nextPending = false,
 }) => {
   const [zoomed, setZoomed] = useState<Zoomed>(null);
   // Phones: one step at a time (Foto | GIF) and one photo preview at a time,
@@ -706,21 +709,22 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
           <button
             type="button"
             onClick={onNext}
+            disabled={nextPending}
+            aria-busy={nextPending}
             data-remote="effects-next"
             data-remote-label="Lanjut"
             data-remote-kind="primary"
-            className="min-h-12 w-full max-w-md rounded-xl border-2 px-6 py-3 text-sm font-black uppercase tracking-[0.12em] shadow-[0_4px_0_rgba(0,0,0,0.18)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
-            style={
-              {
-                borderColor: theme.deep,
-                backgroundColor: theme.action,
-                color: theme.actionForeground,
-                '--glow': withAlpha(theme.action, 0.55),
-                animation: 'pb-cta-breathe 2.4s ease-in-out 2s infinite',
-              } as React.CSSProperties
-            }
+            className="min-h-12 w-full max-w-md rounded-xl border-2 px-6 py-3 text-sm font-black uppercase tracking-[0.12em] shadow-[0_4px_0_rgba(0,0,0,0.18)] transition-transform enabled:hover:-translate-y-0.5 enabled:active:translate-y-0 disabled:opacity-80"
+            style={{
+              borderColor: theme.deep,
+              backgroundColor: theme.action,
+              color: theme.actionForeground,
+              '--glow': withAlpha(theme.action, 0.55),
+              animation: nextPending ? 'none' : 'pb-cta-breathe 2.4s ease-in-out 2s infinite',
+            } as React.CSSProperties}
           >
-            {copy.effectsNextButton} →
+            {nextPending ? <span className="mr-2 inline-block h-4 w-4 rounded-full border-[3px] align-[-2px]" style={{ borderColor: withAlpha(theme.actionForeground, 0.35), borderTopColor: theme.actionForeground, animation: 'pb-spin 0.8s linear infinite' }} aria-hidden="true" /> : null}
+            {copy.effectsNextButton} {nextPending ? '' : '→'}
           </button>
         )}
       </footer>

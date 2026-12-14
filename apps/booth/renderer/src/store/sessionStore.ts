@@ -408,6 +408,9 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   },
 
   selectFilter: (filterId) => {
+    // Extra taps queued while the main thread was busy must not start the
+    // print/upload a second time (double enqueue).
+    if (get().currentScreen === 'PRINT_QR') return;
     set({ filterId });
     get().startPrinting();
   },

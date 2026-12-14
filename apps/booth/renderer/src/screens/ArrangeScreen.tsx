@@ -3,6 +3,7 @@ import { useSessionStore } from '../store/sessionStore';
 import { useBoothAppearance, appearanceSurfaceStyle } from '../store/appearanceStore';
 import { getSelectedPhotoUrls } from '../utils/photoSlots';
 import ArrangeView from '../components/booth/ArrangeView';
+import { useDeferredAction } from '../lib/useDeferredAction';
 
 /** Flows 1 and 3, step 1 after capture: arrange the photos on the frame. */
 export const ArrangeScreen: React.FC = () => {
@@ -15,6 +16,7 @@ export const ArrangeScreen: React.FC = () => {
     setScreen: state.setScreen,
   }));
   const active = useBoothAppearance((state) => state.appearance);
+  const [nextPending, runDeferred] = useDeferredAction();
 
   return (
     <div className="fixed inset-0 z-40 h-[100dvh] w-full select-none">
@@ -27,10 +29,13 @@ export const ArrangeScreen: React.FC = () => {
         surfaceStyle={appearanceSurfaceStyle(active, active.theme.background)}
         onSwap={swapPhotos}
         onTransform={transformPhoto}
-        onNext={(adjustedFrame) => {
-          if (adjustedFrame) updateFrameLayout(adjustedFrame);
-          setScreen('EFFECTS');
-        }}
+        nextPending={nextPending}
+        onNext={(adjustedFrame) =>
+          runDeferred(() => {
+            if (adjustedFrame) updateFrameLayout(adjustedFrame);
+            setScreen('EFFECTS');
+          })
+        }
       />
     </div>
   );

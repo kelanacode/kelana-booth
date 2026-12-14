@@ -337,6 +337,9 @@ async function renderTemplated(
   }
 }
 
+/** Gives the UI thread a turn (taps, animations) between heavy encoding steps. */
+const yieldToUi = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
 /** Encodes a canvas as a lossless PNG (the framed sheet: printed and downloaded as is). */
 export const canvasToPngBlob = (canvas: HTMLCanvasElement): Promise<Blob | null> =>
   new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -520,6 +523,7 @@ export async function createResultGif(
       drawGifPhoto(ctx, image, { width, height }, photoWindow, canvasFilter, safe);
       if (overlay) ctx.drawImage(overlay, 0, 0, width, height);
 
+      await yieldToUi();
       const imageData = ctx.getImageData(0, 0, width, height);
       // Palette comes from the clean frame; dithering is applied afterwards so
       // the snap to palette colors breaks up banding instead of shifting it.
@@ -618,6 +622,7 @@ export async function createResultLiveFramed(
 
     rendered.push(ctx.getImageData(0, 0, width, height).data);
     holds.push(isFinalFrame ? finalFrameHold : frameDelay);
+    await yieldToUi();
   }
 
   const STEP = 3;
@@ -634,7 +639,9 @@ export async function createResultLiveFramed(
     }
   });
   // 255 colours + one reserved transparent entry.
+  await yieldToUi();
   const framePalette = quantize(sample, TRANSPARENT);
+  await yieldToUi();
   let previous: Uint8Array | null = null;
 
   for (let f = 0; f < rendered.length; f += 1) {
@@ -659,6 +666,7 @@ export async function createResultLiveFramed(
       gif.writeFrame(delta, width, height, { delay, transparent: true, transparentIndex: TRANSPARENT, dispose: 1 });
     }
     previous = index;
+    await yieldToUi();
   }
 
   gif.finish();
