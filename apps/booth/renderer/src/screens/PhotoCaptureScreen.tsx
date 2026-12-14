@@ -4,9 +4,18 @@ import { useBoothConfig } from '../store/boothConfigStore';
 import { useBoothAppearance } from '../store/appearanceStore';
 import { usePhotoBoothCamera } from '../hooks/usePhotoBoothCamera';
 import { getSelectedPhotoUrls } from '../utils/photoSlots';
+import { transformPhotoUrl } from '../utils/photoTransform';
 import { openBoothWebcam } from '../lib/webcam';
 import CaptureView from '../components/booth/CaptureView';
 import { useRemoteAction } from '../lib/remoteControl';
+
+/**
+ * The guest's mirror choice for the current session. The capture screen
+ * remounts between photos in the retake flow, and the choice now shapes the
+ * photos, so it must not snap back to "on" after every shot. A new session
+ * starts from the default (on) again.
+ */
+let mirrorChoice: { sessionId: string | null; value: boolean } = { sessionId: null, value: true };
 
 export const PhotoCaptureScreen: React.FC = () => {
   const { currentPhotoSlot, sessionId, photoSlots, addPhotoAttempt, usePhoto, setScreen } =
@@ -53,10 +62,13 @@ export const PhotoCaptureScreen: React.FC = () => {
   const [isArmed, setIsArmed] = useState(false);
   /** When the last-second Live View teardown started (paces the tick to 0). */
   const prepareStartedAtRef = useRef(0);
-  const [isMirrored, setIsMirrored] = useState(true);
-  // The mirror toggle only affects the on-screen preview (selfie style). Saved
-  // photos, live clips, the framed sheet and the print are never mirrored, so
-  // text in the scene (signs, props) reads correctly.
+  const [isMirrored, setIsMirrored] = useState(() => (mirrorChoice.sessionId === sessionId ? mirrorChoice.value : true));
+  // What the guest sees is what they get: the mirror toggle applies to the
+  // preview AND to the saved photo and live clip (so the framed sheet, GIF,
+  // print and uploads all match the live view). Read through a ref so a
+  // capture already in flight uses the state at the moment of the shot.
+  const isMirroredRef = useRef(isMirrored);
+  isMirroredRef.current = isMirrored;
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [cameraAttempt, setCameraAttempt] = useState(0);
@@ -240,17 +252,33 @@ export const PhotoCaptureScreen: React.FC = () => {
       if (canonCaptureAvailable) {
         setIsCapturing(true);
         armedWithoutShotRef.current = false;
+        const wasMirrored = isMirroredRef.current;
         const result = await canon.capture();
-        const currentSession = useSessionStore.getState();
-        if (
-          currentSession.sessionId !== sessionId ||
-          currentSession.currentPhotoSlot !== currentPhotoSlot ||
-          currentSession.currentScreen !== 'PHOTO_CAPTURE' ||
-          useBoothConfig.getState().flowMode !== flowMode
-        ) {
+        const stillCurrent = () => {
+          const currentSession = useSessionStore.getState();
+          return (
+            currentSession.sessionId === sessionId &&
+            currentSession.currentPhotoSlot === currentPhotoSlot &&
+            currentSession.currentScreen === 'PHOTO_CAPTURE' &&
+            useBoothConfig.getState().flowMode === flowMode
+          );
+        };
+        if (!stillCurrent()) {
           return;
         }
-        const dataUrl = result?.dataUrl;
+        let dataUrl = result?.dataUrl;
+        if (dataUrl && wasMirrored) {
+          // Full-size DSLR frame: mirrored off the UI thread; the shutter UI
+          // stays in its "capturing" state until it is done.
+          try {
+            dataUrl = await transformPhotoUrl(dataUrl, 'flip', 1);
+          } catch (error) {
+            console.error('Mirroring the photo failed, keeping it as shot:', error);
+          }
+          if (!stillCurrent()) {
+            return;
+          }
+        }
         if (dataUrl) {
           commitCapture(dataUrl);
         } else {
@@ -273,6 +301,10 @@ export const PhotoCaptureScreen: React.FC = () => {
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
       const context = canvas.getContext('2d');
+      if (context && isMirroredRef.current) {
+        context.translate(canvas.width, 0);
+        context.scale(-1, 1);
+      }
       context?.drawImage(video, 0, 0, canvas.width, canvas.height);
       commitCapture(canvas.toDataURL('image/jpeg', 1));
     } finally {
@@ -336,6 +368,10 @@ export const PhotoCaptureScreen: React.FC = () => {
       canvas.height = Math.max(1, Math.round(image.height * scale));
       const ctx = canvas.getContext('2d');
       if (!ctx) return null;
+      if (isMirroredRef.current) {
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+      }
       ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
       return canvas.toDataURL('image/jpeg', 0.8);
     }
@@ -349,6 +385,10 @@ export const PhotoCaptureScreen: React.FC = () => {
     canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
+    if (isMirroredRef.current) {
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+    }
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     return canvas.toDataURL('image/jpeg', 0.8);
   }, [canonActive]);
@@ -608,7 +648,12 @@ export const PhotoCaptureScreen: React.FC = () => {
             />
           )
         }
-        onToggleMirror={() => setIsMirrored((mirrored) => !mirrored)}
+        onToggleMirror={() =>
+          setIsMirrored((mirrored) => {
+            mirrorChoice = { sessionId, value: !mirrored };
+            return !mirrored;
+          })
+        }
         onRetry={handleCameraRetry}
         slotStripRef={photoSlotCarouselRef}
         onSlotStripScroll={updatePhotoSlotCarousel}
