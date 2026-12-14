@@ -250,12 +250,25 @@ export const ManualSessionModal: React.FC<ManualSessionModalProps> = ({
             type="button"
             disabled={busy || files.length === 0}
             onClick={() => {
-              startManualFromFiles(files, eventId || null);
-              onClose();
+              setBusy(true);
+              setError(null);
+              setProgress({ done: 0, total: files.length });
+              startManualFromFiles(files, eventId || null, (done, total) => setProgress({ done, total }))
+                .then(() => {
+                  setBusy(false);
+                  onClose();
+                })
+                .catch((err) => {
+                  setBusy(false);
+                  setProgress(null);
+                  setError(err instanceof Error ? err.message : 'Foto gagal disiapkan.');
+                });
             }}
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-pbx-ui-hi px-5 py-3 text-sm font-bold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong disabled:opacity-50"
           >
-            Lanjut: pilih frame{files.length > 0 ? ` (${files.length} foto)` : ''}
+            {busy && progress
+              ? `Menyiapkan foto… ${progress.done}/${progress.total}`
+              : `Lanjut: pilih frame${files.length > 0 ? ` (${files.length} foto)` : ''}`}
           </button>
           <button
             type="button"
