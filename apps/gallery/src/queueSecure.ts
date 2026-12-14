@@ -147,7 +147,7 @@ export interface NearTurn {
 /** Sends one "your turn is near" email through Resend's HTTP API. */
 export async function sendNearTurnEmail(env: QueueSecureEnv, origin: string, guest: NearTurn): Promise<boolean> {
   if (!env.RESEND_API_KEY) return false;
-  const from = env.QUEUE_EMAIL_FROM || 'Kelana Photobooth <antrian@ruangkelana.com>';
+  const from = env.QUEUE_EMAIL_FROM || 'Kelana Photobooth <antrian@send.ruangkelana.com>';
   const link = `${origin}/q?t=${guest.id}`;
   const ahead = guest.ahead <= 0 ? 'Kamu berikutnya' : `Tinggal ${guest.ahead} antrian di depanmu`;
   const html = `<div style="font-family:system-ui,sans-serif;max-width:420px;margin:0 auto;padding:24px">
