@@ -22,6 +22,8 @@ export interface ArrangeViewProps {
   onNext?: (adjustedFrame?: FrameConfig) => void;
   /** The button was tapped and the next screen is being prepared. */
   nextPending?: boolean;
+  /** Oversized photos are being shrunk for fast editing: tools wait. */
+  preparing?: boolean;
 }
 
 const ToolButton: React.FC<{
@@ -80,9 +82,11 @@ export const ArrangeView: React.FC<ArrangeViewProps> = ({
   onTransform,
   onNext,
   nextPending = false,
+  preparing = false,
 }) => {
   const [showGuide, setShowGuide] = useState(true);
-  const [busy, setBusy] = useState(false);
+  const [working, setBusy] = useState(false);
+  const busy = working || preparing;
   const guideMode = useGuideMode(showGuide);
   const adjust = usePhotoAdjustments(frame, photoSlotCount, photoUrls, () => setShowGuide(false));
 

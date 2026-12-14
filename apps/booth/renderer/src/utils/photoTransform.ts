@@ -14,16 +14,52 @@ const loadImage = (src: string) =>
     image.src = src;
   });
 
-/** 'rotate' turns 90° clockwise; 'flip' mirrors left-right. Returns a JPEG data URL. */
-export const transformPhotoUrl = async (src: string, op: PhotoTransform, quality = 1): Promise<string> => {
+/**
+ * Longest side of the booth's working copy of a photo. The print sheet is
+ * 2400 × 3600 px, so no slot ever needs more; a DSLR original (6000 × 4000)
+ * only makes every re-encode slow. The raw originals are kept separately.
+ */
+export const MAX_WORKING_EDGE = 3600;
+
+/** JPEG data URL without blocking the UI thread on the encode (toDataURL is synchronous). */
+const canvasToJpegDataUrl = (canvas: HTMLCanvasElement, quality: number): Promise<string> =>
+  new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          reject(new Error('Could not encode photo'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error ?? new Error('Could not read photo'));
+        reader.readAsDataURL(blob);
+      },
+      'image/jpeg',
+      quality,
+    );
+  });
+
+/**
+ * 'rotate' turns 90° clockwise; 'flip' mirrors left-right. Returns a JPEG data
+ * URL. `maxEdge` shrinks photos whose longest side is larger (never enlarges).
+ */
+export const transformPhotoUrl = async (
+  src: string,
+  op: PhotoTransform,
+  quality = 1,
+  maxEdge = Infinity,
+): Promise<string> => {
   const image = await loadImage(src);
-  const w = image.naturalWidth;
-  const h = image.naturalHeight;
+  const fit = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
+  const w = Math.max(1, Math.round(image.naturalWidth * fit));
+  const h = Math.max(1, Math.round(image.naturalHeight * fit));
   const canvas = document.createElement('canvas');
   canvas.width = op === 'rotate' ? h : w;
   canvas.height = op === 'rotate' ? w : h;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
+  ctx.imageSmoothingQuality = 'high';
   if (op === 'rotate') {
     ctx.translate(h, 0);
     ctx.rotate(Math.PI / 2);
@@ -31,8 +67,26 @@ export const transformPhotoUrl = async (src: string, op: PhotoTransform, quality
     ctx.translate(w, 0);
     ctx.scale(-1, 1);
   }
-  ctx.drawImage(image, 0, 0);
-  return canvas.toDataURL('image/jpeg', quality);
+  ctx.drawImage(image, 0, 0, w, h);
+  return canvasToJpegDataUrl(canvas, quality);
+};
+
+/**
+ * The working copy of a photo: unchanged when already within `maxEdge`,
+ * otherwise a smaller JPEG. Returns `src` itself when nothing had to change.
+ */
+export const shrinkPhotoUrl = async (src: string, maxEdge = MAX_WORKING_EDGE, quality = 0.95): Promise<string> => {
+  const image = await loadImage(src);
+  const fit = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
+  if (fit >= 1) return src;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * fit));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * fit));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return src;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvasToJpegDataUrl(canvas, quality);
 };
 
 /** True when a stored rotate / mirror actually changes the photo. */

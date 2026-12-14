@@ -9,7 +9,7 @@ import { savedPrinterSettings, useBoothConfig } from './boothConfigStore';
 import { takePlannedSession } from '../lib/plannedSessions';
 import { GALLERY_URL } from '../config';
 import { getSelectedPhotoUrls } from '../utils/photoSlots';
-import { transformPhotoUrl, type PhotoTransform } from '../utils/photoTransform';
+import { MAX_WORKING_EDGE, shrinkPhotoUrl, transformPhotoUrl, type PhotoTransform } from '../utils/photoTransform';
 import type { GifAdjust } from '../utils/gifAdjust';
 import { markQueueDone, markQueueStarted } from '../lib/queue';
 import { getFrameTemplate } from '../lib/frames';
@@ -123,6 +123,8 @@ export interface SessionStore {
   swapPhotos: (a: number, b: number) => void;
   /** Organize: rotate 90° or mirror the photo (and its live clip) of a slot. */
   transformPhoto: (index: number, op: PhotoTransform) => Promise<void>;
+  /** Shrinks oversized (DSLR) working copies once, so arranging them stays fast. Raw originals are untouched. */
+  prepareArrangePhotos: () => Promise<void>;
   startCaptureFlow: () => void;
   
   // Capture & Review Actions
@@ -389,7 +391,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
       : slot?.attempts[slot.attempts.length - 1];
     if (!slot || !selected?.localPath) return;
     const [localPath, liveFrames] = await Promise.all([
-      transformPhotoUrl(selected.localPath, op),
+      transformPhotoUrl(selected.localPath, op, 1, MAX_WORKING_EDGE),
       selected.liveFrames ? Promise.all(selected.liveFrames.map((frame) => transformPhotoUrl(frame, op, 0.8))) : undefined,
     ]);
     // Re-read: the guest may have reordered while the image was re-encoding.
@@ -405,6 +407,38 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
           : s,
       ),
     }));
+  },
+
+  prepareArrangePhotos: async () => {
+    const { sessionId, photoSlots } = get();
+    const targets = photoSlots.flatMap((slot) => {
+      const attempt = slot.selectedAttempt
+        ? slot.attempts.find((a) => a.attemptNumber === slot.selectedAttempt)
+        : undefined;
+      return attempt?.localPath ? [{ slotNumber: slot.slotNumber, attemptNumber: attempt.attemptNumber, src: attempt.localPath }] : [];
+    });
+    for (const target of targets) {
+      let shrunk: string;
+      try {
+        shrunk = await shrinkPhotoUrl(target.src);
+      } catch {
+        continue; // keep the full-size copy rather than lose the photo
+      }
+      if (shrunk === target.src || get().sessionId !== sessionId) continue;
+      // Re-read: only replace the very copy that was shrunk.
+      set((state) => ({
+        photoSlots: state.photoSlots.map((slot) =>
+          slot.slotNumber !== target.slotNumber
+            ? slot
+            : {
+                ...slot,
+                attempts: slot.attempts.map((a) =>
+                  a.attemptNumber === target.attemptNumber && a.localPath === target.src ? { ...a, localPath: shrunk } : a,
+                ),
+              },
+        ),
+      }));
+    }
   },
 
   selectFilter: (filterId) => {
