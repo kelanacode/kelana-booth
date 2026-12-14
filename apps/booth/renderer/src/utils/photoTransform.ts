@@ -16,10 +16,12 @@ const loadImage = (src: string) =>
 
 /**
  * Longest side of the booth's working copy of a photo. The print sheet is
- * 2400 × 3600 px, so no slot ever needs more; a DSLR original (6000 × 4000)
- * only makes every re-encode slow. The raw originals are kept separately.
+ * 2400 × 3600 px; a landscape photo cover-fitted into a near full-sheet
+ * portrait slot needs ~3540 px, and 4800 leaves room to zoom in ~1.35x before
+ * anything is enlarged. A DSLR original (6000 × 4000) only makes every
+ * re-encode slow. The raw originals are kept separately.
  */
-export const MAX_WORKING_EDGE = 3600;
+export const MAX_WORKING_EDGE = 4800;
 
 /** JPEG data URL without blocking the UI thread on the encode (toDataURL is synchronous). */
 const canvasToJpegDataUrl = (canvas: HTMLCanvasElement, quality: number): Promise<string> =>
