@@ -15,6 +15,9 @@ import { useRemoteAction } from '../lib/remoteControl';
  * photos, so it must not snap back to "on" after every shot. A new session
  * starts from the default (on) again.
  */
+/** JPEG quality of a mirrored DSLR raw: keeps the upload at about the camera's own file size. */
+const MIRRORED_RAW_QUALITY = 0.92;
+
 let mirrorChoice: { sessionId: string | null; value: boolean } = { sessionId: null, value: true };
 
 export const PhotoCaptureScreen: React.FC = () => {
@@ -271,9 +274,9 @@ export const PhotoCaptureScreen: React.FC = () => {
           // Full-size DSLR frame: mirrored off the UI thread; the shutter UI
           // stays in its "capturing" state until it is done.
           try {
-            // 0.95, not 1.0: a camera JPEG re-encoded at 1.0 doubles in size (6 MB -> ~12 MB),
-            // and this is the raw file that is uploaded. 0.95 stays visually lossless (~7 MB).
-            dataUrl = await transformPhotoUrl(dataUrl, 'flip', 0.95);
+            // This is the raw file that gets uploaded, so keep it at the camera's own size:
+            // re-encoded at 1.0 a 6 MB camera JPEG becomes ~12 MB, at 0.95 ~7 MB, at 0.92 ~6 MB.
+            dataUrl = await transformPhotoUrl(dataUrl, 'flip', MIRRORED_RAW_QUALITY);
           } catch (error) {
             console.error('Mirroring the photo failed, keeping it as shot:', error);
           }
