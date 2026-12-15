@@ -699,11 +699,14 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   },
 
   resetSession: () => {
-    // Reset mid-session (the booth's home button): a numbered guest's run ends
-    // here, so the line moves on as if they had finished. Background uploads
-    // and queued prints carry on; only this screen flow starts over.
-    const { queueTicketId } = get();
-    if (queueTicketId) void markQueueDone(queueTicketId);
+    // Reset mid-session (the booth's home button). The queue only moves when
+    // the numbered guest actually got their result (printing/upload started,
+    // i.e. they reached the QR screen). Cancelled earlier, their number stays
+    // at the front and the start screen offers it again; Lewati skips it.
+    // Background uploads and queued prints carry on either way.
+    const { queueTicketId, currentScreen, uploadStatus, printStatus } = get();
+    const finished = currentScreen === 'PRINT_QR' || uploadStatus !== 'IDLE' || printStatus !== 'IDLE';
+    if (queueTicketId && finished) void markQueueDone(queueTicketId);
     get().startNewSession();
   },
 }));
