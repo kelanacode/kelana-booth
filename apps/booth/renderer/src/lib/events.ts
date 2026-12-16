@@ -101,3 +101,16 @@ export const setQueueEnabled = async (id: string, enabled: boolean): Promise<voi
   const { error } = await client.from('events').update({ queue_enabled: enabled }).eq('id', id);
   if (error) throw new Error(error.message);
 };
+
+/**
+ * Starts an event's guest queue over at number 1: deletes its queue tickets
+ * (not its booth sessions or photos). Returns how many tickets were removed.
+ */
+export const resetQueue = async (eventId: string): Promise<number> => {
+  const client = requireSupabase();
+  const { data, error } = await client.rpc('queue_reset', { p_event: eventId });
+  if (error) throw new Error(error.message);
+  const result = data as { ok?: boolean; deleted?: number } | null;
+  if (!result?.ok) throw new Error('Queue reset failed');
+  return Number(result.deleted ?? 0);
+};

@@ -5,6 +5,7 @@ import {
   createEvent,
   deleteEvent,
   setActiveEvent,
+  resetQueue,
   setQueueEnabled,
   updateEvent,
 } from '../../lib/events';
@@ -49,6 +50,7 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<BoothEvent | null>(null);
+  const [resettingQueue, setResettingQueue] = useState<BoothEvent | null>(null);
   // Guest queue QR (one fixed link: it always serves the active event).
   const queueUrl = GALLERY_URL ? `${GALLERY_URL}/q` : null;
   const queueLive = events.some((event) => event.is_active && event.queue_enabled);
@@ -221,6 +223,16 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
                 >
                   {event.queue_enabled ? 'Queue on' : 'Queue off'}
                 </button>
+                {event.queue_enabled && (
+                  <button
+                    className="shrink-0 rounded-full border border-white/10 px-3 py-1 text-xs font-medium text-white/75 transition hover:bg-white/10 disabled:opacity-50"
+                    onClick={() => setResettingQueue(event)}
+                    disabled={busy}
+                    title="Start this event's queue over at number 1"
+                  >
+                    Reset antrian
+                  </button>
+                )}
                 <button
                   className="shrink-0 rounded-full border border-white/10 px-3 py-1 text-xs font-medium text-white/75 transition hover:bg-white/10 disabled:opacity-50"
                   onClick={() => void run(() => setActiveEvent(event.is_active ? null : event.id))}
@@ -277,6 +289,22 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
         </div>
       </Modal>
 
+      <ConfirmModal
+        open={Boolean(resettingQueue)}
+        title={`Reset antrian "${resettingQueue?.name ?? ''}"?`}
+        message="Semua nomor antrian event ini dihapus dan tamu berikutnya mulai dari nomor 1. Tamu yang sedang antre kehilangan nomornya. Hasil sesi dan foto tidak terhapus."
+        confirmLabel="Reset antrian"
+        danger
+        busy={busy}
+        onConfirm={() =>
+          resettingQueue &&
+          void run(async () => {
+            await resetQueue(resettingQueue.id);
+            setResettingQueue(null);
+          })
+        }
+        onCancel={() => setResettingQueue(null)}
+      />
       <ConfirmModal
         open={Boolean(deleting)}
         title={`Delete "${deleting?.name ?? ''}"?`}
