@@ -1,8 +1,8 @@
 import React from 'react';
 import type { BoothTheme } from '@photo-booth/types';
-import FrameCanvas from '../FrameCanvas';
 import { withAlpha } from '../../lib/appearance';
-import { resolveFrameTemplate } from '../../utils/frameConfig';
+import { useBoothConfig } from '../../store/boothConfigStore';
+import { PrintResultPreview, printPreviewRatio } from './Print2rStrip';
 import { STATUS_COLORS, getResultStatuses, type QrResultViewProps, type ResultStatus } from './QrResultView';
 import {
   PIXEL_FONT,
@@ -252,8 +252,9 @@ export const PixelQrResultView: React.FC<QrResultViewProps> = ({
   usePixelFont();
   const { print, upload } = getResultStatuses(copy, printState, uploadState);
 
-  const printTemplate = frame ? resolveFrameTemplate(frame, photoSlotCount) : null;
-  const printRatio = printTemplate ? printTemplate.width / printTemplate.height : 2 / 3;
+  // The print preview takes the shape of the paper set in Booth Setup (4R sheet or 2R strip).
+  const printSize = useBoothConfig((state) => state.printer.printSize) ?? '4r';
+  const printRatio = frame ? printPreviewRatio(frame, photoSlotCount, printSize) : 2 / 3;
   const hasPrint = !isTimedFlow && Boolean(frame);
 
   const neon = theme.primary;
@@ -298,7 +299,7 @@ export const PixelQrResultView: React.FC<QrResultViewProps> = ({
               style={{ filter: `drop-shadow(1cqmin 1cqmin 0 ${withAlpha(night, 0.6)})` }}
             >
               <PixelBox border={night} fill="#ffffff" width="0.8cqmin" step="0.8cqmin" innerClassName="p-[0.6cqmin]">
-                <FrameCanvas frame={frame} photos={photoUrls} photoSlotCount={photoSlotCount} filter={filterStyle} className="!border-0 w-full !shadow-none" />
+                <PrintResultPreview frame={frame} photos={photoUrls} photoSlotCount={photoSlotCount} filter={filterStyle} printSize={printSize} />
               </PixelBox>
             </div>
           )}

@@ -1,8 +1,8 @@
 import React from 'react';
 import type { BoothCopywriting, BoothTheme, FrameConfig } from '@photo-booth/types';
-import FrameCanvas from '../FrameCanvas';
 import { withAlpha } from '../../lib/appearance';
-import { resolveFrameTemplate } from '../../utils/frameConfig';
+import { useBoothConfig } from '../../store/boothConfigStore';
+import { PrintResultPreview, printPreviewRatio } from './Print2rStrip';
 
 export type ResultsPrintState = 'off' | 'printing' | 'queued' | 'ready' | 'error';
 export type ResultsUploadState = 'uploading' | 'done' | 'error';
@@ -106,8 +106,9 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
   // Everything is sized from the screen (container query units), so the print
   // is as large as the screen allows and the whole page always fits on one
   // screen: side by side on landscape screens, stacked on portrait ones.
-  const printTemplate = frame ? resolveFrameTemplate(frame, photoSlotCount) : null;
-  const printRatio = printTemplate ? printTemplate.width / printTemplate.height : 2 / 3;
+  // The print preview takes the shape of the paper set in Booth Setup (4R sheet or 2R strip).
+  const printSize = useBoothConfig((state) => state.printer.printSize) ?? '4r';
+  const printRatio = frame ? printPreviewRatio(frame, photoSlotCount, printSize) : 2 / 3;
   const hasPrint = !isTimedFlow && Boolean(frame);
 
   return (
@@ -137,7 +138,7 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
             }
           >
             <div>
-              <FrameCanvas frame={frame} photos={photoUrls} photoSlotCount={photoSlotCount} filter={filterStyle} className="!border-0 w-full !shadow-none" />
+              <PrintResultPreview frame={frame} photos={photoUrls} photoSlotCount={photoSlotCount} filter={filterStyle} printSize={printSize} />
             </div>
           </div>
         )}
