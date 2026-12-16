@@ -159,7 +159,6 @@ export const PrintQRScreen: React.FC = () => {
           isDone={isDone}
           canFinish={canFinishSession}
           surfaceStyle={appearanceSurfaceStyle(active, theme.background)}
-          western={active.startScreen.style.startsWith('cowboy-')}
           onFinish={completeSession}
           onOpenQr={() => setQrOpen(true)}
         />

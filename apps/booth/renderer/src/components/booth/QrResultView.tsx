@@ -22,8 +22,6 @@ export interface QrResultViewProps {
   isDone: boolean;
   canFinish: boolean;
   surfaceStyle?: React.CSSProperties;
-  /** Western theme (Last Rodeo): the print is dropped and stamped, a hat lands on it and the QR slides out as a ticket stub. */
-  western?: boolean;
   onFinish?: () => void;
   onOpenQr?: () => void;
 }
@@ -100,7 +98,6 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
   isDone,
   canFinish,
   surfaceStyle,
-  western = false,
   onFinish,
   onOpenQr,
 }) => {
@@ -113,50 +110,11 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
   const printRatio = printTemplate ? printTemplate.width / printTemplate.height : 2 / 3;
   const hasPrint = !isTimedFlow && Boolean(frame);
 
-  // Western: the couple gallops across the bottom behind the content. The print and QR keep the standard rise-and-pop animation.
-  const bgDark = hexLuminance(theme.background) < 0.35;
-  const riderInk = bgDark ? '#E9D3A1' : theme.primary;
-  const riderMask = (file: string): React.CSSProperties => {
-    const url = `url(${import.meta.env.BASE_URL}art/${file})`;
-    return { WebkitMaskImage: url, maskImage: url, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat' };
-  };
-
   return (
     <div
       className="pb-flow-anim relative flex h-full w-full items-center justify-center overflow-hidden"
       style={{ ...surfaceStyle, color: theme.foreground, containerType: 'size' }}
     >
-      {western && (
-        <>
-          {/* the horse runs along the very bottom BEHIND the screen content (buttons, QR and chips stay clear and tappable) */}
-          <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-            <div className="absolute bottom-[-2%] left-0" style={{ height: 'min(46cqh, 44cqw)', aspectRatio: '1400 / 1299', animation: 'pb-west-ride 2.4s linear 0.15s both' }}>
-              <div className="relative h-full w-full" style={{ animation: 'pb-west-gallop 0.36s ease-in-out 0.15s 8' }}>
-                {/* dust kicked up behind the hooves */}
-                {[0, 1, 2].map((i) => (
-                  <span
-                    key={i}
-                    className="absolute rounded-full"
-                    style={{
-                      left: '14%',
-                      bottom: '5%',
-                      width: '7%',
-                      aspectRatio: '1',
-                      backgroundColor: withAlpha(riderInk, 0.3),
-                      filter: 'blur(0.6cqmin)',
-                      animation: `pb-west-dust 0.72s ease-out ${0.15 + i * 0.24}s 4 both`,
-                    }}
-                  />
-                ))}
-                {/* the horse faces left in the artwork: mirror it so it runs to the right */}
-                <div className="absolute inset-0" style={{ transform: 'scaleX(-1)' }}>
-                  <div className="absolute inset-0" style={{ ...riderMask('rider-ink.png'), backgroundColor: riderInk }} />
-                </div>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
       <div
         className="relative z-10 flex h-full w-full items-center justify-center landscape:flex-row landscape:gap-[5cqw] landscape:px-[4cqw] landscape:py-[4cqh] portrait:flex-col portrait:gap-[2.2cqh] portrait:px-[4cqw] portrait:py-[2.5cqh]"
         style={{ '--r': String(printRatio) } as React.CSSProperties}
@@ -253,14 +211,6 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
       </div>
     </div>
   );
-};
-
-/** Relative luminance (0..1) of a #rrggbb colour, enough to pick a readable ink. */
-const hexLuminance = (hex: string): number => {
-  const m = /^#?([0-9a-f]{6})/i.exec(hex.trim());
-  if (!m) return 1;
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
 /** QR size from the screen: big on landscape, leaves room for the print on portrait. */

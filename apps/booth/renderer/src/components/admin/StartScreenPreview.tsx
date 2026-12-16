@@ -3,11 +3,8 @@ import type { BoothAppearance } from '@photo-booth/types';
 import BumperView from '../booth/BumperView';
 import FlatJournalView from '../booth/startScreen/FlatJournalView';
 import CameraOverlayView from '../booth/startScreen/CameraOverlayView';
-import WeddingRomanceView from '../booth/startScreen/WeddingRomanceView';
-import HauntedNightView from '../booth/startScreen/HauntedNightView';
-import KliwonNightView from '../booth/startScreen/KliwonNightView';
 import PixelArcadeView from '../booth/startScreen/PixelArcadeView';
-import RodeoView, { type RodeoVariant } from '../booth/startScreen/RodeoView';
+import SilaturahmiView from '../booth/startScreen/SilaturahmiView';
 
 const SAMPLE_PHOTOS = [1, 2, 3].map((n) => `${import.meta.env.BASE_URL}photos/${n}.jpg`);
 
@@ -35,27 +32,11 @@ export const StartScreenPreview: React.FC<{
   if (resolved === 'flat') {
     return <FlatJournalView copy={copy} theme={theme} photos={SAMPLE_PHOTOS} />;
   }
-  if (resolved === 'wedding') {
-    return <WeddingRomanceView copy={copy} theme={theme} photos={SAMPLE_PHOTOS} background={appearance.background} />;
-  }
-  if (resolved === 'halloween') {
-    return <HauntedNightView copy={copy} theme={theme} photos={SAMPLE_PHOTOS} background={appearance.background} />;
-  }
-  if (resolved === 'kliwon') {
-    return <KliwonNightView copy={copy} theme={theme} photos={SAMPLE_PHOTOS} background={appearance.background} />;
+  if (resolved === 'silaturahmi') {
+    return <SilaturahmiView copy={copy} theme={theme} photos={SAMPLE_PHOTOS} background={appearance.background} />;
   }
   if (resolved === 'arcade') {
     return <PixelArcadeView copy={copy} theme={theme} photos={SAMPLE_PHOTOS} background={appearance.background} />;
-  }
-  if (resolved.startsWith('cowboy-')) {
-    return (
-      <RodeoView
-        variant={resolved.slice('cowboy-'.length) as RodeoVariant}
-        copy={copy}
-        theme={theme}
-        background={appearance.background}
-      />
-    );
   }
   if (resolved === 'camera') {
     return (

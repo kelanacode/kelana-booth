@@ -8,11 +8,8 @@ import BumperView from '../components/booth/BumperView';
 import FlatJournalView from '../components/booth/startScreen/FlatJournalView';
 import CameraOverlayView from '../components/booth/startScreen/CameraOverlayView';
 import StartCameraFeed from '../components/booth/startScreen/StartCameraFeed';
-import WeddingRomanceView from '../components/booth/startScreen/WeddingRomanceView';
-import HauntedNightView from '../components/booth/startScreen/HauntedNightView';
-import KliwonNightView from '../components/booth/startScreen/KliwonNightView';
 import PixelArcadeView from '../components/booth/startScreen/PixelArcadeView';
-import RodeoView, { type RodeoVariant } from '../components/booth/startScreen/RodeoView';
+import SilaturahmiView from '../components/booth/startScreen/SilaturahmiView';
 import QueuePanel from '../components/booth/QueuePanel';
 import { useRemoteAction } from '../lib/remoteControl';
 import { skipQueueTicket, useQueueState } from '../lib/queue';
@@ -367,36 +364,6 @@ export const ContextBumperScreen: React.FC = () => {
     <div className="fixed inset-0 z-[60]">
       {startScreen.style === 'flat' ? (
         <FlatJournalView copy={copy} theme={theme} photos={PHOTOS} onAdvance={requestStart} onOpenPin={openPin} />
-      ) : startScreen.style === 'wedding' ? (
-        <WeddingRomanceView
-          copy={copy}
-          theme={theme}
-          photos={PHOTOS}
-          cameraFeed={<StartCameraFeed fallbackSrc={PHOTOS[0]} />}
-          background={background}
-          onAdvance={requestStart}
-          onOpenPin={openPin}
-        />
-      ) : startScreen.style === 'halloween' ? (
-        <HauntedNightView
-          copy={copy}
-          theme={theme}
-          photos={PHOTOS}
-          cameraFeed={<StartCameraFeed fallbackSrc={PHOTOS[0]} />}
-          background={background}
-          onAdvance={requestStart}
-          onOpenPin={openPin}
-        />
-      ) : startScreen.style === 'kliwon' ? (
-        <KliwonNightView
-          copy={copy}
-          theme={theme}
-          photos={PHOTOS}
-          cameraFeed={<StartCameraFeed fallbackSrc={PHOTOS[0]} />}
-          background={background}
-          onAdvance={requestStart}
-          onOpenPin={openPin}
-        />
       ) : startScreen.style === 'arcade' ? (
         <PixelArcadeView
           copy={copy}
@@ -407,12 +374,12 @@ export const ContextBumperScreen: React.FC = () => {
           onAdvance={requestStart}
           onOpenPin={openPin}
         />
-      ) : startScreen.style.startsWith('cowboy-') ? (
-        <RodeoView
-          variant={startScreen.style.slice('cowboy-'.length) as RodeoVariant}
+      ) : startScreen.style === 'silaturahmi' ? (
+        <SilaturahmiView
           copy={copy}
           theme={theme}
-          cameraFeed={<StartCameraFeed />}
+          photos={PHOTOS}
+          cameraFeed={<StartCameraFeed fallbackSrc={PHOTOS[0]} />}
           background={background}
           onAdvance={requestStart}
           onOpenPin={openPin}

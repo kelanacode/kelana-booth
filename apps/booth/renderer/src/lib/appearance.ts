@@ -63,22 +63,14 @@ export const withAlpha = (hex: string, alpha: number): string => {
 
 const BACKGROUND_FITS: BoothBackgroundFit[] = ['cover', 'contain', 'repeat'];
 const BACKGROUND_TYPES: BoothBackgroundType[] = ['color', 'image'];
-const START_SCREEN_STYLES: BoothStartScreenStyle[] = ['gradient3d', 'flat', 'camera', 'wedding', 'halloween', 'kliwon', 'arcade', 'cowboy-saloon', 'cowboy-wanted', 'cowboy-sunset', 'cowboy-barn', 'cowboy-sheriff'];
+const START_SCREEN_STYLES: BoothStartScreenStyle[] = ['gradient3d', 'flat', 'camera', 'arcade', 'silaturahmi'];
 
-/** Cowboy looks from the earlier six-style set, mapped to the nearest of the five frame-matched looks. */
-const LEGACY_START_SCREEN_STYLES: Record<string, BoothStartScreenStyle> = {
-  'cowboy-light': 'cowboy-saloon',
-  'cowboy-dark': 'cowboy-barn',
-  'cowboy-neutral': 'cowboy-sheriff',
-  'cowboy-poster': 'cowboy-wanted',
-  'cowboy-desert': 'cowboy-sunset',
-  'cowboy-photo': 'cowboy-saloon',
-};
-
-/** Unknown/missing styles (e.g. written by a newer build) fall back to the default. */
+/**
+ * Unknown/missing styles fall back to the default: a newer build's style, or an
+ * event look that has since been removed (wedding, halloween, kliwon, cowboy-*).
+ */
 const normalizeStartScreen = (value: Partial<BoothStartScreen> | null | undefined): BoothStartScreen => {
   const style = value?.style as string | undefined;
-  if (style && LEGACY_START_SCREEN_STYLES[style]) return { style: LEGACY_START_SCREEN_STYLES[style] };
   return {
     style: START_SCREEN_STYLES.includes(style as BoothStartScreenStyle)
       ? (style as BoothStartScreenStyle)

@@ -672,333 +672,6 @@
   50% { opacity: 0.15; }
 }
 
-/* ---- Wedding Romance start screen ---- */
-.pb-wed-petal {
-  animation: pb-wed-petal-fall var(--pf-dur, 14s) linear var(--pf-delay, 0s) infinite;
-  will-change: transform;
-}
-
-@keyframes pb-wed-petal-fall {
-  from { transform: translate3d(0, -8cqh, 0); }
-  to { transform: translate3d(var(--pf-drift, 6cqw), 108cqh, 0); }
-}
-
-.pb-wed-petal-spin {
-  animation: pb-wed-petal-spin var(--ps-dur, 4s) ease-in-out infinite alternate;
-}
-
-@keyframes pb-wed-petal-spin {
-  from { transform: rotate(-35deg) rotateY(0deg) translateX(-1cqmin); }
-  to { transform: rotate(150deg) rotateY(170deg) translateX(1.4cqmin); }
-}
-
-.pb-wed-twinkle {
-  animation: pb-wed-twinkle var(--tw-dur, 4s) ease-in-out var(--tw-delay, 0s) infinite;
-}
-
-@keyframes pb-wed-twinkle {
-  0%, 100% { opacity: 0.15; transform: scale(0.85); }
-  50% { opacity: 0.9; transform: scale(1.1); }
-}
-
-.pb-wed-drift {
-  animation: pb-wed-drift 30s ease-in-out infinite alternate;
-}
-
-@keyframes pb-wed-drift {
-  from { transform: scale(1.05) translateX(0); }
-  to { transform: scale(1.12) translateX(-1.5%); }
-}
-
-.pb-wed-float {
-  animation: pb-wed-float 7s ease-in-out infinite alternate;
-}
-
-@keyframes pb-wed-float {
-  from { transform: translateY(0); }
-  to { transform: translateY(-1.2cqmin); }
-}
-
-.pb-wed-cta::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
-  transform: translateX(-120%);
-  animation: pb-wed-shimmer 3.6s ease-in-out infinite;
-}
-
-@keyframes pb-wed-shimmer {
-  0%, 35% { transform: translateX(-120%); }
-  75%, 100% { transform: translateX(120%); }
-}
-
-/* ---- Haunted Night start screen (Halloween) ---- */
-.pb-hw-bat {
-  animation: pb-hw-bat-fly var(--bf-dur, 12s) linear var(--bf-delay, 0s) infinite;
-  will-change: transform;
-}
-
-@keyframes pb-hw-bat-fly {
-  0% { transform: translate3d(-12cqw, 0, 0); }
-  25% { transform: translate3d(22cqw, calc(var(--bf-bob, 4cqh) * -1), 0); }
-  50% { transform: translate3d(50cqw, var(--bf-bob, 4cqh), 0); }
-  75% { transform: translate3d(80cqw, calc(var(--bf-bob, 4cqh) * -0.6), 0); }
-  100% { transform: translate3d(114cqw, 0, 0); }
-}
-
-.pb-hw-flap {
-  transform-origin: 50% 60%;
-  animation: pb-hw-flap 0.32s ease-in-out infinite alternate;
-}
-
-@keyframes pb-hw-flap {
-  from { transform: scaleY(1); }
-  to { transform: scaleY(0.35) scaleX(0.92); }
-}
-
-.pb-hw-ghost {
-  animation: pb-hw-ghost var(--gh-dur, 8s) ease-in-out var(--gh-delay, 0s) infinite alternate;
-}
-
-@keyframes pb-hw-ghost {
-  0% { transform: translate(0, 0) rotate(-6deg); opacity: 0.35; }
-  50% { opacity: 0.95; }
-  100% { transform: translate(3cqmin, -2.6cqmin) rotate(6deg); opacity: 0.55; }
-}
-
-.pb-hw-flicker {
-  animation: pb-hw-flicker 2.6s steps(1) infinite;
-}
-
-@keyframes pb-hw-flicker {
-  0%, 100% { opacity: 1; }
-  12% { opacity: 0.82; }
-  20% { opacity: 1; }
-  47% { opacity: 0.9; }
-  52% { opacity: 0.7; }
-  58% { opacity: 1; }
-  83% { opacity: 0.86; }
-}
-
-.pb-hw-fog {
-  animation: pb-hw-fog var(--fog-dur, 20s) ease-in-out infinite alternate;
-}
-
-@keyframes pb-hw-fog {
-  from { transform: translateX(-4%); }
-  to { transform: translateX(4%); }
-}
-
-.pb-hw-spider {
-  transform-origin: 50% 0;
-  animation: pb-hw-spider 4.5s ease-in-out infinite alternate;
-}
-
-@keyframes pb-hw-spider {
-  from { transform: translateY(-2cqmin); }
-  to { transform: translateY(3cqmin); }
-}
-
-.pb-hw-moon {
-  animation: pb-hw-moon 6s ease-in-out infinite alternate;
-}
-
-@keyframes pb-hw-moon {
-  from { filter: brightness(0.95); }
-  to { filter: brightness(1.08); }
-}
-
-.pb-hw-cta {
-  animation: pb-hw-cta 2.4s ease-in-out infinite;
-}
-
-@keyframes pb-hw-cta {
-  0%, 100% { filter: drop-shadow(0 0 0.8cqmin var(--hw-glow, rgba(255, 200, 80, 0.5))); transform: translateY(0); }
-  50% { filter: drop-shadow(0 0 2.4cqmin var(--hw-glow, rgba(255, 200, 80, 0.5))); transform: translateY(-0.4cqmin); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pb-hw-bat,
-  .pb-hw-flap,
-  .pb-hw-ghost,
-  .pb-hw-flicker,
-  .pb-hw-fog,
-  .pb-hw-spider,
-  .pb-hw-moon,
-  .pb-hw-cta {
-    animation: none;
-  }
-  .pb-hw-bat {
-    display: none;
-  }
-}
-
-/* ---- Malam Jumat Kliwon start screen (Hantu Nusantara) ---- */
-/* Pocong: crosses the graveyard (outer) in little hops (inner). */
-.pb-kl-cross {
-  animation: pb-kl-cross var(--kc-dur, 30s) linear var(--kc-delay, 0s) infinite;
-  will-change: transform;
-}
-
-@keyframes pb-kl-cross {
-  from { transform: translate3d(-16cqw, 0, 0); }
-  to { transform: translate3d(116cqw, 0, 0); }
-}
-
-.pb-kl-hop {
-  transform-origin: 50% 100%;
-  animation: pb-kl-hop 0.86s cubic-bezier(0.33, 0, 0.4, 1) infinite;
-}
-
-@keyframes pb-kl-hop {
-  0%, 100% { transform: translateY(0) scale(1.05, 0.93); }
-  12% { transform: translateY(0) scale(0.97, 1.04); }
-  50% { transform: translateY(-3.4cqmin) scale(0.98, 1.03); }
-  88% { transform: translateY(0) scale(1, 1); }
-}
-
-/* Kuntilanak: hovers and sways; her hair streams a little behind. */
-.pb-kl-float {
-  animation: pb-kl-float 5.5s ease-in-out infinite alternate;
-}
-
-@keyframes pb-kl-float {
-  from { transform: translate(0, 0) rotate(-2.5deg); }
-  to { transform: translate(-1.6cqmin, -2.4cqmin) rotate(2.5deg); }
-}
-
-.pb-kl-hair {
-  transform-origin: 50% 0;
-  animation: pb-kl-hair 3.2s ease-in-out infinite alternate;
-}
-
-@keyframes pb-kl-hair {
-  from { transform: skewX(-4deg); }
-  to { transform: skewX(5deg); }
-}
-
-/* "hihihi…" drifting away from the kuntilanak. */
-.pb-kl-laugh {
-  opacity: 0;
-  animation: pb-kl-laugh 6s ease-out var(--kl-delay, 0s) infinite;
-}
-
-@keyframes pb-kl-laugh {
-  0% { opacity: 0; transform: translate(0, 0) scale(0.8); }
-  15% { opacity: 1; }
-  60% { opacity: 0.85; }
-  100% { opacity: 0; transform: translate(4cqmin, -5cqmin) scale(1.1); }
-}
-
-/* Tuyul: slides out from behind the window frame, looks, hides again. */
-.pb-kl-peek {
-  animation: pb-kl-peek 9s ease-in-out infinite;
-}
-
-@keyframes pb-kl-peek {
-  0%, 18% { transform: translateX(70%) rotate(8deg); }
-  30%, 62% { transform: translateX(0) rotate(-4deg); }
-  68% { transform: translateX(0) rotate(4deg); }
-  80%, 100% { transform: translateX(70%) rotate(8deg); }
-}
-
-/* Kunang-kunang (fireflies): wander and pulse. */
-.pb-kl-firefly {
-  animation:
-    pb-kl-firefly-move var(--ff-dur, 11s) ease-in-out var(--ff-delay, 0s) infinite alternate,
-    pb-kl-firefly-glow var(--ff-glow, 2.4s) ease-in-out var(--ff-delay, 0s) infinite;
-}
-
-@keyframes pb-kl-firefly-move {
-  0% { transform: translate(0, 0); }
-  33% { transform: translate(var(--ff-x1, 3cqmin), var(--ff-y1, -2cqmin)); }
-  66% { transform: translate(var(--ff-x2, -2cqmin), var(--ff-y2, -4cqmin)); }
-  100% { transform: translate(var(--ff-x3, 4cqmin), var(--ff-y3, 1cqmin)); }
-}
-
-@keyframes pb-kl-firefly-glow {
-  0%, 100% { opacity: 0.15; }
-  50% { opacity: 1; }
-}
-
-/* Obor (bamboo torch) flame. */
-.pb-kl-flame {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: pb-kl-flame 0.9s ease-in-out infinite alternate;
-}
-
-@keyframes pb-kl-flame {
-  0% { transform: scale(1, 1) skewX(0deg); }
-  35% { transform: scale(0.92, 1.08) skewX(-4deg); }
-  70% { transform: scale(1.05, 0.94) skewX(3deg); }
-  100% { transform: scale(0.96, 1.05) skewX(-2deg); }
-}
-
-/* Kemenyan (incense) smoke curling up. */
-.pb-kl-smoke {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: pb-kl-smoke var(--sm-dur, 5s) ease-out var(--sm-delay, 0s) infinite;
-}
-
-@keyframes pb-kl-smoke {
-  0% { opacity: 0; transform: translateY(0) scale(0.6, 0.6); }
-  20% { opacity: 0.55; }
-  100% { opacity: 0; transform: translateY(-60%) scale(1.4, 1.2) skewX(10deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pb-kl-cross,
-  .pb-kl-hop,
-  .pb-kl-float,
-  .pb-kl-hair,
-  .pb-kl-laugh,
-  .pb-kl-peek,
-  .pb-kl-firefly,
-  .pb-kl-flame,
-  .pb-kl-smoke {
-    animation: none;
-  }
-  .pb-kl-cross {
-    transform: translate3d(70cqw, 0, 0);
-  }
-  .pb-kl-peek {
-    transform: translateX(0);
-  }
-  .pb-kl-laugh {
-    opacity: 0.8;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pb-wed-petal,
-  .pb-wed-petal-spin,
-  .pb-wed-twinkle,
-  .pb-wed-drift,
-  .pb-wed-float,
-  .pb-wed-cta::after {
-    animation: none;
-  }
-  .pb-wed-petal {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pb-grain,
-  .pb-sway,
-  .pb-filmroll,
-  .pb-route,
-  .pb-stamp-spin,
-  .pb-kenburns,
-  .pb-cta-pulse,
-  .pb-rec-blink {
-    animation: none;
-  }
-}
-
 /* ---- Results & QR screen ---- */
 /* Landscape: hero print | info column, film strip along the bottom.
    Portrait (or the narrow preview): everything stacks. */
@@ -1211,31 +884,6 @@
   100% { transform: translate(0, 0) rotate(var(--pr, -3deg)) scale(1); opacity: 1; }
 }
 
-/* ---- Western result screen: the couple gallops across the bottom behind the content; the print and QR use the standard
-   rise-and-pop animation. ---- */
-@keyframes pb-west-ride {
-  0% { transform: translateX(-70%); opacity: 1; }
-  100% { transform: translateX(calc(100cqw + 10%)); opacity: 1; }
-}
-@keyframes pb-west-dust {
-  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
-  20% { opacity: 1; }
-  100% { transform: translate(-260%, -90%) scale(2.2); opacity: 0; }
-}
-@keyframes pb-west-gallop {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-2.4%) rotate(-1.4deg); }
-  60% { transform: translateY(1%) rotate(1deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pb-flow-anim,
-  .pb-flow-anim * {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-  }
-}
-
 /* ---- Voucher unlock screen ---- */
 /* Two columns on landscape booths, stacked on portrait screens and phones. */
 .pb-unlock-grid {
@@ -1305,42 +953,6 @@
 .voucher-card-meta { margin-top: 1mm; font-size: 2.6mm; font-weight: 600; }
 .voucher-card-hint { margin-top: 1mm; font-size: 2.3mm; opacity: 0.65; }
 
-/* ---- Sunset Rodeo start screen (SunsetScene.tsx): all motion is slow and ambient ---- */
-.pb-sr-rays { animation: pb-sr-spin 90s linear infinite; }
-.pb-sr-weedspin { animation: pb-sr-spin 2.4s linear infinite; }
-.pb-sr-sun { animation: pb-sr-sunpulse 7s ease-in-out infinite; }
-.pb-sr-cloud { animation: pb-sr-cloud 50s ease-in-out infinite alternate; }
-.pb-sr-bird { animation: pb-sr-bird 30s linear infinite; }
-.pb-sr-weed { animation: pb-sr-weed 20s linear infinite; }
-.pb-sr-twinkle { animation: pb-sr-twinkle 3.6s ease-in-out infinite; }
-.pb-sr-mote { animation: pb-sr-mote 9s ease-in-out infinite; opacity: 0; }
-.pb-sr-bulb { animation: pb-sr-bulb 2.6s ease-in-out infinite; }
-.pb-sr-bob { animation: pb-sr-bob 0.55s ease-in-out infinite; }
-.pb-sr-puff { animation: pb-sr-puff 1.1s ease-out infinite; }
-@keyframes pb-sr-spin { to { transform: rotate(360deg); } }
-@keyframes pb-sr-sunpulse { 0%, 100% { transform: scale(1); opacity: 0.95; } 50% { transform: scale(1.06); opacity: 1; } }
-@keyframes pb-sr-cloud { from { transform: translateX(-60px); } to { transform: translateX(110px); } }
-@keyframes pb-sr-bird {
-  0% { transform: translate(0, 0); }
-  25% { transform: translate(480px, -26px); }
-  50% { transform: translate(960px, 6px); }
-  75% { transform: translate(1440px, -22px); }
-  100% { transform: translate(1920px, 0); }
-}
-@keyframes pb-sr-weed { from { transform: translate(-100px, 852px); } to { transform: translate(1720px, 852px); } }
-@keyframes pb-sr-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-@keyframes pb-sr-mote {
-  0% { opacity: 0; transform: translateY(0); }
-  25% { opacity: 0.85; }
-  100% { opacity: 0; transform: translateY(-140px); }
-}
-@keyframes pb-sr-bulb { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
-@keyframes pb-sr-bob { 0%, 100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(-3%); } }
-@keyframes pb-sr-puff { from { opacity: 0.8; transform: translateX(0) scale(0.6); } to { opacity: 0; transform: translateX(-90%) scale(1.6); } }
-@media (prefers-reduced-motion: reduce) {
-  .pb-sr-rays, .pb-sr-weedspin, .pb-sr-sun, .pb-sr-cloud, .pb-sr-bird, .pb-sr-weed, .pb-sr-twinkle,
-  .pb-sr-mote, .pb-sr-bulb, .pb-sr-bob, .pb-sr-puff { animation: none; }
-}
 /* ---- Pixel Arcade start screen ---------------------------------------- */
 /* The cabinet and the title box are inline-size containers: their contents
    size in cqw of the cabinet / title box, so each scales as one piece. */
@@ -1532,4 +1144,29 @@
 @media (prefers-reduced-motion: reduce) {
   .pb-rope-float { animation: none; transform: translate(-50%, -50%); }
   .pb-rope-twinkle { animation: none; }
+}
+
+/* ---- Silaturahmi start screen ---- */
+@keyframes pb-sil-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-2.2deg); }
+}
+@keyframes pb-sil-sway-alt {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(1.8deg); }
+}
+@keyframes pb-sil-float {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.7; }
+  50% { transform: translate3d(0, -2.5cqmin, 0); opacity: 1; }
+}
+@keyframes pb-sil-live {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.pb-sil-sway { animation: pb-sil-sway 7s ease-in-out infinite; }
+.pb-sil-sway-alt { animation: pb-sil-sway-alt 8s ease-in-out infinite; }
+.pb-sil-float { animation: pb-sil-float 9s ease-in-out infinite; }
+.pb-sil-live { animation: pb-sil-live 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .pb-sil-sway, .pb-sil-sway-alt, .pb-sil-float, .pb-sil-live { animation: none; }
 }

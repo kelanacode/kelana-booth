@@ -381,31 +381,17 @@ export interface BoothBackground {
  *  - gradient3d: animated radial gradient, balloons and a 3D polaroid collage
  *  - flat:       flat travel-journal collage (paper, tape, stamps, film strip)
  *  - camera:     fullscreen live camera behind a film / polaroid overlay
- *  - wedding:    invitation look: velvet backdrop, falling petals, arched
- *                photo window crowned with roses, names in gold script
- *  - halloween:  haunted night: moon, bats, ghosts and a graveyard skyline,
- *                the camera in a gothic window guarded by jack-o'-lanterns
- *  - kliwon:     Indonesian ghosts (Malam Jumat Kliwon): kuntilanak, pocong,
- *                tuyul and kunang-kunang over a village graveyard, the camera
- *                in a carved teak window crowned with a gunungan
  *  - arcade:     pixel-game arcade: a purple pixel city at night, the camera
  *                on the screen of an arcade cabinet with a PLAY button under it
- *  - cowboy-*:   American western ("Last Rodeo"), five looks matching the photostrip frames:
- *                saloon, wanted, sunset, barn and sheriff, one per photostrip frame
+ *  - silaturahmi: formal event look: soft sky, swaying leaves, title in brown,
+ *                the camera in a white card with a green line, sponsor logos
  */
 export type BoothStartScreenStyle =
   | 'gradient3d'
   | 'flat'
   | 'camera'
-  | 'wedding'
-  | 'halloween'
-  | 'kliwon'
   | 'arcade'
-  | 'cowboy-saloon'
-  | 'cowboy-wanted'
-  | 'cowboy-sunset'
-  | 'cowboy-barn'
-  | 'cowboy-sheriff';
+  | 'silaturahmi';
 
 export interface BoothStartScreen {
   style: BoothStartScreenStyle;
@@ -441,49 +427,14 @@ export const BOOTH_START_SCREEN_PRESETS: BoothStartScreenPreset[] = [
     description: 'Live camera fills the screen behind a film-grain polaroid overlay.',
   },
   {
-    id: 'wedding',
-    label: 'Wedding Romance',
-    description: 'Velvet backdrop, falling rose petals, an arched photo window in roses and the names in gold script.',
-  },
-  {
-    id: 'halloween',
-    label: 'Haunted Night',
-    description: 'Moonlit graveyard with bats, ghosts and fog; the live camera in a gothic window lit by jack-o’-lanterns.',
-  },
-  {
-    id: 'kliwon',
-    label: 'Malam Jumat Kliwon',
-    description: 'Indonesian ghosts: a floating kuntilanak, a hopping pocong, a peeking tuyul and kunang-kunang; the live camera in a carved teak window.',
-  },
-  {
     id: 'arcade',
     label: 'Pixel Arcade',
     description: 'Pixel-game look: a purple pixel city at night and an arcade cabinet with the live camera on its screen and a PLAY button under it.',
   },
   {
-    id: 'cowboy-saloon',
-    label: 'Cowboy · Saloon Wood',
-    description: 'Rustic wood planks, gold stars, a horseshoe and a parchment plaque; the live camera in a gold frame with a sheriff badge.',
-  },
-  {
-    id: 'cowboy-wanted',
-    label: 'Cowboy · Wanted Times',
-    description: 'Sepia "Rodeo Times" newspaper with a huge WANTED headline and a reward banner; the live camera in a boxed black border.',
-  },
-  {
-    id: 'cowboy-sunset',
-    label: 'Cowboy · Sunset Rodeo',
-    description: 'Orange desert sunset with mesas, cacti and the couple riding out; the live camera in a double sunset frame.',
-  },
-  {
-    id: 'cowboy-barn',
-    label: 'Cowboy · Barn Night',
-    description: 'Dark barn wood with glowing lanterns, a lasso-rope camera frame and a cream name plate.',
-  },
-  {
-    id: 'cowboy-sheriff',
-    label: 'Cowboy · Sheriff B&W',
-    description: 'Black and cream to match the white and black backdrops: stars, rope and a thick black camera frame with a sheriff badge.',
+    id: 'silaturahmi',
+    label: 'Silaturahmi · Formal',
+    description: 'Formal and calm: soft sky, swaying leaves and the event title in brown; the live camera in a white card with a green line, the sponsor logos underneath.',
   },
 ];
 
@@ -1075,155 +1026,6 @@ export const BOOTH_THEME_PRESETS: BoothThemePreset[] = [
     },
   },
   {
-    id: 'wedding-firna-ogi',
-    label: 'Wedding · Firna & Ogi',
-    // Moodboard: burgundy velvet drapes, antique gold, cream torn paper, dusty rose.
-    swatches: ['#6B1A28', '#C9A25E', '#F5EADB', '#E7B9B6', '#24050C'],
-    backgroundColor: '#3A0B15',
-    // Event preset: also brings its drape background and the couple's wording.
-    background: {
-      type: 'image',
-      imageUrl:
-        'https://wxctgsodatmqnizchadn.supabase.co/storage/v1/object/public/booth-appearance/backgrounds/1791887179000-wedding-firna-ogi-drape.jpg',
-      fit: 'cover',
-      position: 'center',
-    },
-    copy: {
-      bumperBrand: 'Firna & Ogi',
-      bumperCaption1: 'The Wedding of',
-      bumperCaption2: 'Abadikan momen bahagia bersama kami',
-      bumperCaption3: '15 November 2026',
-      bumperTapToStart: 'Sentuh untuk mulai',
-    },
-    startScreen: { style: 'wedding' },
-    theme: {
-      // Dark, candle-lit look: cream text on wine, gold for the calls to action.
-      primary: '#C9A25E',
-      primaryForeground: '#2A0710',
-      secondary: '#8C2C3B',
-      secondaryForeground: '#F5EADB',
-      tertiary: '#E7B9B6',
-      tertiaryForeground: '#3A0C14',
-      accent: '#E7CF97',
-      accentForeground: '#3A0C14',
-      action: '#D4AE6A',
-      actionForeground: '#2A0710',
-      background: '#3A0B15',
-      foreground: '#F5EADB',
-      card: '#F5EADB',
-      cardForeground: '#3A0C14',
-      surface: '#4A1420',
-      surfaceForeground: '#F5EADB',
-      muted: '#7A4A52',
-      mutedForeground: '#F5EADB',
-      destructive: '#C8414B',
-      destructiveForeground: '#FFF7F0',
-      deep: '#24050C',
-      bumperInner: '#8C2C3B',
-      bumperMid: '#4A0F1A',
-      bumperOuter: '#1C0308',
-      bumperAltInner: '#C9A25E',
-      bumperAltMid: '#6B1A28',
-      bumperAltOuter: '#1C0308',
-    },
-  },
-  {
-    id: 'halloween',
-    label: 'Halloween',
-    // Pumpkin, witch purple, slime green, candle glow, midnight.
-    swatches: ['#F2711C', '#5B2A86', '#8BD346', '#FFC94A', '#120B1A'],
-    backgroundColor: '#160E20',
-    // The start screen draws its own night sky, so drop any image a previous
-    // event preset (e.g. the wedding drape) left behind.
-    background: { type: 'color' },
-    copy: {
-      bumperBrand: 'Trick or Snap!',
-      bumperCaption1: 'Happy Halloween',
-      bumperCaption2: 'Berani foto bareng hantu? Ayo pose paling seram!',
-      bumperCaption3: 'Spooky Season',
-      bumperTapToStart: 'Sentuh kalau berani',
-    },
-    startScreen: { style: 'halloween' },
-    theme: {
-      // Midnight surfaces with bone-white text; pumpkin carries the calls to action.
-      primary: '#F2711C',
-      primaryForeground: '#1A0F1F',
-      secondary: '#5B2A86',
-      secondaryForeground: '#F6EEDC',
-      tertiary: '#8BD346',
-      tertiaryForeground: '#14210A',
-      accent: '#FFC94A',
-      accentForeground: '#1A0F1F',
-      action: '#FF7A1F',
-      actionForeground: '#1A0F1F',
-      background: '#160E20',
-      foreground: '#F6EEDC',
-      card: '#F6EEDC',
-      cardForeground: '#1A0F1F',
-      surface: '#231533',
-      surfaceForeground: '#F6EEDC',
-      muted: '#5E4E6E',
-      mutedForeground: '#F6EEDC',
-      destructive: '#D7263D',
-      destructiveForeground: '#FFF5EC',
-      deep: '#0E0814',
-      bumperInner: '#F2711C',
-      bumperMid: '#5B2A86',
-      bumperOuter: '#0E0814',
-      bumperAltInner: '#8BD346',
-      bumperAltMid: '#3A1B57',
-      bumperAltOuter: '#0E0814',
-    },
-  },
-  {
-    id: 'hantu-nusantara',
-    label: 'Hantu Nusantara',
-    // Blood red, banyan green, kamboja cream, torch gold, graveyard night.
-    swatches: ['#B3122E', '#1E4A3A', '#F5E6B8', '#F2B544', '#08100C'],
-    backgroundColor: '#0A140F',
-    // The start screen draws its own night, so drop any image a previous
-    // event preset left behind.
-    background: { type: 'color' },
-    copy: {
-      bumperBrand: 'Jangan Noleh!',
-      bumperCaption1: 'Malam Jumat Kliwon',
-      bumperCaption2: 'Katanya ada yang ikut nimbrung di fotomu… Berani pose bareng kuntilanak & pocong?',
-      bumperCaption3: 'Hantu Nusantara',
-      bumperTapToStart: 'Sentuh kalau berani',
-    },
-    startScreen: { style: 'kliwon' },
-    theme: {
-      // Graveyard-night surfaces with shroud-white text; blood red carries the calls to action.
-      primary: '#B3122E',
-      primaryForeground: '#FFF4E6',
-      secondary: '#1E4A3A',
-      secondaryForeground: '#F2EFE6',
-      tertiary: '#F5E6B8',
-      tertiaryForeground: '#1A140C',
-      accent: '#F2B544',
-      accentForeground: '#1A140C',
-      action: '#C8102E',
-      actionForeground: '#FFF4E6',
-      background: '#0A140F',
-      foreground: '#F2EFE6',
-      card: '#F2EFE6',
-      cardForeground: '#14110E',
-      surface: '#12251C',
-      surfaceForeground: '#F2EFE6',
-      muted: '#4A5D52',
-      mutedForeground: '#F2EFE6',
-      destructive: '#D7263D',
-      destructiveForeground: '#FFF5EC',
-      deep: '#060C09',
-      bumperInner: '#B3122E',
-      bumperMid: '#1E4A3A',
-      bumperOuter: '#060C09',
-      bumperAltInner: '#F2B544',
-      bumperAltMid: '#12251C',
-      bumperAltOuter: '#060C09',
-    },
-  },
-  {
     id: 'gelora-81',
     label: 'Gelora 81',
     // Neon pink, arcade purple, screen cyan, coin yellow, joystick orange.
@@ -1271,63 +1073,53 @@ export const BOOTH_THEME_PRESETS: BoothThemePreset[] = [
       bumperAltOuter: '#14082E',
     },
   },
-  // "Last Rodeo": five looks that match the five photostrip frames (docs/frames/last-rodeo).
-  ...(
-    [
-      { id: 'saloon', label: 'Saloon Wood', bg: '#4A301A', fg: '#F4E6C4', swatches: ['#6B4A2E', '#D9B25F', '#E6D1A0', '#64563C', '#3A2616'] },
-      { id: 'wanted', label: 'Wanted Times', bg: '#D3B97B', fg: '#2B2620', swatches: ['#D3B97B', '#2B2620', '#E7D4A2', '#64563C', '#5A4A2A'] },
-      { id: 'sunset', label: 'Sunset Rodeo', bg: '#E88F3F', fg: '#FFF1CC', swatches: ['#E88F3F', '#7A2E12', '#F6D08A', '#64563C', '#F8E2AE'] },
-      { id: 'barn', label: 'Barn Night', bg: '#2A1B0E', fg: '#F4E1B0', swatches: ['#3B2615', '#FFB347', '#EFE0B8', '#64563C', '#1F130A'] },
-      { id: 'sheriff', label: 'Sheriff B&W', bg: '#F4F0E6', fg: '#111111', swatches: ['#111111', '#F4F0E6', '#64563C', '#EDEDED', '#444444'] },
-    ] as const
-  ).map(
-    ({ id, label, bg, fg, swatches }): BoothThemePreset => ({
-      id: `last-rodeo-${id}`,
-      label: `Last Rodeo · ${label}`,
-      swatches: [...swatches],
-      backgroundColor: bg,
-      // The start screen paints its own backdrop; drop any image an earlier event preset left behind.
-      background: { type: 'color' },
-      copy: {
-        bumperBrand: 'RnY',
-        bumperCaption1: 'Last Rodeo',
-        bumperCaption2: 'RALE & YODI',
-        bumperCaption3: '6 November 2026',
-        bumperTapToStart: 'Sentuh untuk mulai',
-      },
-      startScreen: { style: `cowboy-${id}` },
-      theme: {
-        // The client's brown #64563C stays the primary; the rest follows each frame's palette.
-        primary: '#64563C',
-        primaryForeground: '#F5EFE0',
-        secondary: '#4A3F2C',
-        secondaryForeground: '#F5EFE0',
-        tertiary: '#C97B4A',
-        tertiaryForeground: '#2B2418',
-        accent: '#D9B25F',
-        accentForeground: '#2B2418',
-        action: '#64563C',
-        actionForeground: '#F5EFE0',
-        background: bg,
-        foreground: fg,
-        card: '#FBF7EC',
-        cardForeground: '#3F3626',
-        surface: '#EDE4CF',
-        surfaceForeground: '#3F3626',
-        muted: '#B5A98C',
-        mutedForeground: '#3F3626',
-        destructive: '#9B3B2E',
-        destructiveForeground: '#F5EFE0',
-        deep: '#2B2418',
-        bumperInner: '#D9B25F',
-        bumperMid: '#64563C',
-        bumperOuter: '#2B2418',
-        bumperAltInner: '#C97B4A',
-        bumperAltMid: '#64563C',
-        bumperAltOuter: '#2B2418',
-      },
-    }),
-  ),
+  {
+    id: 'silaturahmi-kiai',
+    label: 'Silaturahmi Putra-Putri Kiai',
+    // From the banner and frame: kiai brown, pesantren green, leaf yellow-green, sky, white.
+    swatches: ['#6C3E25', '#2F8C3C', '#B9D63A', '#DCEEFA', '#FFFFFF'],
+    backgroundColor: '#E6F2FA',
+    // The start screen draws its own sky and leaves; drop any image an earlier event preset left behind.
+    background: { type: 'color' },
+    copy: {
+      bumperBrand: 'Silaturahmi Putra-Putri Kiai',
+      bumperCaption1: 'Se-Jawa dan Madura',
+      bumperCaption2: "Ma'had Asy Syakiroh",
+      bumperCaption3: 'Buntet Pesantren Cirebon',
+      bumperTapToStart: 'Sentuh untuk mulai',
+    },
+    startScreen: { style: 'silaturahmi' },
+    theme: {
+      // Brown carries the text and headings, green the calls to action (white on green 4.6:1).
+      primary: '#6C3E25',
+      primaryForeground: '#FFFFFF',
+      secondary: '#2F8C3C',
+      secondaryForeground: '#FFFFFF',
+      tertiary: '#B9D63A',
+      tertiaryForeground: '#2B1A10',
+      accent: '#C9A86A',
+      accentForeground: '#2B1A10',
+      action: '#2B7F37',
+      actionForeground: '#FFFFFF',
+      background: '#E6F2FA',
+      foreground: '#4A2A17',
+      card: '#FFFFFF',
+      cardForeground: '#4A2A17',
+      surface: '#F4F9FC',
+      surfaceForeground: '#4A2A17',
+      muted: '#A9B9C2',
+      mutedForeground: '#3E2A1D',
+      destructive: '#B3362B',
+      destructiveForeground: '#FFFFFF',
+      deep: '#2B1A10',
+      bumperInner: '#2F8C3C',
+      bumperMid: '#6C3E25',
+      bumperOuter: '#2B1A10',
+      bumperAltInner: '#B9D63A',
+      bumperAltMid: '#2F8C3C',
+      bumperAltOuter: '#2B1A10',
+    },
+  },
 ];
 
 export const DEFAULT_BOOTH_THEME_PRESET_ID = 'default';
