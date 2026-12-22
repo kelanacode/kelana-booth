@@ -16,6 +16,7 @@ import { PRINT_SHEET } from './printSheet';
 import { generateQrDataUrl } from '../utils/qr';
 import { getKeptPhotoUrls, photoSlotsFromUrls } from '../utils/photoSlots';
 import type { GifAdjust } from '../utils/gifAdjust';
+import { toRemoteAssetUrls } from './localAssets';
 import { buildOrganizeManifest, uploadOrganizeManifest, buildLiveClips, LIVE_CLIPS_FILE, trackPrintToken } from './organize';
 import {
   cacheUploadBlob,
@@ -486,7 +487,8 @@ const run = async (job: UploadJob) => {
     ) {
       try {
         const manifest = {
-          ...buildOrganizeManifest(job.frame, job.photoSlots, job.filterId),
+          // Local-mode frames carry blob: URLs; the uploaded manifest needs the server URLs.
+          ...toRemoteAssetUrls(buildOrganizeManifest(job.frame, job.photoSlots, job.filterId)),
           outputs: { gif: outputs.gif, framedLive: outputs.framedLive },
         };
         await uploadOrganizeManifest(endpoint, token, manifest);

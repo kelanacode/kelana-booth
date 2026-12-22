@@ -1,5 +1,6 @@
 import { FrameConfig, FrameTemplateConfig } from '@photo-booth/types';
 import { requireSupabase } from './supabase';
+import { localFrameTemplates } from './localAssets';
 
 /** Row shape of the public.frame_templates table. */
 export interface FrameTemplateRow {
@@ -53,6 +54,10 @@ const mapFrameToRow = (frame: FrameConfig): Omit<FrameTemplateRow, 'enabled' | '
 
 /** One enabled template by id (a frame a queued guest picked on their phone). */
 export const getFrameTemplate = async (id: string): Promise<FrameConfig | null> => {
+  // Local mode: the event folder answers without a round trip; a frame missing
+  // from the snapshot still comes from the server.
+  const local = (await localFrameTemplates())?.find((frame) => frame.id === id);
+  if (local) return local;
   const { data, error } = await requireSupabase()
     .from('frame_templates')
     .select('*')
@@ -65,6 +70,8 @@ export const getFrameTemplate = async (id: string): Promise<FrameConfig | null> 
 
 /** Loads templates shared with the booth, ordered for display. */
 export const listFrameTemplates = async (): Promise<FrameConfig[]> => {
+  const local = await localFrameTemplates();
+  if (local) return local;
   const client = requireSupabase();
   const { data, error } = await client
     .from('frame_templates')

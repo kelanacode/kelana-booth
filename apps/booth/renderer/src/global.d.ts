@@ -158,6 +158,37 @@ export interface IElectronAPIRemote {
   onResync: (callback: () => void) => () => void;
 }
 
+export interface IElectronAPILocalAssetFolder {
+  folder: string;
+  eventId: string | null;
+  eventName: string;
+  savedAt: string;
+  frameCount: number;
+  gifFrameCount: number;
+}
+
+export interface IElectronAPILocalAssetsSaveResult {
+  folder: string;
+  path: string;
+  saved: number;
+  failed: string[];
+}
+
+export interface IElectronAPILocalAssets {
+  root: () => Promise<string>;
+  list: () => Promise<IElectronAPILocalAssetFolder[]>;
+  manifest: (folder: string) => Promise<unknown>;
+  file: (folder: string, name: string) => Promise<Uint8Array>;
+  save: (payload: {
+    folder: string;
+    manifest: Record<string, unknown>;
+    files: { name: string; url: string }[];
+  }) => Promise<IElectronAPILocalAssetsSaveResult>;
+  remove: (folder: string) => Promise<void>;
+  open: (folder?: string | null) => Promise<void>;
+  onProgress: (callback: (progress: { done: number; total: number }) => void) => () => void;
+}
+
 export interface IElectronAPI {
   ping: () => Promise<string>;
   printToPDF: () => Promise<string | null>;
@@ -166,6 +197,8 @@ export interface IElectronAPI {
   camera: IElectronAPICamera;
   printer: IElectronAPIPrinter;
   remote: IElectronAPIRemote;
+  /** Missing in older builds and on the web: callers must check. */
+  localAssets?: IElectronAPILocalAssets;
 }
 
 declare global {

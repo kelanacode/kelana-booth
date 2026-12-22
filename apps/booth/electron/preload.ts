@@ -4,6 +4,20 @@ contextBridge.exposeInMainWorld('electronAPI', {
   ping: () => ipcRenderer.invoke('ping'),
   printToPDF: () => ipcRenderer.invoke('print-to-pdf'),
   saveFile: (fileName: string, dataUrl: string) => ipcRenderer.invoke('save-file', { fileName, dataUrl }),
+  localAssets: {
+    root: () => ipcRenderer.invoke('local-assets:root'),
+    list: () => ipcRenderer.invoke('local-assets:list'),
+    manifest: (folder: string) => ipcRenderer.invoke('local-assets:manifest', folder),
+    file: (folder: string, name: string) => ipcRenderer.invoke('local-assets:file', folder, name),
+    save: (payload: unknown) => ipcRenderer.invoke('local-assets:save', payload),
+    remove: (folder: string) => ipcRenderer.invoke('local-assets:delete', folder),
+    open: (folder?: string | null) => ipcRenderer.invoke('local-assets:open', folder),
+    onProgress: (callback: (progress: { done: number; total: number }) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, progress: { done: number; total: number }) => callback(progress);
+      ipcRenderer.on('local-assets:progress', listener);
+      return () => ipcRenderer.removeListener('local-assets:progress', listener);
+    },
+  },
   window: {
     toggleFullscreen: () => ipcRenderer.invoke('window:toggle-fullscreen'),
     isFullscreen: () => ipcRenderer.invoke('window:is-fullscreen'),

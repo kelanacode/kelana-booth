@@ -6,6 +6,16 @@ import { MjpegLoopbackServer } from './camera/MjpegLoopbackServer';
 import { PrinterService } from './printer/PrinterService';
 import { PrintJob, PrintQueue } from './printer/PrintQueue';
 import { RemoteControlServer, type RemoteState } from './remote/RemoteControlServer';
+import {
+  deleteLocalAssetFolder,
+  listLocalAssetFolders,
+  localAssetsRoot,
+  openLocalAssetFolder,
+  readLocalAssetFile,
+  readLocalAssetManifest,
+  saveLocalAssets,
+  type SaveLocalAssetsPayload,
+} from './localAssets';
 
 /**
  * Kelana app icon for the window / taskbar. Windows wants the multi-size .ico
@@ -380,6 +390,19 @@ app.whenReady().then(() => {
       return true;
     },
   );
+
+  // Event asset folders (local mode: frames and GIF frames read from disk).
+  ipcMain.handle('local-assets:root', () => localAssetsRoot());
+  ipcMain.handle('local-assets:list', () => listLocalAssetFolders());
+  ipcMain.handle('local-assets:manifest', (_event, folder: string) => readLocalAssetManifest(folder));
+  ipcMain.handle('local-assets:file', (_event, folder: string, name: string) => readLocalAssetFile(folder, name));
+  ipcMain.handle('local-assets:save', (event, payload: SaveLocalAssetsPayload) =>
+    saveLocalAssets(payload, (done, total) => {
+      if (!event.sender.isDestroyed()) event.sender.send('local-assets:progress', { done, total });
+    }),
+  );
+  ipcMain.handle('local-assets:delete', (_event, folder: string) => deleteLocalAssetFolder(folder));
+  ipcMain.handle('local-assets:open', (_event, folder?: string | null) => openLocalAssetFolder(folder));
 
   ipcMain.handle('save-file', async (_event, payload: { fileName: string; dataUrl: string }) =>
     saveDownloadFile(payload.fileName, payload.dataUrl),

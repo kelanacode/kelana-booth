@@ -2,6 +2,7 @@ import { requireSupabase, supabase } from './supabase';
 import { detectOverlayWindow } from '../utils/overlayWindow';
 import { FULL_GIF_WINDOW, type GifWindow } from '../utils/gifAdjust';
 import type { GlobalBoothSettings } from './boothSettings';
+import { localGifFrames } from './localAssets';
 
 /**
  * GIF frames (public.gif_frames): overlay PNGs with a transparent window that
@@ -75,7 +76,13 @@ export const resolveGifSlot = (url: string | null | undefined, known?: GifWindow
   let job = slotCache.get(url);
   if (!job) {
     job = (async () => {
-      if (supabase) {
+      const local = (await localGifFrames())?.find((frame) => frame.image_url === url);
+      if (local) {
+        const saved = parseGifSlot(local.photo_slot);
+        if (saved) return saved;
+        return detectOverlayWindow(url);
+      }
+      if (supabase && /^https?:/i.test(url)) {
         const { data } = await supabase.from('gif_frames').select('photo_slot').eq('image_url', url).limit(1).maybeSingle();
         const saved = parseGifSlot((data as Record<string, unknown> | null)?.photo_slot);
         if (saved) return saved;
@@ -100,7 +107,7 @@ export const listGifFrames = async (): Promise<GifFrame[]> => {
 
 /** Enabled frames only, for the booth's effects screen. */
 export const listActiveGifFrames = async (): Promise<GifFrame[]> =>
-  (await listGifFrames()).filter((frame) => frame.is_active);
+  ((await localGifFrames()) ?? (await listGifFrames())).filter((frame) => frame.is_active);
 
 /**
  * The GIF frame in effect on a picker. The admin's default (when it is one of

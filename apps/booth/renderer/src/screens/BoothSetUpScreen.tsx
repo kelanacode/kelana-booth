@@ -5,9 +5,10 @@ import FlowSetupPanel from './setup/FlowSetupPanel';
 import OutputSetupPanel from './setup/OutputSetupPanel';
 import AccessSetupPanel from './setup/AccessSetupPanel';
 import RemoteSetupPanel from './setup/RemoteSetupPanel';
+import OfflineSetupPanel from './setup/OfflineSetupPanel';
 import { navigateToBooth } from '../lib/navigation';
 
-type SetupTab = 'camera' | 'printer' | 'flow' | 'output' | 'access' | 'remote';
+type SetupTab = 'camera' | 'printer' | 'flow' | 'output' | 'access' | 'remote' | 'offline';
 
 const TABS: { id: SetupTab; label: string; icon: string }[] = [
   { id: 'camera', label: 'Camera', icon: '📷' },
@@ -16,6 +17,7 @@ const TABS: { id: SetupTab; label: string; icon: string }[] = [
   { id: 'output', label: 'Output', icon: '📤' },
   { id: 'access', label: 'Access', icon: '🎟️' },
   { id: 'remote', label: 'Remote', icon: '📱' },
+  { id: 'offline', label: 'Offline', icon: '💾' },
 ];
 
 const TAB_DESCRIPTIONS: Record<SetupTab, string> = {
@@ -25,6 +27,7 @@ const TAB_DESCRIPTIONS: Record<SetupTab, string> = {
   output: 'Which results are produced and uploaded to the gallery.',
   access: 'Who can start a session: open to everyone, or only with a voucher QR.',
   remote: 'Control the booth flow from a phone over the local network.',
+  offline: 'Frames and GIF frames read from an event folder on this PC.',
 };
 
 export const BoothSetUpScreen: React.FC = () => {
@@ -75,6 +78,7 @@ export const BoothSetUpScreen: React.FC = () => {
               {tab === 'output' && <OutputSetupPanel />}
               {tab === 'access' && <AccessSetupPanel />}
               {tab === 'remote' && <RemoteSetupPanel />}
+              {tab === 'offline' && <OfflineSetupPanel />}
             </section>
           </div>
 
