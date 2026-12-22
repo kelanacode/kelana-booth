@@ -109,7 +109,7 @@ export interface SessionStore {
   startManualSession: (photoUrls: string[], options?: { token?: string | null; eventId?: string | null }) => void;
   /** Start-screen tap while the queue has a guest in line: serve that ticket. */
   startForQueueTicket: (ticketId: string, frameId: string | null, queueNumber?: number) => void;
-  /** Session unlocked: a queued guest with a frame goes straight to shooting, else the tutorial. */
+  /** Session unlocked: a queued guest with a frame goes straight to shooting, else past the (skipped) tutorial. */
   _enterSession: () => void;
   /** A voucher was redeemed on the unlock screen: start the session. */
   unlockWithVoucher: (voucherId: string) => void;
@@ -247,8 +247,15 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     const { queueFrameId, sessionId } = get();
     // With the admin's auto-selected default frame everyone gets that frame
     // (the queue page stops offering a choice), so a phone pick is ignored.
-    if (!queueFrameId || useBoothConfig.getState().flowMode === 'timed' || autoSelectedFrameId()) {
+    // The tutorial screen is skipped: go straight to what follows it. The
+    // screen is set to TUTORIAL first because continueAfterTutorial only acts
+    // while it is current (its async frame load guards on it).
+    const skipTutorial = () => {
       set({ currentScreen: 'TUTORIAL' });
+      get().continueAfterTutorial();
+    };
+    if (!queueFrameId || useBoothConfig.getState().flowMode === 'timed' || autoSelectedFrameId()) {
+      skipTutorial();
       return;
     }
     // The queued guest picked their frame on their phone while waiting: skip
@@ -259,7 +266,10 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
       .then((frame) => {
         if (get().sessionId !== sessionId) return;
         if (frame) get().selectFrame(frame);
-        else set({ queueFrameId: null, currentScreen: 'TUTORIAL' });
+        else {
+          set({ queueFrameId: null });
+          skipTutorial();
+        }
       });
   },
 

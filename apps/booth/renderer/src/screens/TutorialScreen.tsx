@@ -1,26 +1,23 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useSessionStore } from '../store/sessionStore';
-import { useBoothAppearance } from '../store/appearanceStore';
-import { useBoothConfig } from '../store/boothConfigStore';
-import TutorialView from '../components/booth/TutorialView';
 
 /**
- * Viewport sizing lives here; all presentation lives in `TutorialView`, which
- * the admin appearance preview reuses.
+ * The tutorial is skipped in the booth flow: `_enterSession` moves straight on
+ * via `continueAfterTutorial`. This screen is only current for the moment the
+ * admin's default frame is still loading (or after a restore into this state),
+ * so it shows a plain loader instead of the tutorial and makes sure the flow
+ * moves on. `TutorialView` is still used by the admin appearance preview.
  */
 export const TutorialScreen: React.FC = () => {
   const continueAfterTutorial = useSessionStore((state) => state.continueAfterTutorial);
-  // `appearance` is a stable reference that only changes when the saved look
-  // does, so selecting it directly avoids re-render loops.
-  const { copy, theme } = useBoothAppearance((state) => state.appearance);
-  const flowMode = useBoothConfig((state) => state.flowMode);
+
+  useEffect(() => {
+    continueAfterTutorial();
+  }, [continueAfterTutorial]);
 
   return (
-    // Definite height, not min-height: `TutorialView` centers with `h-full`,
-    // and `height: 100%` against an auto-height parent resolves to auto, which
-    // leaves no free space for the centering to distribute.
-    <div className="h-[calc(100dvh-3rem)]">
-      <TutorialView copy={copy} theme={theme} flowMode={flowMode} onStart={continueAfterTutorial} />
+    <div className="flex h-[calc(100dvh-3rem)] items-center justify-center" aria-busy="true">
+      <div className="h-12 w-12 animate-spin rounded-full border-4 border-current border-t-transparent opacity-60" />
     </div>
   );
 };

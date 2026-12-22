@@ -18,7 +18,7 @@ import { useRemoteAction } from '../lib/remoteControl';
 /** JPEG quality of a mirrored DSLR raw: keeps the upload at about the camera's own file size. */
 const MIRRORED_RAW_QUALITY = 0.92;
 
-let mirrorChoice: { sessionId: string | null; value: boolean } = { sessionId: null, value: true };
+let mirrorChoice: { sessionId: string | null; value: boolean } = { sessionId: null, value: false };
 
 export const PhotoCaptureScreen: React.FC = () => {
   const { currentPhotoSlot, sessionId, photoSlots, addPhotoAttempt, usePhoto, setScreen } =
@@ -65,7 +65,7 @@ export const PhotoCaptureScreen: React.FC = () => {
   const [isArmed, setIsArmed] = useState(false);
   /** When the last-second Live View teardown started (paces the tick to 0). */
   const prepareStartedAtRef = useRef(0);
-  const [isMirrored, setIsMirrored] = useState(() => (mirrorChoice.sessionId === sessionId ? mirrorChoice.value : true));
+  const [isMirrored, setIsMirrored] = useState(() => (mirrorChoice.sessionId === sessionId ? mirrorChoice.value : false));
   // What the guest sees is what they get: the mirror toggle applies to the
   // preview AND to the saved photo and live clip (so the framed sheet, GIF,
   // print and uploads all match the live view). Read through a ref so a
