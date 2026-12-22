@@ -61,11 +61,11 @@ export const DEFAULT_CAMERA_SETTINGS: BoothCameraSettings = {
   pollIntervalSeconds: 5,
   // Left empty on purpose: the exposure mode is the camera's physical dial.
   exposureMode: '',
-  aperture: '4',
-  shutterSpeed: '1/100',
-  iso: '800',
+  aperture: '8',
+  shutterSpeed: '1/80',
+  iso: '200',
   exposureCompensation: '0',
-  whiteBalance: 'Auto',
+  whiteBalance: 'Flash',
   meteringMode: 'Evaluative',
   imageQuality: 'L',
   // EOS bodies fold size into `imageformat`; this one has no separate size/flash menu.
@@ -76,7 +76,7 @@ export const DEFAULT_CAMERA_SETTINGS: BoothCameraSettings = {
   flashMode: '',
   autoPowerOff: '',
   // Live View is as bright as the exposure settings, so it gets a higher ISO.
-  liveViewIso: '3200',
+  liveViewIso: '400',
   webcamDeviceId: '',
 };
 
@@ -281,7 +281,7 @@ export const useBoothConfig = create<BoothConfigState>()(
     }),
     {
       name: BOOTH_CONFIG_KEY,
-      version: 19,
+      version: 30,
       migrate: (persistedState, version) => {
         const state = persistedState as {
           flow?: Record<string, unknown>;
@@ -290,6 +290,42 @@ export const useBoothConfig = create<BoothConfigState>()(
           camera?: Record<string, unknown>;
           access?: Record<string, unknown>;
         };
+        if (version < 30 && state.camera) {
+          // v30: dusk outdoor with external flash; slower shutter lifts the banner.
+          const c = state.camera;
+          c.aperture = DEFAULT_CAMERA_SETTINGS.aperture;
+          c.shutterSpeed = DEFAULT_CAMERA_SETTINGS.shutterSpeed;
+          c.iso = DEFAULT_CAMERA_SETTINGS.iso;
+          c.whiteBalance = DEFAULT_CAMERA_SETTINGS.whiteBalance;
+          c.liveViewIso = DEFAULT_CAMERA_SETTINGS.liveViewIso;
+        }
+        if (version < 29 && state.camera) {
+          // v29: outdoor shade with external flash (WB Flash, 1/200 sync).
+          const c = state.camera;
+          c.aperture = DEFAULT_CAMERA_SETTINGS.aperture;
+          c.shutterSpeed = DEFAULT_CAMERA_SETTINGS.shutterSpeed;
+          c.iso = DEFAULT_CAMERA_SETTINGS.iso;
+          c.whiteBalance = DEFAULT_CAMERA_SETTINGS.whiteBalance;
+          c.liveViewIso = DEFAULT_CAMERA_SETTINGS.liveViewIso;
+        }
+        if (version < 28 && state.camera) {
+          // v28: re-tuned for outdoor shade, no flash (WB Cloudy).
+          const c = state.camera;
+          c.aperture = DEFAULT_CAMERA_SETTINGS.aperture;
+          c.shutterSpeed = DEFAULT_CAMERA_SETTINGS.shutterSpeed;
+          c.iso = DEFAULT_CAMERA_SETTINGS.iso;
+          c.whiteBalance = DEFAULT_CAMERA_SETTINGS.whiteBalance;
+          c.liveViewIso = DEFAULT_CAMERA_SETTINGS.liveViewIso;
+        }
+        if (version < 27 && state.camera) {
+          // v27: re-tuned for outdoor daylight + external flash (WB Flash).
+          const c = state.camera;
+          c.aperture = DEFAULT_CAMERA_SETTINGS.aperture;
+          c.shutterSpeed = DEFAULT_CAMERA_SETTINGS.shutterSpeed;
+          c.iso = DEFAULT_CAMERA_SETTINGS.iso;
+          c.whiteBalance = DEFAULT_CAMERA_SETTINGS.whiteBalance;
+          c.liveViewIso = DEFAULT_CAMERA_SETTINGS.liveViewIso;
+        }
         if (version < 19 && state.flow && state.flow.showHomeButton === undefined) {
           // v19: the home button can be hidden; existing booths keep it.
           state.flow.showHomeButton = true;
