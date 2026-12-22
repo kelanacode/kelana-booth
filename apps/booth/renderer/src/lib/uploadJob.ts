@@ -96,7 +96,18 @@ interface PendingUploadRecord {
   printCopies?: number | null;
   manual?: boolean;
   eventId?: string | null;
+  /** Window that runs the upload, and when it last touched the record. */
+  owner?: string;
+  updatedAt?: number;
 }
+
+/** Identifies this window: the booth and admin windows share localStorage. */
+const WINDOW_ID = Math.random().toString(36).slice(2, 10);
+/**
+ * Another window's record younger than this is still being uploaded there
+ * (one upload attempt may run up to UPLOAD_TIMEOUT without touching it).
+ */
+const FOREIGN_JOB_GRACE_MS = UPLOAD_TIMEOUT + 60 * 1000;
 
 const readPendingUploads = (): PendingUploadRecord[] => {
   try {
@@ -128,6 +139,8 @@ const upsertPendingUpload = (job: UploadJob): void => {
     printCopies: job.printCopies ?? null,
     manual: job.manual,
     eventId: job.eventId ?? null,
+    owner: WINDOW_ID,
+    updatedAt: Date.now(),
   });
   writePendingUploads(records);
 };
@@ -548,6 +561,10 @@ const resumePendingUploads = async () => {
     for (const record of readPendingUploads()) {
       const { sessionId, token, downloadUrl, fileStates } = record;
       if (!token || isSessionJobRunning(token)) continue;
+      // Still uploading in the other window (e.g. a manual session in the admin window).
+      if (record.owner && record.owner !== WINDOW_ID && Date.now() - (record.updatedAt ?? 0) < FOREIGN_JOB_GRACE_MS) {
+        continue;
+      }
       const retry = retryState.get(token);
       if (retry && Date.now() < retry.nextAt) continue;
 
@@ -620,13 +637,25 @@ const pruneOldUploads = async () => {
 };
 
 let started = false;
+let watchingSession = false;
+
+/**
+ * Uploads only the sessions run in THIS window (no resume/prune sweeps). The
+ * admin window needs it for manual sessions, which run through the booth
+ * screens inside the admin window; without it their QR never appears.
+ */
+export const startSessionUploadWatcher = () => {
+  if (watchingSession) return;
+  watchingSession = true;
+  useSessionStore.subscribe(maybeStart);
+  maybeStart();
+};
 
 /** Boots the upload watcher once. Call at app startup (store-level, not a component). */
 export const startUploadWatcher = () => {
   if (started) return;
   started = true;
-  useSessionStore.subscribe(maybeStart);
-  maybeStart();
+  startSessionUploadWatcher();
   void resumePendingUploads().finally(() => void pruneOldUploads());
   setInterval(() => void pruneOldUploads(), UPLOAD_CACHE_SWEEP_MS);
   setInterval(() => void resumePendingUploads(), RETRY_CHECK_MS);

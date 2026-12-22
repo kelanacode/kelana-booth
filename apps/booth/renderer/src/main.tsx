@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.tsx';
-import { startUploadWatcher } from './lib/uploadJob';
+import { startSessionUploadWatcher, startUploadWatcher } from './lib/uploadJob';
 import { startPrintListener } from './lib/printListener';
 import { startPrintQueueSync, startAutoQueueSync } from './lib/printQueueSync';
 import { useBoothAppearance } from './store/appearanceStore';
@@ -44,6 +44,10 @@ if (!isOrganizePath && !isAdminWindow) {
   // Owns the main-process print queue bridge: resolves framed images for jobs
   // just-in-time and mirrors job state onto each session's print_status.
   startPrintQueueSync();
+} else if (isAdminWindow) {
+  // Manual sessions started here run the booth screens in THIS window, so the
+  // admin must upload them itself (only them: resume sweeps stay in the booth).
+  startSessionUploadWatcher();
 }
 
 // Flow 2 prints: takes the prints guests' phones generated into the queue, and
