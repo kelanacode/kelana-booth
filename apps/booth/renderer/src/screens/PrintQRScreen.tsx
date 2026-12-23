@@ -9,6 +9,8 @@ import { getCanvasFilter } from '../utils/filters';
 import { generateQrDataUrl } from '../utils/qr';
 import QrResultView, { type ResultsPrintState, type ResultsUploadState } from '../components/booth/QrResultView';
 import PixelQrResultView from '../components/booth/PixelQrResultView';
+import EmailResultModal from '../components/booth/EmailResultModal';
+import { GALLERY_URL } from '../config';
 
 /** Enlarged QR: the window height minus the dialog's title, button and margins, capped by its width. */
 const MODAL_QR_SIZE = 'min(calc(100dvh - 15rem), calc(100vw - 6rem), 64rem)';
@@ -20,7 +22,7 @@ const MODAL_QR_SIZE = 'min(calc(100dvh - 15rem), calc(100vw - 6rem), 64rem)';
  * screen, so finishing early never interrupts it.
  */
 export const PrintQRScreen: React.FC = () => {
-  const { frame, filterId, photoSlots, printStatus, uploadStatus, downloadUrl, completeSession } = useSessionStore(
+  const { frame, filterId, photoSlots, printStatus, uploadStatus, downloadUrl, completeSession, sessionToken } = useSessionStore(
     (state) => ({
       frame: state.frame,
       filterId: state.filterId,
@@ -29,6 +31,7 @@ export const PrintQRScreen: React.FC = () => {
       uploadStatus: state.uploadStatus,
       downloadUrl: state.downloadUrl,
       completeSession: state.completeSession,
+      sessionToken: state.sessionToken,
     }),
   );
   const flowMode = useBoothConfig((state) => state.flowMode);
@@ -47,6 +50,9 @@ export const PrintQRScreen: React.FC = () => {
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
   const [modalQr, setModalQr] = useState<string | null>(null);
+  const [emailOpen, setEmailOpen] = useState(false);
+  // Email sends the /p/ gallery link, so it is offered only when that link is what the QR holds.
+  const canEmail = !isTimedFlow && Boolean(GALLERY_URL) && Boolean(sessionToken) && Boolean(downloadUrl);
 
   // Cloud failure must never block the local experience: once the QR exists
   // (downloadUrl is set) the guest can leave while files still upload.
@@ -161,8 +167,13 @@ export const PrintQRScreen: React.FC = () => {
           surfaceStyle={appearanceSurfaceStyle(active, theme.background)}
           onFinish={completeSession}
           onOpenQr={() => setQrOpen(true)}
+          onOpenEmail={canEmail ? () => setEmailOpen(true) : undefined}
         />
       </div>
+
+      {emailOpen && sessionToken && (
+        <EmailResultModal copy={copy} theme={theme} token={sessionToken} onClose={() => setEmailOpen(false)} />
+      )}
 
       {qrOpen && (
         <div

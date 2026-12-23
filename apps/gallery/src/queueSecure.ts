@@ -1,4 +1,4 @@
-import { nearTurnCopy, renderNearTurnEmail } from './emailTemplate';
+import { nearTurnCopy, renderNearTurnEmail, renderResultEmail, RESULT_EMAIL_SUBJECT } from './emailTemplate';
 import { qrSvgDataUrl } from './qr';
 
 /**
@@ -14,6 +14,7 @@ export interface QueueSecureEnv {
   QUEUE_DISPLAY_KEY?: string;
   RESEND_API_KEY?: string;
   QUEUE_EMAIL_FROM?: string;
+  RESULT_EMAIL_FROM?: string;
 }
 
 /** A QR is shown for this long before the tablet swaps it. */
@@ -172,6 +173,27 @@ export async function sendNearTurnEmail(env: QueueSecureEnv, origin: string, gue
         html,
         text,
       }),
+      signal: AbortSignal.timeout(8000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Sends the guest's gallery link ("your photos are ready") through Resend. */
+export async function sendResultEmail(env: QueueSecureEnv, origin: string, token: string, to: string): Promise<boolean> {
+  if (!env.RESEND_API_KEY) return false;
+  const from = env.RESULT_EMAIL_FROM || 'Kelana Photobooth <foto@send.ruangkelana.com>';
+  const { html, text } = renderResultEmail({
+    link: `${origin}/p/${token}`,
+    headerUrl: `${origin}/assets/email-header.png`,
+  });
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from, to: [to], subject: RESULT_EMAIL_SUBJECT, html, text }),
       signal: AbortSignal.timeout(8000),
     });
     return response.ok;

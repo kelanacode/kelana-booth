@@ -24,6 +24,8 @@ export interface QrResultViewProps {
   surfaceStyle?: React.CSSProperties;
   onFinish?: () => void;
   onOpenQr?: () => void;
+  /** Shown only when set: opens the "send the link to my email" dialog. */
+  onOpenEmail?: () => void;
 }
 
 export const STATUS_COLORS = {
@@ -100,6 +102,7 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
   surfaceStyle,
   onFinish,
   onOpenQr,
+  onOpenEmail,
 }) => {
   const { print, upload } = getResultStatuses(copy, printState, uploadState);
 
@@ -187,6 +190,20 @@ export const QrResultView: React.FC<QrResultViewProps> = ({
             {print && <StatusChip tone={print.tone} label={print.label} pulse={print.busy} />}
             <StatusChip tone={upload.tone} label={upload.label} pulse={upload.busy} />
           </div>
+
+          {onOpenEmail && (
+            <button
+              type="button"
+              onClick={onOpenEmail}
+              data-remote="email"
+              data-remote-label="Kirim ke email"
+              data-remote-kind="secondary"
+              className="min-h-11 w-full rounded-xl border-2 bg-white px-6 py-2.5 font-black uppercase tracking-[0.1em] landscape:text-[clamp(0.75rem,1.9cqh,1.2rem)] portrait:text-[clamp(0.75rem,1.4cqh,1.15rem)] shadow-[0_3px_0_rgba(0,0,0,0.15)] transition-transform hover:-translate-y-0.5"
+              style={{ borderColor: theme.deep, color: theme.deep, animation: 'pb-rise-pop 0.5s ease-out 0.6s both' }}
+            >
+              ✉ {copy.resultsEmailButton}
+            </button>
+          )}
 
           <button
             type="button"

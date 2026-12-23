@@ -248,6 +248,7 @@ export const PixelQrResultView: React.FC<QrResultViewProps> = ({
   surfaceStyle,
   onFinish,
   onOpenQr,
+  onOpenEmail,
 }) => {
   usePixelFont();
   const { print, upload } = getResultStatuses(copy, printState, uploadState);
@@ -349,6 +350,24 @@ export const PixelQrResultView: React.FC<QrResultViewProps> = ({
               {print && <PixelChip status={print} night={night} />}
               <PixelChip status={upload} night={night} />
             </div>
+
+            {onOpenEmail && (
+              <button
+                type="button"
+                onClick={onOpenEmail}
+                data-remote="email"
+                data-remote-label="Kirim ke email"
+                data-remote-kind="secondary"
+                className="relative w-full"
+                style={{ filter: `drop-shadow(0.6cqmin 0.6cqmin 0 ${night})` }}
+              >
+                <PixelBox border={night} fill={cream} width="0.5cqmin" step="0.6cqmin" innerClassName="flex items-center justify-center px-4 py-[1.2cqmin]">
+                  <span className="uppercase leading-[1.4] landscape:text-[clamp(0.55rem,1.6cqh,0.95rem)] portrait:text-[clamp(0.55rem,1.1cqh,0.9rem)]" style={{ color: night }}>
+                    {copy.resultsEmailButton}
+                  </span>
+                </PixelBox>
+              </button>
+            )}
 
             {/* finish: the start screen's PLAY button, with a block shadow the face presses into */}
             <button

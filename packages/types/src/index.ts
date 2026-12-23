@@ -316,6 +316,15 @@ export interface BoothCopywriting {
   resultsFinishDone: string;
   resultsQrModalTitle: string;
   resultsClose: string;
+  resultsEmailButton: string;
+  resultsEmailTitle: string;
+  resultsEmailHint: string;
+  resultsEmailSend: string;
+  resultsEmailSending: string;
+  resultsEmailSent: string;
+  resultsEmailInvalid: string;
+  resultsEmailError: string;
+  resultsEmailLimit: string;
   resultsLiveBadge: string;
   resultsGifBadge: string;
   resultsFramedLiveBadge: string;
@@ -588,6 +597,15 @@ export const DEFAULT_BOOTH_APPEARANCE: BoothAppearance = {
     resultsFinishDone: '✓ Selesai 🎉',
     resultsQrModalTitle: 'Scan untuk unduh',
     resultsClose: 'Tutup',
+    resultsEmailButton: 'Kirim link ke email',
+    resultsEmailTitle: 'Kirim link foto ke email',
+    resultsEmailHint: 'Link galeri fotomu akan dikirim ke email ini.',
+    resultsEmailSend: 'Kirim',
+    resultsEmailSending: 'Mengirim…',
+    resultsEmailSent: 'Terkirim! Cek inbox (atau folder spam) di {email}',
+    resultsEmailInvalid: 'Format email belum benar',
+    resultsEmailError: 'Gagal mengirim, coba lagi ya',
+    resultsEmailLimit: 'Batas kirim email untuk sesi ini sudah habis',
     resultsLiveBadge: 'Live',
     resultsGifBadge: 'GIF',
     resultsFramedLiveBadge: '📹 Framed live photo',
@@ -848,6 +866,15 @@ export const BOOTH_COPY_GROUPS: BoothCopyGroup[] = [
       { key: 'resultsFinishDone', label: 'Finish button (done)' },
       { key: 'resultsQrModalTitle', label: 'QR modal title' },
       { key: 'resultsClose', label: 'Close button' },
+      { key: 'resultsEmailButton', label: 'Email button' },
+      { key: 'resultsEmailTitle', label: 'Email dialog title' },
+      { key: 'resultsEmailHint', label: 'Email dialog hint' },
+      { key: 'resultsEmailSend', label: 'Email send button' },
+      { key: 'resultsEmailSending', label: 'Email sending' },
+      { key: 'resultsEmailSent', label: 'Email sent', hint: 'Token: {email}' },
+      { key: 'resultsEmailInvalid', label: 'Email invalid' },
+      { key: 'resultsEmailError', label: 'Email send failed' },
+      { key: 'resultsEmailLimit', label: 'Email limit reached' },
       { key: 'resultsLiveBadge', label: 'Live tab' },
       { key: 'resultsGifBadge', label: 'GIF tab' },
       { key: 'resultsFramedLiveBadge', label: 'Framed live badge' },

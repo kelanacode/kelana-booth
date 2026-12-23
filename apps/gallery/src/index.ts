@@ -8,6 +8,7 @@ import {
   renderQueueDisplayPage,
   safeEqual,
   sendNearTurnEmail,
+  sendResultEmail,
   verifyQrToken,
   type NearTurn,
 } from './queueSecure';
@@ -25,6 +26,8 @@ export interface Env {
   /** Resend API key for the "your turn is near" email. */
   RESEND_API_KEY?: string;
   QUEUE_EMAIL_FROM?: string;
+  /** Sender for the "your photos are ready" email (defaults to foto@send.ruangkelana.com). */
+  RESULT_EMAIL_FROM?: string;
 }
 
 const TOKEN_BYTES = 16;
@@ -235,6 +238,7 @@ async function handleDeleteSession(env: Env, token: string): Promise<Response> {
       }
       cursor = listed.truncated ? listed.cursor : undefined;
     } while (cursor);
+    await env.GALLERY_BUCKET.delete(`email-log/${token}.json`);
   } catch (error) {
     return json({ error: `R2 delete failed: ${String(error)}` }, { status: 500 });
   }
@@ -277,6 +281,56 @@ async function handleDownload(env: Env, token: string, name: string): Promise<Re
  * to update sessions by the dedicated RLS policy, and plain fetch keeps the
  * Worker free of the Supabase JS runtime dependency.
  */
+const EMAIL_RE = /^[^\s@<>()",;:]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+/** Emails one session may send in total, and the wait between two of them. */
+const RESULT_EMAIL_MAX = 3;
+const RESULT_EMAIL_GAP_MS = 15_000;
+
+/**
+ * POST /api/sessions/:token/email {email}: emails the guest their gallery link.
+ * The link is always built here (never taken from the request), the session
+ * must exist, and each session can send only a few emails. The address itself
+ * is not stored: only how many emails went out and when.
+ */
+async function handleResultEmail(request: Request, env: Env, token: string, origin: string): Promise<Response> {
+  const noStore = { headers: { 'cache-control': 'no-store' } };
+  if (!/^[A-Za-z0-9_-]{16,80}$/.test(token)) return json({ ok: false, reason: 'bad_token' }, { status: 400, ...noStore });
+  let email = '';
+  try {
+    const body = (await request.json()) as { email?: unknown };
+    if (typeof body.email === 'string') email = body.email.trim().slice(0, 254);
+  } catch {
+    // invalid body: rejected below
+  }
+  if (!EMAIL_RE.test(email)) return json({ ok: false, reason: 'bad_email' }, { status: 400, ...noStore });
+  if (!env.RESEND_API_KEY) return json({ ok: false, reason: 'not_configured' }, { status: 503, ...noStore });
+
+  const meta = await env.GALLERY_BUCKET.head(`${SESSION_PREFIX}${token}/meta.json`);
+  if (!meta) return json({ ok: false, reason: 'not_found' }, { status: 404, ...noStore });
+
+  // Kept outside the session folder so it never shows up in the file list.
+  const logKey = `email-log/${token}.json`;
+  let log = { count: 0, lastAt: 0 };
+  try {
+    const existing = await env.GALLERY_BUCKET.get(logKey);
+    if (existing) {
+      const parsed = (await existing.json()) as { count?: unknown; lastAt?: unknown };
+      log = { count: Number(parsed.count) || 0, lastAt: Number(parsed.lastAt) || 0 };
+    }
+  } catch {
+    // unreadable log: start over
+  }
+  if (log.count >= RESULT_EMAIL_MAX) return json({ ok: false, reason: 'limit' }, { status: 429, ...noStore });
+  if (Date.now() - log.lastAt < RESULT_EMAIL_GAP_MS) return json({ ok: false, reason: 'too_soon' }, { status: 429, ...noStore });
+
+  const sent = await sendResultEmail(env, origin, token, email);
+  if (!sent) return json({ ok: false, reason: 'send_failed' }, { status: 502, ...noStore });
+  await env.GALLERY_BUCKET.put(logKey, JSON.stringify({ count: log.count + 1, lastAt: Date.now() }), {
+    httpMetadata: { contentType: 'application/json; charset=utf-8', cacheControl: 'no-store' },
+  });
+  return json({ ok: true, remaining: RESULT_EMAIL_MAX - log.count - 1 }, noStore);
+}
+
 async function handleMarkReady(env: Env, token: string): Promise<Response> {
   const url = `${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/sessions?token=eq.${encodeURIComponent(token)}`;
   try {
@@ -639,6 +693,12 @@ export default {
     if (request.method === 'GET' && pathname.startsWith('/api/frames/')) {
       const id = pathname.slice('/api/frames/'.length).split('/')[0];
       return handleGetFrame(env, id);
+    }
+
+    // Email the guest their gallery link: /api/sessions/:token/email
+    if (request.method === 'POST' && pathname.startsWith('/api/sessions/') && pathname.endsWith('/email')) {
+      const token = pathname.slice('/api/sessions/'.length, -'/email'.length);
+      return handleResultEmail(request, env, token, origin);
     }
 
     // Flow-2: mark a session as ready to print from the arrange UI. The /p/
