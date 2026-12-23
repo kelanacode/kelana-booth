@@ -424,7 +424,8 @@ app.whenReady().then(() => {
   });
   setupAdminAccess();
   createWindow();
-  if (process.env.NODE_ENV === 'development') {
+  // The Ubuntu launcher sets BOOTH_OPEN_ADMIN=1 so a production run opens the admin window too.
+  if (process.env.NODE_ENV === 'development' || process.env.BOOTH_OPEN_ADMIN === '1') {
     createAdminWindow();
   }
 });
