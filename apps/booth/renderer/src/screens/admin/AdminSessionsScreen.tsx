@@ -10,6 +10,7 @@ import {
   isManualSession,
   listSessions,
   sessionFileUrl,
+  sessionPreviewFileUrl,
   patchSessionMeta,
   sessionPrintCopies,
   sessionPrintedCopies,
@@ -118,6 +119,8 @@ const sessionLink = (session: SessionRecord): { url: string; pending: boolean } 
 
 interface ResultLinkProps {
   src: string | null;
+  /** Smaller image to show; the link still opens `src`. */
+  preview?: string | null;
   label: string;
   icon: React.ReactNode;
   fit?: 'cover' | 'contain';
@@ -263,14 +266,14 @@ const reconcileFromGallery = async (
   await Promise.all(Array.from({ length: Math.min(GALLERY_CHECKS_AT_ONCE, queue.length) }, worker));
 };
 
-/** Best available preview: the framed result, else the first photo. */
+/** Small image of the best available preview: the framed result, else the first photo. */
 const sessionPreviewUrl = (session: SessionRecord): string | null => {
   const framed = session.files.find((file) => file.name === 'framed.png' && file.uploaded);
   const photo = session.files
     .filter((file) => file.name.startsWith('photo-') && file.uploaded)
     .sort((a, b) => a.name.localeCompare(b.name))[0];
   const file = framed ?? photo;
-  return file ? sessionFileUrl(session.token, file.name) : null;
+  return file ? sessionPreviewFileUrl(session.token, file.name) : null;
 };
 
 interface SessionCardProps {
@@ -1146,7 +1149,7 @@ export const AdminSessionsScreen: React.FC = () => {
   const resultUrl = (file: SessionFileState | undefined): string | null =>
     file ? sessionFileUrl(resultsSession!.token, file.name) : null;
 
-  const ResultLink: React.FC<ResultLinkProps> = ({ src, label, icon, fit = 'cover' }) =>
+  const ResultLink: React.FC<ResultLinkProps> = ({ src, preview, label, icon, fit = 'cover' }) =>
     src ? (
       <a
         href={src}
@@ -1155,7 +1158,7 @@ export const AdminSessionsScreen: React.FC = () => {
         className="group relative block overflow-hidden rounded-xl border border-white/10 bg-pbx-ui-raised"
       >
         <img
-          src={src}
+          src={preview ?? src}
           alt={label}
           loading="lazy"
           decoding="async"
@@ -1586,6 +1589,7 @@ export const AdminSessionsScreen: React.FC = () => {
                     </h4>
                     <ResultLink
                       src={framedFile && framedFile.uploaded ? resultUrl(framedFile) : null}
+                      preview={sessionPreviewFileUrl(resultsSession.token, 'framed.png')}
                       label="Framed"
                       icon={<IconImage className="h-3.5 w-3.5" />}
                       fit="contain"
@@ -1634,6 +1638,7 @@ export const AdminSessionsScreen: React.FC = () => {
                         <ResultLink
                           key={file.name}
                           src={file.uploaded ? resultUrl(file) : null}
+                          preview={sessionPreviewFileUrl(resultsSession.token, file.name)}
                           label={file.name.replace('photo-', '').replace('.jpg', '')}
                           icon={<IconImage className="h-3.5 w-3.5" />}
                         />

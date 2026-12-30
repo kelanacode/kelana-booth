@@ -15,6 +15,10 @@ routes = [
 binding = "GALLERY_BUCKET"
 bucket_name = "photo-booth-gallery"
 
+# Makes the small previews served by /d/:token/:name?w=600 (see handlePreview).
+[images]
+binding = "IMAGES"
+
 # Supabase server SDK config. SUPABASE_SECRET_KEY is a secret: set it locally
 # in .dev.vars and remotely with `wrangler secret put SUPABASE_SECRET_KEY`.
 # Every minute: email guests who are 1-2 places from the front of the queue.

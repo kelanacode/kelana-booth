@@ -3,7 +3,7 @@ import {
   SessionRecord,
   getUploadedBlob,
   listSessions,
-  sessionFileUrl,
+  sessionPreviewFileUrl,
   patchSessionMeta,
   sessionPrintCopies,
 } from '../../lib/sessions';
@@ -79,7 +79,7 @@ const JobThumb: React.FC<{ token?: string; fileName: string }> = ({ token, fileN
         if (!cancelled) setUrl(objectUrl);
         return;
       }
-      const remote = sessionFileUrl(token, fileName);
+      const remote = sessionPreviewFileUrl(token, fileName);
       if (remote && !cancelled) setUrl(remote);
     };
     void load();

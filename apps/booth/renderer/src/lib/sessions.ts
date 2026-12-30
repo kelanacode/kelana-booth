@@ -278,6 +278,12 @@ export const deleteSessions = async (tokens: string[]): Promise<void> => {
 export const sessionFileUrl = (token: string, name: string): string | null =>
   GALLERY_URL ? `${GALLERY_URL}/d/${token}/${encodeURIComponent(name)}` : null;
 
+/** Small version of a stored photo, for showing on screen only (the worker makes it; never print or export it). */
+export const sessionPreviewFileUrl = (token: string, name: string, width: 600 | 1200 = 600): string | null => {
+  const url = sessionFileUrl(token, name);
+  return url && `${url}?w=${width}`;
+};
+
 export const sessionGalleryUrl = (token: string): string | null =>
   GALLERY_URL ? `${GALLERY_URL}/p/${token}` : null;
 

@@ -10,9 +10,9 @@ interface LazyThumbProps {
 }
 
 /**
- * Session preview that downloads only when it is about to be seen. The files
- * are full print sheets (about 2 MB each), and the browser's own loading="lazy"
- * starts them thousands of pixels early on slow connections. One that scrolls
+ * Session preview that downloads only when it is about to be seen. The
+ * browser's own loading="lazy" starts thousands of pixels early on slow
+ * connections. One that scrolls
  * away before it finished is dropped, so the visible ones get the bandwidth.
  */
 export const LazyThumb: React.FC<LazyThumbProps> = ({ src, alt, className = '', iconClassName = 'h-10 w-10' }) => {

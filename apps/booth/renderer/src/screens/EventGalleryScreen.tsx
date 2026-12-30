@@ -15,9 +15,9 @@ type State = { status: 'loading' } | { status: 'missing' } | { status: 'ready'; 
 const KEEP_AROUND = 2;
 
 /**
- * One slide. The photo is a full print sheet (about 2 MB), so it is fetched only
- * when `active`; until then, and while it downloads, a placeholder holds its
- * place. The QR and the save button work without waiting for the photo.
+ * One slide. The photo is fetched only when `active`; until then, and while it
+ * downloads, a placeholder holds its place. The QR and the save button work
+ * without waiting for the photo.
  */
 function GallerySlide({
   slide,
@@ -128,7 +128,7 @@ export function EventGalleryScreen({ eventKey }: { eventKey: string }) {
       const slides = sessions.map(
         ({ token }): Slide => ({
           token,
-          image: `${GALLERY_URL}/d/${token}/framed.png`,
+          image: `${GALLERY_URL}/d/${token}/framed.png?w=1200`,
           link: `${GALLERY_URL}/p/${token}`,
         }),
       );

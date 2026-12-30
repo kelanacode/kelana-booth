@@ -15,6 +15,8 @@ import {
 
 export interface Env {
   GALLERY_BUCKET: R2Bucket;
+  /** Cloudflare Images: resizes previews. Without it they are the full files. */
+  IMAGES?: ImagesBinding;
   SUPABASE_URL: string;
   SUPABASE_PUBLISHABLE_KEY: string;
   SUPABASE_SECRET_KEY: string;
@@ -32,6 +34,10 @@ export interface Env {
 
 const TOKEN_BYTES = 16;
 const SESSION_PREFIX = 'sessions/';
+/** Made previews, apart from the session's own files so no file list shows them. */
+const PREVIEW_PREFIX = 'previews/';
+/** Preview widths on offer; a fixed set, as each one made is stored and counts as a paid transformation. */
+const PREVIEW_WIDTHS = ['600', '1200'];
 
 function secureToken(): string {
   const bytes = new Uint8Array(TOKEN_BYTES);
@@ -228,16 +234,17 @@ async function handleList(env: Env, token: string, origin: string): Promise<Resp
 
 /** Deletes every object (files + meta marker) belonging to a session. */
 async function handleDeleteSession(env: Env, token: string): Promise<Response> {
-  const prefix = `${SESSION_PREFIX}${token}/`;
   try {
-    let cursor: string | undefined;
-    do {
-      const listed = await env.GALLERY_BUCKET.list({ prefix, cursor });
-      if (listed.objects.length > 0) {
-        await env.GALLERY_BUCKET.delete(listed.objects.map((object) => object.key));
-      }
-      cursor = listed.truncated ? listed.cursor : undefined;
-    } while (cursor);
+    for (const prefix of [`${SESSION_PREFIX}${token}/`, `${PREVIEW_PREFIX}${token}/`]) {
+      let cursor: string | undefined;
+      do {
+        const listed = await env.GALLERY_BUCKET.list({ prefix, cursor });
+        if (listed.objects.length > 0) {
+          await env.GALLERY_BUCKET.delete(listed.objects.map((object) => object.key));
+        }
+        cursor = listed.truncated ? listed.cursor : undefined;
+      } while (cursor);
+    }
     await env.GALLERY_BUCKET.delete(`email-log/${token}.json`);
   } catch (error) {
     return json({ error: `R2 delete failed: ${String(error)}` }, { status: 500 });
@@ -269,6 +276,56 @@ async function handleDownload(env: Env, token: string, name: string): Promise<Re
     headers.set(key, value);
   }
   return new Response(object.body, { headers, status: 200 });
+}
+
+/**
+ * Small WebP version of a stored photo: /d/:token/:name?w=600. Made on the first
+ * request and kept in R2, so older sessions get one too and each is made once.
+ * It remembers the etag of the photo it came from: a photo uploaded again under
+ * the same name (a redone frame) gets a new preview. When none can be made, the
+ * full file is served instead.
+ */
+async function handlePreview(request: Request, env: Env, token: string, name: string, width: string): Promise<Response> {
+  const key = `${PREVIEW_PREFIX}${token}/${width}/${name}.webp`;
+  const sourceKey = `${SESSION_PREFIX}${token}/${name}`;
+  try {
+    const [source, stored] = await Promise.all([env.GALLERY_BUCKET.head(sourceKey), env.GALLERY_BUCKET.get(key)]);
+    if (!source) {
+      return json({ error: 'Not found' }, { status: 404 });
+    }
+    const etag = `"${source.etag}-${width}"`;
+    const headers = {
+      ...corsHeaders(),
+      'content-type': 'image/webp',
+      // Not immutable: a redone frame must show up. Checking again costs a 304.
+      'cache-control': 'public, max-age=3600',
+      etag,
+    };
+    if (stored && stored.customMetadata?.source === source.etag) {
+      if (request.headers.get('if-none-match')?.includes(etag)) {
+        return new Response(null, { status: 304, headers });
+      }
+      return new Response(stored.body, { headers });
+    }
+    const original = env.IMAGES ? await env.GALLERY_BUCKET.get(sourceKey) : null;
+    if (env.IMAGES && original) {
+      const result = await env.IMAGES.input(original.body)
+        .transform({ width: Number(width), fit: 'scale-down' })
+        .output({ format: 'image/webp', quality: 75 });
+      const bytes = await new Response(result.image()).arrayBuffer();
+      await env.GALLERY_BUCKET.put(key, bytes, {
+        httpMetadata: { contentType: 'image/webp' },
+        customMetadata: { source: original.etag },
+      });
+      return new Response(bytes, { headers: { ...headers, etag: `"${original.etag}-${width}"` } });
+    }
+  } catch (error) {
+    console.warn('[preview] serving the full file:', String(error));
+  }
+  const full = await handleDownload(env, token, name);
+  // Not kept under the preview's URL, so the next visit can get the small one.
+  full.headers.set('cache-control', 'no-store');
+  return full;
 }
 
 /**
@@ -737,6 +794,10 @@ export default {
       const name = parts.slice(1).join('/');
       if (!token || !name) {
         return json({ error: 'Bad request' }, { status: 400 });
+      }
+      const width = url.searchParams.get('w');
+      if (width && PREVIEW_WIDTHS.includes(width) && /\.(jpe?g|png|webp)$/i.test(name)) {
+        return handlePreview(request, env, token, name, width);
       }
       return handleDownload(env, token, name);
     }

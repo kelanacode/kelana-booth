@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { sessionFileUrl, sessionPrintedCopies, SessionRecord } from '../../lib/sessions';
+import { sessionPreviewFileUrl, sessionPrintedCopies, SessionRecord } from '../../lib/sessions';
 import { FRAME_TOP_MAX_MM } from '../../lib/printSheet';
 import { DEFAULT_PRINTER, useBoothConfig } from '../../store/boothConfigStore';
 import { IconPrinter } from './AdminIcons';
@@ -59,7 +59,7 @@ export const PrintSessionModal: React.FC<PrintSessionModalProps> = ({
 
   if (!session) return null;
 
-  const preview = sessionFileUrl(session.token, 'framed.png');
+  const preview = sessionPreviewFileUrl(session.token, 'framed.png');
   const alreadyPrinted = session.print_status === 'success';
   const noQueue = !printer.queueName;
   const frameTop = clampFrameTop(printer.frameTopMm);
