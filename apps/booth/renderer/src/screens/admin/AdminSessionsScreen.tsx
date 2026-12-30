@@ -277,12 +277,33 @@ const sessionPreviewUrl = (session: SessionRecord): string | null => {
   return file ? sessionPreviewFileUrl(session.token, file.name) : null;
 };
 
+/** `toggle` picks or drops one session, `range` picks everything from the last picked one to this one. */
+type SelectMode = 'toggle' | 'range';
+
+/**
+ * Ctrl (Cmd on a Mac) or Shift + click anywhere on a card or row selects it, like
+ * files in a folder. Buttons, links and the checkbox keep their own click.
+ */
+const selectClickProps = (onSelect: (mode: SelectMode) => void) => ({
+  onMouseDown: (event: React.MouseEvent) => {
+    // Shift + click would otherwise mark the text in between.
+    if (event.shiftKey) event.preventDefault();
+  },
+  onClick: (event: React.MouseEvent) => {
+    if (!event.shiftKey && !event.ctrlKey && !event.metaKey) return;
+    if ((event.target as Element).closest('a, button, input')) return;
+    // Keeps the checkbox's label from toggling it a second time.
+    event.preventDefault();
+    onSelect(event.shiftKey ? 'range' : 'toggle');
+  },
+});
+
 interface SessionCardProps {
   session: SessionRecord;
   event: BoothEvent | null;
   selected: boolean;
   uploadBusy: boolean;
-  onToggle: () => void;
+  onSelect: (mode: SelectMode) => void;
   onOpen: () => void;
   onReupload: () => void;
   /** Opens the print confirmation; absent when the session cannot be printed here. */
@@ -308,7 +329,7 @@ const SessionRow: React.FC<SessionCardProps> = ({
   event,
   selected,
   uploadBusy,
-  onToggle,
+  onSelect,
   onOpen,
   onReupload,
   onPrint,
@@ -320,6 +341,7 @@ const SessionRow: React.FC<SessionCardProps> = ({
   const link = sessionLink(session);
   return (
     <tr
+      {...selectClickProps(onSelect)}
       className={`border-b border-white/5 transition last:border-0 ${
         selected ? 'bg-pbx-ui-hi/10' : 'hover:bg-white/[0.03]'
       }`}
@@ -328,7 +350,7 @@ const SessionRow: React.FC<SessionCardProps> = ({
         <input
           type="checkbox"
           checked={selected}
-          onChange={onToggle}
+          onChange={(event) => onSelect((event.nativeEvent as MouseEvent).shiftKey ? 'range' : 'toggle')}
           className="h-4 w-4 accent-pbx-ui-hi"
           aria-label={`Select ${session.token}`}
         />
@@ -488,7 +510,7 @@ const SessionCard: React.FC<SessionCardProps> = ({
   event,
   selected,
   uploadBusy,
-  onToggle,
+  onSelect,
   onOpen,
   onReupload,
   onPrint,
@@ -500,6 +522,7 @@ const SessionCard: React.FC<SessionCardProps> = ({
   const link = sessionLink(session);
   return (
     <div
+      {...selectClickProps(onSelect)}
       className={`group relative overflow-hidden rounded-xl border bg-pbx-ui-raised shadow-lg transition ${
         selected ? 'border-pbx-ui-hi ring-2 ring-pbx-ui-hi/40' : 'border-white/10 hover:border-pbx-ui-brand/40'
       }`}
@@ -579,7 +602,7 @@ const SessionCard: React.FC<SessionCardProps> = ({
           <input
             type="checkbox"
             checked={selected}
-            onChange={onToggle}
+            onChange={(event) => onSelect((event.nativeEvent as MouseEvent).shiftKey ? 'range' : 'toggle')}
             className="h-4 w-4 accent-pbx-ui-hi"
             aria-label={`Select ${session.token}`}
           />
@@ -791,18 +814,40 @@ export const AdminSessionsScreen: React.FC = () => {
 
   const allVisibleSelected = filteredSessions.length > 0 && filteredSessions.every((s) => selected.has(s.token));
 
+  /**
+   * Where a Shift range starts, and what was selected before it: another Shift
+   * click redraws the range from the same start instead of adding to it.
+   */
+  const rangeStart = useRef<{ token: string; base: Set<string> } | null>(null);
+  const clearSelection = () => {
+    rangeStart.current = null;
+    setSelected(new Set());
+  };
+
   const toggleAll = () => {
+    rangeStart.current = null;
     setSelected(allVisibleSelected ? new Set() : new Set(filteredSessions.map((s) => s.token)));
   };
 
-  const toggleOne = (token: string) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(token)) next.delete(token);
-      else next.add(token);
-      return next;
-    });
+  const selectSession = (token: string, mode: SelectMode) => {
+    const start = rangeStart.current;
+    if (mode === 'range') {
+      const from = start ? filteredSessions.findIndex((s) => s.token === start.token) : -1;
+      const to = filteredSessions.findIndex((s) => s.token === token);
+      if (start && from >= 0 && to >= 0) {
+        const range = filteredSessions.slice(Math.min(from, to), Math.max(from, to) + 1);
+        setSelected(new Set([...start.base, ...range.map((s) => s.token)]));
+        return;
+      }
+    }
+    const next = new Set(selected);
+    // Shift with nothing to start from just picks this one.
+    if (mode === 'toggle' && next.has(token)) next.delete(token);
+    else next.add(token);
+    rangeStart.current = { token, base: next };
+    setSelected(next);
   };
+  const hiddenSelected = selected.size - filteredSessions.filter((s) => selected.has(s.token)).length;
 
   const handleReupload = async (session: SessionRecord) => {
     setBusy(`upload:${session.token}`);
@@ -851,7 +896,9 @@ export const AdminSessionsScreen: React.FC = () => {
     setMoveBusy(true);
     try {
       await assignSessionsToEvent(Array.from(selected), eventId);
-      setSelected(new Set());
+      const target = eventId ? eventsById.get(eventId)?.name ?? 'the event' : 'Unassigned';
+      setNotice(`Moved ${selected.size} session${selected.size === 1 ? '' : 's'} to ${target}.`);
+      clearSelection();
       await refresh(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Moving sessions failed');
@@ -1027,7 +1074,8 @@ export const AdminSessionsScreen: React.FC = () => {
       await deleteSessions(tokens);
       dropPendingUploads(tokens);
       await deleteUploadedBlobs(tokens);
-      setSelected(new Set());
+      setNotice(`Deleted ${tokens.length} session${tokens.length === 1 ? '' : 's'}.`);
+      clearSelection();
       setDeleteOpen(false);
       await refresh(true);
     } catch (err) {
@@ -1190,26 +1238,6 @@ export const AdminSessionsScreen: React.FC = () => {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          {selected.size > 0 && (
-            <select
-              value=""
-              disabled={moveBusy}
-              onChange={(e) => {
-                const value = e.target.value;
-                if (value) void handleMove(value === 'none' ? null : value);
-              }}
-              className="rounded-full border border-white/10 bg-pbx-ui-raised px-3 py-2 text-sm text-white focus:outline-none disabled:opacity-50"
-              aria-label="Move selected sessions to event"
-            >
-              <option value="">{moveBusy ? 'Moving…' : `Move ${selected.size} to…`}</option>
-              {events.map((event) => (
-                <option key={event.id} value={event.id}>
-                  {event.name}
-                </option>
-              ))}
-              <option value="none">Unassigned</option>
-            </select>
-          )}
           <button
             onClick={() => setManualOpen(true)}
             className="inline-flex items-center gap-2 rounded-full bg-pbx-ui-hi px-4 py-2 text-sm font-bold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong"
@@ -1223,39 +1251,28 @@ export const AdminSessionsScreen: React.FC = () => {
           >
             Events
           </button>
-          {selected.size > 0 && (
-            <button
-              onClick={() => void handleDownloadFramed()}
-              disabled={downloadProgress !== null}
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 disabled:opacity-60"
-              title="Download the framed photo of each selected session (ZIP for more than one)"
-            >
-              <IconDownload className="h-4 w-4" />
-              {downloadProgress ? `Downloading ${downloadProgress}…` : `Download ${selected.size} framed`}
-            </button>
-          )}
-          {selected.size > 0 && (
-            <button
-              onClick={() => setDeleteOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-2 text-sm font-semibold text-[#ff8aa8] transition hover:bg-[#ff5e87]/20"
-            >
-              <IconTrash className="h-4 w-4" />
-              Delete {selected.size}
-            </button>
-          )}
           <RefreshIcon onClick={() => { setRefreshing(true); refresh(true); }} spinning={refreshing} />
         </div>
       </header>
       <PlannedSessions />
 
-      {error && (
-        <div className="rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-3 text-sm text-[#ff8aa8]">
-          {error}
-        </div>
-      )}
-      {notice && (
-        <div className="rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200" role="status">
-          {notice}
+      {/* Sticky: the actions can be used from anywhere in the list. */}
+      {(error || notice) && (
+        <div className="sticky top-0 z-30 mb-3 space-y-2">
+          {error && (
+            <div className="rounded-lg bg-pbx-ui-panel shadow-lg" role="alert">
+              <div className="rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-3 text-sm text-[#ff8aa8]">
+                {error}
+              </div>
+            </div>
+          )}
+          {notice && (
+            <div className="rounded-lg bg-pbx-ui-panel shadow-lg" role="status">
+              <div className="rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">
+                {notice}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -1282,7 +1299,7 @@ export const AdminSessionsScreen: React.FC = () => {
             aria-selected={eventFilter === chip.id}
             onClick={() => {
               setEventFilter(chip.id);
-              setSelected(new Set());
+              clearSelection();
             }}
             className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition ${
               eventFilter === chip.id
@@ -1411,6 +1428,7 @@ export const AdminSessionsScreen: React.FC = () => {
               id="sessions-select-all"
             />
             <label htmlFor="sessions-select-all">Select all {filteredSessions.length} session{filteredSessions.length === 1 ? '' : 's'}</label>
+            <span className="hidden text-white/35 md:inline">· Shift + click for a range, Ctrl + click to pick one by one</span>
             <div className="ml-auto">
               <ViewToggle view={view} onChange={changeView} />
             </div>
@@ -1424,7 +1442,7 @@ export const AdminSessionsScreen: React.FC = () => {
                   event={session.event_id ? eventsById.get(session.event_id) ?? null : null}
                   selected={selected.has(session.token)}
                   uploadBusy={busy === `upload:${session.token}`}
-                  onToggle={() => toggleOne(session.token)}
+                  onSelect={(mode) => selectSession(session.token, mode)}
                   onOpen={() => setResultsToken(session.token)}
                   onReupload={() => handleReupload(session)}
                   onPrint={printHandler(session)}
@@ -1454,7 +1472,7 @@ export const AdminSessionsScreen: React.FC = () => {
                       event={session.event_id ? eventsById.get(session.event_id) ?? null : null}
                       selected={selected.has(session.token)}
                       uploadBusy={busy === `upload:${session.token}`}
-                      onToggle={() => toggleOne(session.token)}
+                      onSelect={(mode) => selectSession(session.token, mode)}
                       onOpen={() => setResultsToken(session.token)}
                       onReupload={() => handleReupload(session)}
                       onPrint={printHandler(session)}
@@ -1471,6 +1489,66 @@ export const AdminSessionsScreen: React.FC = () => {
             </ListEnd>
           )}
         </>
+      )}
+
+      {/* Actions for the selection, floating over the list (above the phone's bottom menu). */}
+      {selected.size > 0 && (
+        <div className="pointer-events-none sticky -bottom-8 z-20 mt-4 flex justify-center md:bottom-0">
+          <div
+            role="toolbar"
+            aria-label="Selected sessions"
+            className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-2 rounded-3xl border border-white/15 bg-pbx-ui-panel p-2 shadow-[0_12px_40px_rgba(0,0,0,0.6)]"
+          >
+            <button
+              onClick={clearSelection}
+              title="Clear selection"
+              aria-label="Clear selection"
+              className="grid h-9 w-9 place-items-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white"
+            >
+              &#10005;
+            </button>
+            <span className="pr-2 text-sm font-semibold text-white" aria-live="polite">
+              {selected.size} selected
+              {hiddenSelected > 0 && (
+                <span className="font-normal text-amber-300"> ({hiddenSelected} hidden by filters)</span>
+              )}
+            </span>
+            <select
+              value=""
+              disabled={moveBusy}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value) void handleMove(value === 'none' ? null : value);
+              }}
+              className="max-w-[12rem] rounded-full border border-white/10 bg-pbx-ui-raised px-3 py-2 text-sm text-white focus:outline-none disabled:opacity-50"
+              aria-label="Move selected sessions to event"
+            >
+              <option value="">{moveBusy ? 'Moving…' : 'Move to…'}</option>
+              {events.map((event) => (
+                <option key={event.id} value={event.id}>
+                  {event.name}
+                </option>
+              ))}
+              <option value="none">Unassigned</option>
+            </select>
+            <button
+              onClick={() => void handleDownloadFramed()}
+              disabled={downloadProgress !== null}
+              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 disabled:opacity-60"
+              title="Download the framed photo of each selected session (ZIP for more than one)"
+            >
+              <IconDownload className="h-4 w-4" />
+              {downloadProgress ? `${downloadProgress}…` : 'Download'}
+            </button>
+            <button
+              onClick={() => setDeleteOpen(true)}
+              className="inline-flex items-center gap-2 rounded-full border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-2 text-sm font-semibold text-[#ff8aa8] transition hover:bg-[#ff5e87]/20"
+            >
+              <IconTrash className="h-4 w-4" />
+              Delete
+            </button>
+          </div>
+        </div>
       )}
 
       <ManualSessionModal
@@ -1492,7 +1570,7 @@ export const AdminSessionsScreen: React.FC = () => {
       <ConfirmModal
         open={deleteOpen}
         title={`Delete ${selected.size} session${selected.size === 1 ? '' : 's'}?`}
-        message="This removes the admin records. Gallery uploads already stored on the server stay in place but become unreachable from the dashboard."
+        message="This removes the sessions and their photos from the gallery for good. The guests' gallery links and QR codes stop working."
         confirmLabel="Delete"
         cancelLabel="Cancel"
         danger
