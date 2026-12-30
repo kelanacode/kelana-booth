@@ -270,7 +270,8 @@ const reconcileFromGallery = async (
 const sessionPreviewUrl = (session: SessionRecord): string | null => {
   const framed = session.files.find((file) => file.name === 'framed.png' && file.uploaded);
   const photo = session.files
-    .filter((file) => file.name.startsWith('photo-') && file.uploaded)
+    // Booth photos are photo-NN, those of a manual session foto-NN (which may also be a video).
+    .filter((file) => /^(photo|foto)-.*\.(jpe?g|png|webp|gif)$/i.test(file.name) && file.uploaded)
     .sort((a, b) => a.name.localeCompare(b.name))[0];
   const file = framed ?? photo;
   return file ? sessionPreviewFileUrl(session.token, file.name) : null;
