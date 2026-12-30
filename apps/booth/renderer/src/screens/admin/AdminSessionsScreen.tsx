@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   SessionFileState,
   SessionPrintStatus,
@@ -27,6 +27,8 @@ import { PrintSessionModal } from '../../components/admin/PrintSessionModal';
 import { ManualSessionModal } from '../../components/admin/ManualSessionModal';
 import { redoablePhotoNames, redoSessionFrame } from '../../lib/manualSession';
 import { SkeletonCard } from '../../components/admin/Skeleton';
+import { LazyThumb } from '../../components/admin/LazyThumb';
+import { useNearViewport } from '../../hooks/useNearViewport';
 import { EventsManager } from '../../components/admin/EventsManager';
 import { PlannedSessions } from '../../components/admin/PlannedSessions';
 import { assignSessionsToEvent, BoothEvent, listEvents } from '../../lib/events';
@@ -150,6 +152,10 @@ const needsGallerySync = (row: SessionRecord): boolean => {
 
 /** When this window last asked the gallery about each session. */
 const galleryCheckedAt = new Map<string, number>();
+/** Checks still waiting or running, so a refresh never asks twice at once. */
+const galleryChecking = new Set<string>();
+/** Few at a time: on a slow connection they share it with the previews. */
+const GALLERY_CHECKS_AT_ONCE = 4;
 const MINUTE = 60_000;
 
 /**
@@ -199,62 +205,62 @@ const mergeGalleryFiles = (
  * record, and any session whose generated outputs (framed.png + GIFs) were
  * never recorded gets them merged back in — so the dashboard always shows
  * reality, raw photos and produced outputs alike.
+ *
+ * Runs behind the list, which is already on screen: each healed session is
+ * handed to `onSynced` as soon as its own check is done.
  */
-const reconcileFromGallery = async (rows: SessionRecord[]): Promise<SessionRecord[]> => {
+const reconcileFromGallery = async (
+  rows: SessionRecord[],
+  onSynced: (token: string, patch: Partial<SessionRecord>) => void,
+): Promise<void> => {
   if (!GALLERY_URL) {
-    return rows;
+    return;
   }
   const now = Date.now();
   const candidates = rows.filter((row) => {
     const age = now - new Date(row.created_at).getTime();
     const incomplete = needsGallerySync(row) || (row.upload_status === 'uploading' && age > 60_000);
-    if (!incomplete) return false;
+    if (!incomplete || galleryChecking.has(row.token)) return false;
     const checkedAt = galleryCheckedAt.get(row.token);
     return checkedAt === undefined || now - checkedAt >= gallerySyncEvery(age);
   });
-  if (candidates.length === 0) {
-    return rows;
-  }
-  for (const row of candidates) galleryCheckedAt.set(row.token, now);
+  for (const row of candidates) galleryChecking.add(row.token);
 
-  const synced = new Map<string, SessionRecord>();
-  await Promise.all(
-    candidates.map(async (row) => {
-      try {
-        const response = await fetch(`${GALLERY_URL}/api/sessions/${encodeURIComponent(row.token)}`);
-        if (!response.ok) {
-          return;
-        }
-        const body = (await response.json()) as { files?: Array<{ name?: unknown; size?: unknown; url?: unknown }> };
-        const merged = mergeGalleryFiles(row, body.files ?? []);
-        const changed = merged.length !== row.files.length;
-        const staleUploading =
-          row.upload_status === 'uploading' && row.created_at && now - new Date(row.created_at).getTime() > 60_000;
-        if (!changed && !staleUploading) {
-          return;
-        }
-        const patch: Parameters<typeof updateSessionRecord>[1] = { files: merged };
-        if (staleUploading) {
-          patch.upload_status = 'success';
-          patch.print_status = 'success';
-        }
-        updateSessionRecord(row.token, patch);
-        synced.set(row.token, {
-          ...row,
-          files: merged,
-          upload_status: patch.upload_status ?? row.upload_status,
-          print_status: patch.print_status ?? row.print_status,
-        });
-      } catch {
-        // Gallery unreachable — leave the row untouched; next refresh retries.
-        galleryCheckedAt.delete(row.token);
+  const check = async (row: SessionRecord) => {
+    try {
+      const response = await fetch(`${GALLERY_URL}/api/sessions/${encodeURIComponent(row.token)}`);
+      galleryCheckedAt.set(row.token, Date.now());
+      if (!response.ok) {
+        return;
       }
-    }),
-  );
-  if (synced.size === 0) {
-    return rows;
-  }
-  return rows.map((row) => synced.get(row.token) ?? row);
+      const body = (await response.json()) as { files?: Array<{ name?: unknown; size?: unknown; url?: unknown }> };
+      const merged = mergeGalleryFiles(row, body.files ?? []);
+      const changed = merged.length !== row.files.length;
+      const staleUploading =
+        row.upload_status === 'uploading' && row.created_at && now - new Date(row.created_at).getTime() > 60_000;
+      if (!changed && !staleUploading) {
+        return;
+      }
+      const patch: Pick<SessionRecord, 'files'> & Partial<Pick<SessionRecord, 'upload_status' | 'print_status'>> = { files: merged };
+      if (staleUploading) {
+        patch.upload_status = 'success';
+        patch.print_status = 'success';
+      }
+      updateSessionRecord(row.token, patch);
+      onSynced(row.token, patch);
+    } catch {
+      // Gallery unreachable — leave the row untouched; next refresh retries.
+      galleryCheckedAt.delete(row.token);
+    } finally {
+      galleryChecking.delete(row.token);
+    }
+  };
+
+  const queue = candidates.slice();
+  const worker = async () => {
+    for (let row = queue.shift(); row; row = queue.shift()) await check(row);
+  };
+  await Promise.all(Array.from({ length: Math.min(GALLERY_CHECKS_AT_ONCE, queue.length) }, worker));
 };
 
 /** Best available preview: the framed result, else the first photo. */
@@ -330,11 +336,11 @@ const SessionRow: React.FC<SessionCardProps> = ({
           className="block h-14 w-11 overflow-hidden rounded-md bg-black/30 ring-1 ring-white/10 transition hover:ring-pbx-ui-hi/60"
         >
           {preview ? (
-            <img
+            <LazyThumb
               src={preview}
               alt=""
-              loading="lazy"
-              className={`h-full w-full ${isFramed ? 'object-contain p-0.5' : 'object-cover'}`}
+              className={isFramed ? 'object-contain p-0.5' : 'object-cover'}
+              iconClassName="h-5 w-5"
             />
           ) : (
             <span className="grid h-full place-items-center text-white/25">
@@ -496,11 +502,10 @@ const SessionCard: React.FC<SessionCardProps> = ({
     >
       <div className="relative aspect-[3/4] bg-black/30">
         {preview ? (
-          <img
+          <LazyThumb
             src={preview}
             alt={`Session ${session.token}`}
-            loading="lazy"
-            className={`h-full w-full ${isFramed ? 'object-contain p-2' : 'object-cover'}`}
+            className={isFramed ? 'object-contain p-2' : 'object-cover'}
           />
         ) : (
           <div className="grid h-full place-items-center text-white/25">
@@ -625,6 +630,27 @@ const loadFramedBlob = async (session: SessionRecord): Promise<Blob | null> => {
   }
 };
 
+/** Sessions put on screen at first, and added each time the end of the list comes near. */
+const SESSIONS_BATCH = 24;
+
+/**
+ * End of the rendered part of the list: asks for the next batch once it comes
+ * near the screen. Key it by the count so each batch gets a fresh one.
+ */
+const ListEnd: React.FC<{ onNear: () => void; children: React.ReactNode }> = ({ onNear, children }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const near = useNearViewport(ref, 300);
+  useEffect(() => {
+    if (near) onNear();
+    // Only when it comes near; onNear is new on every render.
+  }, [near]);
+  return (
+    <div ref={ref} className="py-6 text-center text-xs text-white/45">
+      {children}
+    </div>
+  );
+};
+
 export const AdminSessionsScreen: React.FC = () => {
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -664,7 +690,13 @@ export const AdminSessionsScreen: React.FC = () => {
     }
   };
 
+  /** Number of the latest refresh, and whether it is still running. */
+  const refreshSeq = useRef(0);
+  const refreshRunning = useRef(false);
+
   const refresh = useCallback(async (silent = false) => {
+    const seq = ++refreshSeq.current;
+    refreshRunning.current = true;
     if (!silent) setLoading(true);
     try {
       const [rows, eventRows] = await Promise.all([
@@ -672,20 +704,32 @@ export const AdminSessionsScreen: React.FC = () => {
         // Events are optional context: a failure here must not hide sessions.
         listEvents().catch(() => null),
       ]);
+      // A newer refresh started meanwhile: its answer is the one to show.
+      if (seq !== refreshSeq.current) return;
       if (eventRows) setEvents(eventRows);
-      setSessions(await reconcileFromGallery(rows));
+      setSessions(rows);
       setError(null);
+      // Not awaited: the list must not wait for one gallery request per session.
+      void reconcileFromGallery(rows, (token, patch) =>
+        setSessions((all) => all.map((row) => (row.token === token ? { ...row, ...patch } : row))),
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load sessions');
+      if (seq === refreshSeq.current) setError(err instanceof Error ? err.message : 'Failed to load sessions');
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (seq === refreshSeq.current) {
+        refreshRunning.current = false;
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     refresh();
-    const timer = setInterval(() => refresh(true), 30000);
+    const timer = setInterval(() => {
+      // On a slow connection let the running one finish instead of piling up.
+      if (!refreshRunning.current) refresh(true);
+    }, 30000);
     return () => clearInterval(timer);
   }, [refresh]);
 
@@ -731,6 +775,15 @@ export const AdminSessionsScreen: React.FC = () => {
       return true;
     });
   }, [sessions, searchQuery, datePreset, customFrom, customTo, uploadFilter, printFilter, eventFilter, eventsById]);
+
+  // Lazy list: only the first batch is rendered, more as the end comes near.
+  // Filters, counts and "select all" still work on every matching session.
+  const [shownCount, setShownCount] = useState(SESSIONS_BATCH);
+  const shownSessions = filteredSessions.slice(0, shownCount);
+  const hasMore = shownCount < filteredSessions.length;
+  useEffect(() => {
+    setShownCount(SESSIONS_BATCH);
+  }, [searchQuery, datePreset, customFrom, customTo, uploadFilter, printFilter, eventFilter, view]);
 
   const allVisibleSelected = filteredSessions.length > 0 && filteredSessions.every((s) => selected.has(s.token));
 
@@ -1104,6 +1157,8 @@ export const AdminSessionsScreen: React.FC = () => {
         <img
           src={src}
           alt={label}
+          loading="lazy"
+          decoding="async"
           className={`w-full ${fit === 'contain' ? 'aspect-square bg-black/30 p-2 object-contain' : 'aspect-square object-cover'} transition group-hover:scale-105`}
         />
         <span className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-black/70 px-2 py-1.5 text-xs text-white/90">
@@ -1351,14 +1406,14 @@ export const AdminSessionsScreen: React.FC = () => {
               className="h-4 w-4 accent-pbx-ui-hi"
               id="sessions-select-all"
             />
-            <label htmlFor="sessions-select-all">Select all {filteredSessions.length} shown</label>
+            <label htmlFor="sessions-select-all">Select all {filteredSessions.length} session{filteredSessions.length === 1 ? '' : 's'}</label>
             <div className="ml-auto">
               <ViewToggle view={view} onChange={changeView} />
             </div>
           </div>
           {view === 'gallery' ? (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {filteredSessions.map((session) => (
+              {shownSessions.map((session) => (
                 <SessionCard
                   key={session.token}
                   session={session}
@@ -1388,7 +1443,7 @@ export const AdminSessionsScreen: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredSessions.map((session) => (
+                  {shownSessions.map((session) => (
                     <SessionRow
                       key={session.token}
                       session={session}
@@ -1405,6 +1460,11 @@ export const AdminSessionsScreen: React.FC = () => {
                 </tbody>
               </table>
             </div>
+          )}
+          {hasMore && (
+            <ListEnd key={shownCount} onNear={() => setShownCount(shownCount + SESSIONS_BATCH)}>
+              Showing {shownSessions.length} of {filteredSessions.length}, scroll for more…
+            </ListEnd>
           )}
         </>
       )}

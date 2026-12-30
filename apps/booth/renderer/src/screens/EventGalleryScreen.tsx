@@ -7,10 +7,94 @@ interface Slide {
   token: string;
   image: string;
   link: string;
-  qr: string | null;
 }
 
 type State = { status: 'loading' } | { status: 'missing' } | { status: 'ready'; name: string; slides: Slide[] };
+
+/** Slides kept downloaded on each side of the one on screen (next / previous only until it has loaded). */
+const KEEP_AROUND = 2;
+
+/**
+ * One slide. The photo is a full print sheet (about 2 MB), so it is fetched only
+ * when `active`; until then, and while it downloads, a placeholder holds its
+ * place. The QR and the save button work without waiting for the photo.
+ */
+function GallerySlide({
+  slide,
+  number,
+  active,
+  onLoaded,
+  onBroken,
+}: {
+  slide: Slide;
+  number: number;
+  active: boolean;
+  onLoaded: () => void;
+  onBroken: () => void;
+}) {
+  const [loaded, setLoaded] = useState(false);
+  const [qr, setQr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!active) {
+      // The photo is unmounted: show the placeholder again until it is back.
+      setLoaded(false);
+      return;
+    }
+    let cancelled = false;
+    generateQrDataUrl(slide.link, 240)
+      .then((url) => !cancelled && setQr(url))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [active, slide.link]);
+
+  return (
+    <section className="flex min-h-0 w-full flex-none snap-center flex-col items-center justify-center px-4 py-2">
+      <div className="relative flex max-h-full max-w-full items-center justify-center">
+        {!loaded && (
+          <div className="grid aspect-[2/3] h-[calc(100dvh-215px)] max-w-full place-items-center rounded-lg bg-white/5">
+            <span
+              role="status"
+              aria-label="Memuat foto"
+              className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white/80"
+            />
+          </div>
+        )}
+        {active && (
+          <img
+            src={slide.image}
+            alt={`Foto ${number}`}
+            decoding="async"
+            onLoad={() => {
+              setLoaded(true);
+              onLoaded();
+            }}
+            onError={onBroken}
+            className={`h-auto max-h-[calc(100dvh-215px)] w-auto max-w-full rounded-lg bg-white shadow-2xl ${
+              loaded ? 'block' : 'invisible absolute'
+            }`}
+          />
+        )}
+        {qr && (
+          <div className="absolute bottom-2 right-2 grid justify-items-center gap-0.5 rounded-xl bg-white p-1.5 text-[10px] font-bold text-neutral-800 shadow-lg">
+            <img src={qr} alt={`QR foto ${number}`} className="block h-auto w-[min(26vw,104px)]" />
+            <span>Scan QR</span>
+          </div>
+        )}
+      </div>
+      <a
+        href={slide.link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-3 inline-flex min-h-12 items-center justify-center rounded-2xl bg-white px-6 text-base font-bold text-neutral-900 shadow-lg"
+      >
+        Simpan foto
+      </a>
+    </section>
+  );
+}
 
 /**
  * Public event gallery, hosted by the web app at /gallery/:slugOrId: a swipeable
@@ -21,7 +105,10 @@ type State = { status: 'loading' } | { status: 'missing' } | { status: 'ready'; 
 export function EventGalleryScreen({ eventKey }: { eventKey: string }) {
   const [state, setState] = useState<State>({ status: 'loading' });
   const [broken, setBroken] = useState<Set<string>>(new Set());
+  const [loaded, setLoaded] = useState<Set<string>>(new Set());
   const [index, setIndex] = useState(0);
+  /** The slide the guest stopped at: photos swiped past quickly are never fetched. */
+  const [settled, setSettled] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -38,18 +125,14 @@ export function EventGalleryScreen({ eventKey }: { eventKey: string }) {
         setState({ status: 'missing' });
         return;
       }
-      const slides = await Promise.all(
-        sessions.map(async ({ token }): Promise<Slide> => {
-          const link = `${GALLERY_URL}/p/${token}`;
-          return {
-            token,
-            image: `${GALLERY_URL}/d/${token}/framed.png`,
-            link,
-            qr: await generateQrDataUrl(link, 240).catch(() => null),
-          };
+      const slides = sessions.map(
+        ({ token }): Slide => ({
+          token,
+          image: `${GALLERY_URL}/d/${token}/framed.png`,
+          link: `${GALLERY_URL}/p/${token}`,
         }),
       );
-      if (!cancelled) setState({ status: 'ready', name: data.name ?? '', slides });
+      setState({ status: 'ready', name: data.name ?? '', slides });
     })();
     return () => {
       cancelled = true;
@@ -57,6 +140,20 @@ export function EventGalleryScreen({ eventKey }: { eventKey: string }) {
   }, [eventKey]);
 
   const slides = state.status === 'ready' ? state.slides.filter((s) => !broken.has(s.token)) : [];
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(index), 150);
+    return () => window.clearTimeout(timer);
+  }, [index]);
+
+  // The photo on screen goes first; its neighbours follow once it is there.
+  const current = slides[settled];
+  const currentLoaded = current !== undefined && loaded.has(current.token);
+  const isActive = (i: number, token: string) => {
+    const distance = Math.abs(i - settled);
+    if (distance === 0) return true;
+    return distance <= KEEP_AROUND && (loaded.has(token) || (distance === 1 && currentLoaded));
+  };
 
   const go = (i: number) => {
     const track = trackRef.current;
@@ -104,34 +201,14 @@ export function EventGalleryScreen({ eventKey }: { eventKey: string }) {
             }}
           >
             {slides.map((s, i) => (
-              <section key={s.token} className="flex min-h-0 w-full flex-none snap-center flex-col items-center justify-center px-4 py-2">
-                <div className="relative flex max-h-full max-w-full items-center justify-center">
-                  <img
-                    src={s.image}
-                    alt={`Foto ${i + 1}`}
-                    loading={i < 2 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    onError={() => setBroken((prev) => new Set(prev).add(s.token))}
-                    className="block h-auto max-h-[calc(100dvh-215px)] w-auto max-w-full rounded-lg bg-white shadow-2xl"
-                  />
-                  {s.qr && (
-                    <div
-                      className="absolute bottom-2 right-2 grid justify-items-center gap-0.5 rounded-xl bg-white p-1.5 text-[10px] font-bold text-neutral-800 shadow-lg"
-                    >
-                      <img src={s.qr} alt={`QR foto ${i + 1}`} className="block h-auto w-[min(26vw,104px)]" />
-                      <span>Scan QR</span>
-                    </div>
-                  )}
-                </div>
-                <a
-                  href={s.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-flex min-h-12 items-center justify-center rounded-2xl bg-white px-6 text-base font-bold text-neutral-900 shadow-lg"
-                >
-                  Simpan foto
-                </a>
-              </section>
+              <GallerySlide
+                key={s.token}
+                slide={s}
+                number={i + 1}
+                active={isActive(i, s.token)}
+                onLoaded={() => setLoaded((prev) => new Set(prev).add(s.token))}
+                onBroken={() => setBroken((prev) => new Set(prev).add(s.token))}
+              />
             ))}
           </div>
           <button
