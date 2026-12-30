@@ -31,6 +31,7 @@ import { SkeletonCard } from '../../components/admin/Skeleton';
 import { LazyThumb } from '../../components/admin/LazyThumb';
 import { useNearViewport } from '../../hooks/useNearViewport';
 import { EventsManager } from '../../components/admin/EventsManager';
+import { EventBackupModal } from '../../components/admin/EventBackup';
 import { PlannedSessions } from '../../components/admin/PlannedSessions';
 import { assignSessionsToEvent, BoothEvent, listEvents } from '../../lib/events';
 import {
@@ -705,6 +706,7 @@ export const AdminSessionsScreen: React.FC = () => {
   const [events, setEvents] = useState<BoothEvent[]>([]);
   const [eventFilter, setEventFilter] = useState<EventFilter>('all');
   const [eventsOpen, setEventsOpen] = useState(false);
+  const [backupOpen, setBackupOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [moveBusy, setMoveBusy] = useState(false);
   const [view, setView] = useState<SessionsView>(readSessionsView);
@@ -1251,6 +1253,14 @@ export const AdminSessionsScreen: React.FC = () => {
           >
             Events
           </button>
+          <button
+            onClick={() => setBackupOpen(true)}
+            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10"
+            title="Save every session of an event to this computer"
+          >
+            <IconDownload className="h-4 w-4" />
+            Backup event
+          </button>
           <RefreshIcon onClick={() => { setRefreshing(true); refresh(true); }} spinning={refreshing} />
         </div>
       </header>
@@ -1557,6 +1567,14 @@ export const AdminSessionsScreen: React.FC = () => {
         defaultEventId={activeEvent?.id ?? null}
         onClose={() => setManualOpen(false)}
         onCreated={() => refresh(true)}
+      />
+
+      <EventBackupModal
+        open={backupOpen}
+        events={events}
+        sessions={sessions}
+        initial={eventFilter !== 'all' ? eventFilter : activeEvent?.id ?? events[0]?.id ?? 'none'}
+        onClose={() => setBackupOpen(false)}
       />
 
       <EventsManager

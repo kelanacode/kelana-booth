@@ -4,6 +4,7 @@ import { getAdminSession, onAdminAuthStateChange, signOutAdmin } from '../../lib
 import { navigateToAdmin, navigateToBooth } from '../../lib/navigation';
 import { takeSnackbar } from '../../lib/snackbarBus';
 import { AdminLayout, AdminNavArea } from '../../components/admin/AdminLayout';
+import { EventBackupProgress } from '../../components/admin/EventBackup';
 import { Snackbar, SnackbarVariant } from '../../components/admin/Snackbar';
 import { AdminLoginScreen } from './AdminLoginScreen';
 import { AdminDashboardScreen } from './AdminDashboardScreen';
@@ -172,6 +173,7 @@ export const AdminApp: React.FC = () => {
         {area === 'gif-frames' && <AdminGifFramesScreen />}
         {area === 'appearance' && <AdminAppearanceScreen />}
       </AdminLayout>
+      <EventBackupProgress />
       {snackbar && (
         <Snackbar
           message={snackbar.message}
