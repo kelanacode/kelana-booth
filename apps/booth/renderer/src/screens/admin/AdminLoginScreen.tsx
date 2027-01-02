@@ -28,66 +28,88 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({ onAuthentica
     }
   };
 
+  const field =
+    'h-14 w-full rounded-xl border border-pbx-ui-line-strong bg-pbx-ui-raised px-4 text-base text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted focus:border-pbx-ui-hi';
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-pbx-ui-hi px-4 text-pbx-ui-ink">
-      <div className="w-full max-w-[400px]">
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-2xl bg-pbx-ui-raised p-7"
-        >
-          <KelanaMark className="h-12 w-16" />
-          <h1 className="mb-5 mt-4 text-2xl font-extrabold tracking-tight text-pbx-ui-hi">Booth Admin</h1>
-          {error && (
-            <div className="mb-4 rounded-lg border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-4 py-3 text-sm text-pbx-ui-danger">
-              {error}
-            </div>
-          )}
-
-          <label className="mb-1.5 block text-sm font-medium text-pbx-ui-ink-soft" htmlFor="admin-email">
-            Email
-          </label>
-          <input
-            id="admin-email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            className="mb-5 w-full h-12 rounded-xl border border-pbx-ui-line-strong bg-pbx-ui-raised px-4 text-base text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted focus:border-pbx-ui-hi"
-          />
-
-          <div className="mb-1.5 flex items-center justify-between">
-            <label className="block text-sm font-medium text-pbx-ui-ink-soft" htmlFor="admin-password">
-              Password
-            </label>
-            <button
-              type="button"
-              onClick={() => setShowPassword((value) => !value)}
-              className="text-xs text-pbx-ui-ink-muted transition hover:text-pbx-ui-ink-soft"
-            >
-              {showPassword ? 'Hide' : 'Show'}
-            </button>
+    <div className="flex min-h-screen bg-pbx-ui-raised text-pbx-ui-ink min-[900px]:p-3">
+      <main className="flex flex-1 flex-col">
+        <img
+          src={`${import.meta.env.BASE_URL}brand/login-booth.svg`}
+          alt=""
+          className="h-[26vh] max-h-60 w-full object-cover object-[50%_36%] min-[900px]:hidden"
+        />
+        <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-6 py-8">
+          <div className="flex items-center gap-2.5">
+            <KelanaMark className="h-9 w-12" />
+            <span className="text-base font-bold text-pbx-ui-hi">Booth Admin</span>
           </div>
-          <input
-            id="admin-password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-            className="mb-6 w-full h-12 rounded-xl border border-pbx-ui-line-strong bg-pbx-ui-raised px-4 text-base text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted focus:border-pbx-ui-hi"
-          />
+          <h1 className="mt-8 text-[34px] font-extrabold leading-[1.15] tracking-tight text-pbx-ui-hi min-[900px]:mt-14 min-[900px]:text-[44px]">
+            Hello,
+            <br />
+            welcome back
+          </h1>
+          <p className="mt-3 text-base text-pbx-ui-ink-soft">Sign in to manage sessions, frames, and events.</p>
 
-          <button
-            type="submit"
-            disabled={busy || !email.trim() || !password}
-            className="flex w-full items-center justify-center gap-2 h-12 rounded-xl bg-pbx-ui-hi text-base font-bold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-pbx-ui-bg border-t-transparent" />}
-            Sign in
-          </button>
-        </form>
-      </div>
+          <form onSubmit={handleSubmit} className="mt-8 min-[900px]:mt-10">
+            <label className="sr-only" htmlFor="admin-email">
+              Email
+            </label>
+            <input
+              id="admin-email"
+              type="email"
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email"
+              className={field}
+            />
+            <div className="relative mt-3">
+              <label className="sr-only" htmlFor="admin-password">
+                Password
+              </label>
+              <input
+                id="admin-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                className={`${field} pr-20`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((value) => !value)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute inset-y-1 right-1 rounded-lg px-4 text-sm font-semibold text-pbx-ui-hi transition hover:bg-pbx-ui-fill"
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
+            {error && (
+              <p role="alert" className="mt-3 rounded-xl bg-pbx-ui-danger/10 px-4 py-3 text-sm text-pbx-ui-danger">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={busy || !email.trim() || !password}
+              className="mt-7 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-pbx-ui-hi px-10 text-base font-bold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong disabled:cursor-not-allowed disabled:opacity-60 min-[900px]:w-auto"
+            >
+              {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-pbx-ui-hi-fg border-t-transparent" />}
+              Sign in
+            </button>
+          </form>
+          <p className="mt-10 text-sm text-pbx-ui-ink-muted">
+            Forgot your password or need an account? Ask a Kelana admin.
+          </p>
+        </div>
+      </main>
+      <img
+        src={`${import.meta.env.BASE_URL}brand/login-booth.svg`}
+        alt=""
+        className="sticky top-3 hidden h-[calc(100vh-24px)] w-[48%] rounded-2xl object-cover min-[900px]:block"
+      />
     </div>
   );
 };
