@@ -143,7 +143,7 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
         <section className="stack">
           <label className="field">Nama<input autoComplete="name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
           <label className="field">No. WhatsApp<input type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
-          <label className="field">Email (boleh kosong)<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /><small className="muted">Voucher dikirim ke sini setelah lunas.</small></label>
+          <label className="field">Email<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /><small className="muted">Link untuk memantau pesanan dan vouchernya dikirim ke sini.</small></label>
         </section>
       </Shell>
     </form>
@@ -166,7 +166,7 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
     }
   }, [id]);
   const status = order?.status;
-  const waiting = status !== undefined && status !== 'cancelled' && !(status === 'paid' && (!order?.email || order.email_sent));
+  const waiting = status !== undefined && status !== 'cancelled' && !(status === 'paid' && order?.email_sent);
   useEffect(() => {
     void load();
     void loadPayment().then(setPayment, () => undefined);
@@ -231,10 +231,10 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
           <ul className="guest-steps">
             <li className="done"><i>1</i><span><b>Pesanan diterima</b><small>{when}</small></span></li>
             <li className="done"><i>2</i><span><b>Kirim bukti bayar {rupiah(order.total)}</b><small>Lewat tombol WhatsApp di bawah</small></span></li>
-            <li><i>3</i><span><b>Kasir mengecek uang masuk</b><small>Voucher muncul di halaman ini{order.email ? ' dan dikirim ke email' : ''}</small></span></li>
+            <li><i>3</i><span><b>Kasir mengecek uang masuk</b><small>Voucher muncul di halaman ini dan dikirim ke email</small></span></li>
           </ul>
         </div>
-        <p className="note">Simpan link halaman ini untuk melihat voucher nanti.</p>
+        <p className="note">Link halaman ini juga dikirim ke {order.email}.</p>
         <Problem>{error}</Problem>
         {summary}
       </Shell>
@@ -244,7 +244,7 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
     return (
       <Shell title="Pesananmu sudah lunas" subtitle={`Sampai ketemu ${when}`} footer={again}>
         <p>Voucher hanya berlaku di <b>{order.event}</b>. Satu voucher untuk satu sesi, scan di booth untuk mulai foto.</p>
-        {order.email && <p className="note">{order.email_sent ? `Voucher juga dikirim ke ${order.email}. Cek folder spam kalau belum ada.` : `Voucher sedang dikirim ke ${order.email}.`}</p>}
+        <p className="note">{order.email_sent ? `Voucher juga dikirim ke ${order.email}. Cek folder spam kalau belum ada.` : `Voucher sedang dikirim ke ${order.email}.`}</p>
         {order.vouchers.map((v, i) => <Ticket key={v.code} code={v.code} used={Boolean(v.redeemed_at)} gone={Boolean(v.revoked_at)} title={`Voucher ${i + 1} dari ${order.vouchers.length}`} />)}
         {summary}
       </Shell>

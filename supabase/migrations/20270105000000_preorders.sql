@@ -33,8 +33,10 @@ create table public.pos_orders (
   event_id uuid not null references public.events (id) on delete cascade,
   name text not null check (length(name) between 1 and 60),
   phone text not null check (phone ~ '^[1-9][0-9]{8,14}$'),
-  -- Optional: the vouchers are mailed here once the order is paid.
-  email text check (length(email) <= 254),
+  -- Gets the link to follow the order, and the vouchers once paid.
+  email text not null check (length(email) <= 254),
+  link_sent_at timestamptz,
+  link_tries integer not null default 0,
   email_sent_at timestamptz,
   email_tries integer not null default 0,
   slot_at timestamptz not null,
@@ -54,7 +56,8 @@ create table public.pos_orders (
 );
 create index pos_orders_slot_idx on public.pos_orders (event_id, slot_at);
 create index pos_orders_open_idx on public.pos_orders (status) where status in ('unpaid', 'claimed');
-create index pos_orders_mail_idx on public.pos_orders (decided_at) where status = 'paid' and email is not null and email_sent_at is null;
+create index pos_orders_mail_idx on public.pos_orders (decided_at) where status = 'paid' and email_sent_at is null;
+create index pos_orders_email_idx on public.pos_orders (email, created_at);
 
 alter table public.pos_po_settings enable row level security;
 alter table public.pos_orders enable row level security;
@@ -145,7 +148,7 @@ begin
   if left(v_phone, 1) = '0' then v_phone := '62' || substr(v_phone, 2); end if;
   if v_name = '' then raise exception 'bad_name'; end if;
   if v_phone !~ '^[1-9][0-9]{8,14}$' then raise exception 'bad_phone'; end if;
-  if length(v_email) > 254 or v_email !~ '^[^\s@<>()",;:]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$' then raise exception 'bad_email'; end if;
+  if v_email is null or length(v_email) > 254 or v_email !~ '^[^\s@<>()",;:]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$' then raise exception 'bad_email'; end if;
 
   -- One order at a time per event, so a slot can never be sold twice.
   perform pg_advisory_xact_lock(hashtextextended('po' || p_event::text, 0));
@@ -266,35 +269,52 @@ begin
   return public.po_order_json(p_id);
 end $$;
 
--- The gallery Worker mails paid orders every minute. Taking an order marks it as
--- sent, so two runs never mail it twice; a failed one is given back.
+-- The gallery Worker mails guests every minute: the link of a new order, and the
+-- vouchers of a paid one. Taking a mail marks it as sent, so two runs never send
+-- it twice; a failed one is given back.
 create function public.po_email_due() returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
-  v_ids uuid[];
+  v_links uuid[];
+  v_vouchers uuid[];
 begin
+  -- Anyone can type any address, so one address gets at most 5 links a day.
+  with due as (
+    select o.id from public.pos_orders o
+    where o.status in ('unpaid', 'claimed') and o.link_sent_at is null and o.link_tries < 3
+      and o.created_at > now() - interval '1 hour'
+      and (select count(*) from public.pos_orders x where x.email = o.email and x.created_at > now() - interval '1 day'
+             and (x.created_at, x.id) < (o.created_at, o.id)) < 5
+    order by o.created_at limit 20 for update of o skip locked
+  ), taken as (
+    update public.pos_orders o set link_sent_at = now(), link_tries = o.link_tries + 1 from due where o.id = due.id returning o.id
+  )
+  select array_agg(id) into v_links from taken;
   with due as (
     select o.id from public.pos_orders o join public.pos_sales s on s.id = o.sale_id
-    where o.status = 'paid' and o.email is not null and o.email_sent_at is null and o.email_tries < 5 and s.voided_at is null
+    where o.status = 'paid' and o.email_sent_at is null and o.email_tries < 5 and s.voided_at is null
     order by o.decided_at limit 20 for update of o skip locked
   ), taken as (
     update public.pos_orders o set email_sent_at = now(), email_tries = o.email_tries + 1 from due where o.id = due.id returning o.id
   )
-  select array_agg(id) into v_ids from taken;
-  return coalesce((select jsonb_agg(public.po_order_json(id)) from unnest(v_ids) id), '[]');
+  select array_agg(id) into v_vouchers from taken;
+  return coalesce((select jsonb_agg(public.po_order_json(t.id) || jsonb_build_object('mail', t.mail)) from (
+    select unnest(v_links) id, 'link' mail union all select unnest(v_vouchers), 'voucher') t), '[]');
 end $$;
-create function public.po_email_failed(p_ids uuid[]) returns void
+create function public.po_email_failed(p_ids uuid[], p_mail text) returns void
 language sql security definer set search_path = '' as $$
-  update public.pos_orders set email_sent_at = null where id = any(p_ids);
+  update public.pos_orders set link_sent_at = case when p_mail = 'link' then null else link_sent_at end,
+    email_sent_at = case when p_mail = 'voucher' then null else email_sent_at end
+  where id = any(p_ids);
 $$;
 
-revoke execute on function public.po_email_due(), public.po_email_failed(uuid[]), public.po_slots(uuid), public.po_order_json(uuid), public.po_event(text), public.po_payment(),
+revoke execute on function public.po_email_due(), public.po_email_failed(uuid[], text), public.po_slots(uuid), public.po_order_json(uuid), public.po_event(text), public.po_payment(),
   public.po_create(uuid, uuid, timestamptz, jsonb, text, text, text, integer), public.po_claim(uuid), public.po_confirm(uuid), public.po_reject(uuid)
   from public, anon, authenticated;
 -- An order's id is the key to it, so reading one by id is open.
 grant execute on function public.po_order_json(uuid), public.po_event(text), public.po_payment(),
   public.po_create(uuid, uuid, timestamptz, jsonb, text, text, text, integer), public.po_claim(uuid) to anon, authenticated;
 grant execute on function public.po_confirm(uuid), public.po_reject(uuid) to authenticated;
-grant execute on function public.po_email_due(), public.po_email_failed(uuid[]) to service_role;
+grant execute on function public.po_email_due(), public.po_email_failed(uuid[], text) to service_role;
 
 notify pgrst, 'reload schema';

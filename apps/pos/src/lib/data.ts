@@ -119,7 +119,7 @@ export const MESSAGES: Record<string, string> = {
   po_closed: 'Pemesanan untuk event ini sedang ditutup.',
   bad_name: 'Isi nama dulu.',
   bad_phone: 'Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.',
-  bad_email: 'Alamat email belum benar. Cek lagi atau kosongkan saja.',
+  bad_email: 'Alamat email belum benar. Contoh: nama@gmail.com.',
   no_session: 'Pilih 1 sampai 30 sesi foto.',
   slot_full: 'Jam itu baru saja penuh. Pilih jam lain.',
   too_many_orders: 'Masih ada beberapa pesananmu yang belum selesai. Selesaikan dulu pembayarannya.',

@@ -22,7 +22,7 @@ export interface GuestOrder {
   slot_at: string;
   items: OrderItem[];
   total: number;
-  email: string | null;
+  email: string;
   email_sent: boolean;
   status: OrderStatus;
   expires_at: string;
@@ -81,7 +81,7 @@ export interface StaffOrder {
   code: string;
   name: string;
   phone: string;
-  email: string | null;
+  email: string;
   email_sent_at: string | null;
   slot_at: string;
   sessions: number;
@@ -140,7 +140,7 @@ export const savePoSettings = async (eventId: string, settings: PoSettings) => {
 export const orderItems = (items: OrderItem[]) => items.map((i) => `${i.qty} ${i.name}`).join(', ');
 export const proofLink = (whatsapp: string, o: GuestOrder, total: string) =>
   `https://wa.me/${whatsapp}?text=${encodeURIComponent(
-    `Halo Kelana, ini bukti bayar PO saya.\nKode: ${o.code}\nNama: ${o.name}\nEvent: ${o.event}\nJam: ${wibDay(o.slot_at)}, ${wibClock(o.slot_at)}\nTotal: ${total}`,
+    `Halo Kelana, ini bukti bayar PO saya.\nKode: ${o.code}\nNama: ${o.name}\nEvent: ${o.event}\nJam: ${wibDay(o.slot_at)}, ${wibClock(o.slot_at)}\nTotal: ${total}\nLink pesanan: ${window.location.origin}/pesanan/${o.id}`,
   )}`;
 /** Opens the guest's chat, with their vouchers once the order is paid. */
 export const guestChat = (o: StaffOrder, eventName: string) => {

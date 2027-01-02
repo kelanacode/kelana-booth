@@ -219,6 +219,9 @@ export function renderResultEmail(input: ResultEmailInput): { html: string; text
   return { html, text };
 }
 
+const detailRow = (label: string, value: string) =>
+  `<tr><td style="padding:7px 0;font-family:${SANS};font-size:15px;color:#7A7461;">${label}</td><td align="right" style="padding:7px 0 7px 16px;font-family:${SANS};font-size:15px;font-weight:800;color:${NAVY};">${escapeHtml(value)}</td></tr>`;
+
 export interface VoucherEmailInput {
   subject: string;
   name: string;
@@ -239,8 +242,6 @@ export interface VoucherEmailInput {
 export function renderVoucherEmail(input: VoucherEmailInput): { html: string; text: string } {
   const link = escapeHtml(input.link);
   const header = escapeHtml(input.headerUrl);
-  const row = (label: string, value: string) =>
-    `<tr><td style="padding:7px 0;font-family:${SANS};font-size:15px;color:#7A7461;">${label}</td><td align="right" style="padding:7px 0 7px 16px;font-family:${SANS};font-size:15px;font-weight:800;color:${NAVY};">${escapeHtml(value)}</td></tr>`;
   const tickets = input.vouchers
     .map(
       (v, i) => `
@@ -278,7 +279,7 @@ export function renderVoucherEmail(input: VoucherEmailInput): { html: string; te
       Halo ${escapeHtml(input.name)}, ini voucher fotomu. Satu voucher untuk satu sesi, scan di booth untuk mulai. Hanya berlaku di <b>${escapeHtml(input.event)}</b>.
     </td></tr>
     <tr><td style="padding:10px 28px 12px 28px;background:${CREAM};">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${row('Event', input.event)}${row('Datang', input.when)}${row('Pesanan', input.items)}${row('Total', input.total)}${row('Kode PO', input.orderCode)}</table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${detailRow('Event', input.event)}${detailRow('Datang', input.when)}${detailRow('Pesanan', input.items)}${detailRow('Total', input.total)}${detailRow('Kode PO', input.orderCode)}</table>
     </td></tr>${tickets}
     <tr><td align="center" style="padding:16px 28px 34px 28px;background:${CREAM};font-family:${SANS};font-size:14px;line-height:1.5;color:${INK};">
       QR tidak muncul? <a href="${link}" style="color:${NAVY};font-weight:800;">Buka halaman pesananmu</a>.<br/>Jangan bagikan voucher ini ke orang lain.
@@ -309,6 +310,88 @@ export function renderVoucherEmail(input: VoucherEmailInput): { html: string; te
     ...input.vouchers.map((v) => v.code),
     ``,
     `Lihat QR-nya: ${input.link}`,
+    ``,
+    `@kelanacirebon_ · WA 0852-8756-0280`,
+  ].join('\n');
+
+  return { html, text };
+}
+
+export type OrderEmailInput = Omit<VoucherEmailInput, 'vouchers' | 'name'> & {
+  /** Until when the time is held, ready to show. */
+  holdUntil: string;
+};
+
+/**
+ * "We have your order" email with the link to follow it. Sent before any
+ * payment, to an address nobody has checked, so it repeats nothing the sender typed.
+ */
+export function renderOrderEmail(input: OrderEmailInput): { html: string; text: string } {
+  const link = escapeHtml(input.link);
+  const header = escapeHtml(input.headerUrl);
+
+  const html = `<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="light only"/>
+<meta name="supported-color-schemes" content="light only"/>
+<title>${escapeHtml(input.subject)}</title>
+</head>
+<body style="margin:0;padding:0;background:${YELLOW};">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${YELLOW};">Pantau status pesananmu lewat link ini.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${YELLOW};">
+<tr><td align="center" style="padding:0;">
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:${CREAM};">
+    <tr><td style="padding:0;line-height:0;font-size:0;background:${YELLOW};">
+      <img src="${header}" width="600" alt="Kelana Photobooth" style="display:block;width:100%;max-width:600px;height:auto;border:0;"/>
+    </td></tr>
+
+    <tr><td style="padding:34px 28px 8px 28px;background:${CREAM};">
+      <div style="font-family:${SANS};font-weight:900;font-size:36px;line-height:1.05;color:${NAVY};letter-spacing:-0.5px;margin:0;">PESANANMU SUDAH MASUK</div>
+    </td></tr>
+    <tr><td style="padding:14px 28px 6px 28px;background:${CREAM};font-family:${SANS};font-size:16px;line-height:1.55;color:${INK};">
+      Pantau status pesananmu lewat tombol di bawah. Kalau belum bayar, selesaikan sebelum jam <b>${escapeHtml(input.holdUntil)} WIB</b> supaya jamnya tidak diambil orang lain.
+    </td></tr>
+    <tr><td style="padding:10px 28px 12px 28px;background:${CREAM};">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${detailRow('Event', input.event)}${detailRow('Datang', input.when)}${detailRow('Pesanan', input.items)}${detailRow('Total', input.total)}${detailRow('Kode PO', input.orderCode)}</table>
+    </td></tr>
+    <tr><td align="center" style="padding:16px 28px 12px 28px;background:${CREAM};">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td align="center" bgcolor="${NAVY}" style="background:${NAVY};border-radius:14px;">
+          <a href="${link}" style="display:inline-block;padding:15px 30px;font-family:${SANS};font-weight:800;font-size:16px;color:${YELLOW};text-decoration:none;border-radius:14px;">Lihat pesananku</a>
+        </td>
+      </tr></table>
+    </td></tr>
+    <tr><td align="center" style="padding:6px 28px 34px 28px;background:${CREAM};font-family:${SANS};font-size:14px;line-height:1.5;color:${INK};">
+      Voucher foto muncul di halaman itu dan dikirim ke email ini setelah lunas.<br/>Merasa tidak memesan? Abaikan saja email ini.
+    </td></tr>
+
+    <tr><td style="background:${YELLOW};padding:16px 22px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td align="left" style="font-family:${SANS};font-weight:800;font-size:14px;color:${NAVY};">@kelanacirebon_</td>
+        <td align="right" style="font-family:${SANS};font-weight:800;font-size:14px;color:${NAVY};">WA 0852-8756-0280</td>
+      </tr></table>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body></html>`;
+
+  const text = [
+    `KELANA PHOTOBOOTH`,
+    ``,
+    `Pesananmu sudah masuk.`,
+    `Event: ${input.event}`,
+    `Datang: ${input.when}`,
+    `Pesanan: ${input.items}`,
+    `Total: ${input.total}`,
+    `Kode PO: ${input.orderCode}`,
+    ``,
+    `Kalau belum bayar, selesaikan sebelum jam ${input.holdUntil} WIB.`,
+    `Pantau pesananmu: ${input.link}`,
+    ``,
+    `Merasa tidak memesan? Abaikan saja email ini.`,
     ``,
     `@kelanacirebon_ · WA 0852-8756-0280`,
   ].join('\n');

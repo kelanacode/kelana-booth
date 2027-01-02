@@ -117,13 +117,13 @@ const Detail = ({ order: o, eventName, onClose, onChanged }: { order: StaffOrder
         <li><span>Datang</span><b>{wibDay(o.slot_at, 'short')}, {wibClock(o.slot_at)}</b></li>
         {o.items.map((i) => <li key={i.product_id}><span>{i.name}</span><b>{i.qty} × {rupiah(i.price)}</b></li>)}
         <li><span>Kode</span><b>{o.code}</b></li>
-        {o.email && <li><span>Email</span><b>{o.email}</b></li>}
+        <li><span>Email</span><b>{o.email}</b></li>
         <li><span>Status</span><b>{STATUS[o.status]}{o.decided_by && (o.status === 'paid' || o.status === 'rejected') ? ` (${o.decided_by})` : ''}</b></li>
       </ul>
       {o.status === 'paid' && (
         <ul className="plain">
           {o.sale?.vouchers.map((v) => <li key={v.code}><span className="code">{voucherCode(v.code)}</span><b>{v.redeemed_at ? 'Sudah dipakai' : 'Belum dipakai'}</b></li>)}
-          {o.email && <li><span>Email voucher</span><b>{o.email_sent_at ? 'Terkirim' : 'Sedang dikirim'}</b></li>}
+          <li><span>Email voucher</span><b>{o.email_sent_at ? 'Terkirim' : 'Sedang dikirim'}</b></li>
         </ul>
       )}
       <div className="po-actions">

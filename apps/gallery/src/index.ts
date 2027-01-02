@@ -2,7 +2,7 @@ import { DEFAULT_BOOTH_APPEARANCE, type BoothTheme } from '@photo-booth/types';
 import { renderGallery } from './gallery';
 import { qrSvgDataUrl } from './qr';
 import { EMAIL_HEADER_PNG_BASE64 } from './emailAssets';
-import { sendVoucherEmail, type PaidOrder } from './preorderEmail';
+import { sendOrderMail, type OrderMail } from './preorderEmail';
 import { renderQueuePage } from './queue';
 import {
   buildDisplayQr,
@@ -33,8 +33,8 @@ export interface Env {
   QUEUE_EMAIL_FROM?: string;
   /** Sender for the "your photos are ready" email (defaults to foto@send.ruangkelana.com). */
   RESULT_EMAIL_FROM?: string;
-  /** Sender for pre-order vouchers (defaults to voucher@send.ruangkelana.com). */
-  VOUCHER_EMAIL_FROM?: string;
+  /** Sender for pre-order mails (defaults to pesanan@send.ruangkelana.com). */
+  ORDER_EMAIL_FROM?: string;
 }
 
 const TOKEN_BYTES = 16;
@@ -892,9 +892,9 @@ export default {
     return json({ error: 'Not found' }, { status: 404 });
   },
 
-  /** Cron (every minute): email guests near the front of the queue, and vouchers of paid pre-orders. */
+  /** Cron (every minute): email guests near the front of the queue, and guests who pre-ordered. */
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(Promise.all([runQueueCron(env), mailPaidOrders(env)]));
+    ctx.waitUntil(Promise.all([runQueueCron(env), mailOrders(env)]));
   },
 } satisfies ExportedHandler<Env>;
 
@@ -912,14 +912,13 @@ async function runQueueCron(env: Env): Promise<void> {
   await srpc(env, 'queue_purge_emails', {});
 }
 
-async function mailPaidOrders(env: Env): Promise<void> {
-  // Without a key, taking orders would only use up their retries.
+async function mailOrders(env: Env): Promise<void> {
+  // Without a key, taking mails would only use up their retries.
   if (!env.RESEND_API_KEY) return;
   const due = await srpc(env, 'po_email_due', {});
-  const orders = due.ok && Array.isArray(due.data) ? (due.data as PaidOrder[]) : [];
-  const failed: string[] = [];
-  for (const order of orders) {
-    if (!(await sendVoucherEmail(env, 'https://gallery.ruangkelana.com', order))) failed.push(order.id);
+  const mails = due.ok && Array.isArray(due.data) ? (due.data as OrderMail[]) : [];
+  for (const mail of mails) {
+    const sent = await sendOrderMail(env, 'https://gallery.ruangkelana.com', mail);
+    if (!sent) await srpc(env, 'po_email_failed', { p_ids: [mail.id], p_mail: mail.mail });
   }
-  if (failed.length > 0) await srpc(env, 'po_email_failed', { p_ids: failed });
 }
