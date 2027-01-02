@@ -24,11 +24,11 @@ export const DefaultStarButton: React.FC<{
     className={`shrink-0 rounded-full transition disabled:opacity-30 ${
       compact
         ? 'grid h-8 w-8 place-items-center'
-        : 'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold'
+        : 'inline-flex h-9 items-center gap-1.5 px-2.5 text-xs font-semibold'
     } ${
       isDefault
-        ? 'bg-pbx-ui-hi/15 text-pbx-ui-hi hover:bg-pbx-ui-hi/25'
-        : 'bg-white/10 text-white/70 hover:bg-white/20 hover:text-white'
+        ? 'bg-pbx-ui-accent/35 text-pbx-ui-ink hover:bg-pbx-ui-accent/50'
+        : 'text-pbx-ui-ink-muted hover:bg-pbx-ui-fill hover:text-pbx-ui-ink'
     }`}
   >
     <IconStar className={`h-4 w-4 ${isDefault ? 'fill-current' : ''}`} />

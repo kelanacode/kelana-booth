@@ -24,7 +24,7 @@ interface PhotoAreasPanelProps {
 }
 
 const chipClass = (active: boolean) =>
-  `h-10 rounded-[10px] border-[3px] px-4 text-xs font-black uppercase tracking-[0.12em] transition-all ${
+  `h-10 rounded-[10px] border px-4 text-xs font-semibold transition-all ${
     active
       ? 'border-pbx-ui-brand bg-pbx-ui-brand text-pbx-ui-brand-fg'
       : 'border-pbx-line bg-white text-pbx-secondary-strong hover:bg-pbx-tint'
@@ -41,10 +41,10 @@ export const PhotoAreasPanel = ({
   onDeleteArea,
   onUpdateActiveArea,
 }: PhotoAreasPanelProps) => (
-  <div className="rounded-[12px] border-[3px] border-pbx-line bg-pbx-paper p-4">
+  <div className="rounded-[12px] border border-pbx-line bg-pbx-paper p-4">
     <div className="mb-3 flex flex-wrap items-center gap-2">
-      <h2 className="text-sm font-black uppercase tracking-[0.18em] text-pbx-ink">Photo Areas</h2>
-      <span className="rounded-[8px] border-2 border-pbx-accent bg-pbx-accent-tint px-2 py-0.5 text-xs font-black text-pbx-accent-strong">
+      <h2 className="text-sm font-semibold text-pbx-ink">Photo Areas</h2>
+      <span className="rounded-[8px] border border-pbx-accent bg-pbx-accent-tint px-2 py-0.5 text-xs font-semibold text-pbx-accent-strong">
         {areas.length}
       </span>
     </div>
@@ -66,21 +66,21 @@ export const PhotoAreasPanel = ({
       <button
         type="button"
         onClick={onAddArea}
-        className="h-10 rounded-[10px] border-[3px] border-pbx-secondary bg-pbx-tertiary px-4 text-xs font-black uppercase tracking-[0.12em] text-pbx-tertiary-fg transition-all hover:-translate-y-0.5 hover:bg-pbx-tertiary-soft active:translate-y-0"
+        className="h-10 rounded-[10px] border border-pbx-secondary bg-pbx-tertiary px-4 text-xs font-semibold text-pbx-tertiary-fg transition-all hover:-translate-y-0.5 hover:bg-pbx-tertiary-soft active:translate-y-0"
       >
         + Add Area
       </button>
       <button
         type="button"
         onClick={onDuplicateArea}
-        className="h-10 rounded-[10px] border-[3px] border-pbx-line bg-white px-4 text-xs font-black uppercase tracking-[0.12em] text-pbx-secondary-strong transition-colors hover:bg-pbx-tint"
+        className="h-10 rounded-[10px] border border-pbx-line bg-white px-4 text-xs font-semibold text-pbx-secondary-strong transition-colors hover:bg-pbx-tint"
       >
         Duplicate
       </button>
       <button
         type="button"
         onClick={onDeleteArea}
-        className="h-10 rounded-[10px] border-[3px] border-pbx-brand-soft bg-pbx-brand-tint px-4 text-xs font-black uppercase tracking-[0.12em] text-pbx-brand-strong transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+        className="h-10 rounded-[10px] border border-pbx-brand-soft bg-pbx-brand-tint px-4 text-xs font-semibold text-pbx-brand-strong transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
       >
         Delete
       </button>

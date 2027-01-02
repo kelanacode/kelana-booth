@@ -29,6 +29,9 @@ importers:
 
   apps/booth:
     dependencies:
+      '@fontsource-variable/plus-jakarta-sans':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@photo-booth/types':
         specifier: workspace:*
         version: link:../../packages/types

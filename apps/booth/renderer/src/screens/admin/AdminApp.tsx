@@ -44,13 +44,13 @@ const parseArea = (): AdminArea => {
   return 'dashboard';
 };
 
-const setHash = (area: AdminArea) => {
-  navigateToAdmin(area);
+const setHash = (area: AdminArea, query?: string) => {
+  navigateToAdmin(area, query);
 };
 
 const Splash = () => (
   <div className="flex min-h-screen items-center justify-center bg-pbx-ui-bg">
-    <div className="grid h-16 w-16 animate-pulse place-items-center rounded-2xl bg-white p-1.5">
+    <div className="grid h-16 w-20 animate-pulse place-items-center">
       <KelanaMark className="h-full w-full" />
     </div>
   </div>
@@ -159,7 +159,7 @@ export const AdminApp: React.FC = () => {
       <AdminLayout
         active={area}
         userEmail={session?.user?.email ?? 'admin'}
-        onNavigate={setHash}
+        onNavigate={(next) => setHash(next)}
         onLogout={handleLogout}
         onBackToBooth={() => {
           navigateToBooth();

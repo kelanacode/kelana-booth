@@ -1,0 +1,92 @@
+/*
+ * Kelana look for the staff tools (admin dashboard, frame editor, Booth Setup).
+ *
+ * The booth's preset writes its colors as inline variables on <html>. These
+ * tools must not follow the preset, so the same variables are pinned here with
+ * !important, which wins over inline styles. App.tsx puts `kelana-admin` on
+ * <html> only while one of those screens is open.
+ */
+html.kelana-admin {
+  --pbx-ui-bg-rgb: 247 240 228 !important; /* #F7F0E4 */
+  --pbx-ui-panel-rgb: 255 253 248 !important; /* #FFFDF8 */
+  --pbx-ui-raised-rgb: 255 255 255 !important; /* #FFFFFF */
+  --pbx-ui-raised-2-rgb: 251 246 236 !important; /* #FBF6EC */
+  --pbx-ui-hi-rgb: 46 76 102 !important; /* #2E4C66 */
+  --pbx-ui-hi-strong-rgb: 35 60 82 !important; /* #233C52 */
+  --pbx-ui-hi-fg-rgb: 255 249 238 !important; /* #FFF9EE */
+  --pbx-ui-brand-rgb: 81 85 67 !important; /* #515543 */
+  --pbx-ui-brand-fg-rgb: 255 249 238 !important; /* #FFF9EE */
+  --pbx-ui-secondary-rgb: 128 96 26 !important; /* #80601A */
+  --pbx-ui-accent-rgb: 207 173 99 !important; /* #CFAD63 */
+  --pbx-ui-ink-rgb: 38 50 61 !important; /* #26323D */
+  --pbx-ui-ink-soft-rgb: 74 85 96 !important; /* #4A5560 */
+  --pbx-ui-ink-muted-rgb: 98 106 111 !important; /* #626A6F */
+  --pbx-ui-line-rgb: 230 219 200 !important; /* #E6DBC8 */
+  --pbx-ui-line-strong-rgb: 205 190 164 !important; /* #CDBEA4 */
+  --pbx-ui-fill-rgb: 244 236 221 !important; /* #F4ECDD */
+  --pbx-ui-fill-strong-rgb: 234 223 203 !important; /* #EADFCB */
+  --pbx-ui-danger-rgb: 176 52 74 !important; /* #B0344A */
+  --pbx-ui-warn-rgb: 128 86 10 !important; /* #80560A */
+  --pbx-ui-ok-rgb: 47 107 69 !important; /* #2F6B45 */
+  --pbx-paper-rgb: 255 253 248 !important; /* #FFFDF8 */
+  --pbx-tint-rgb: 244 236 221 !important; /* #F4ECDD */
+  --pbx-line-rgb: 224 211 188 !important; /* #E0D3BC */
+  --pbx-ink-rgb: 38 50 61 !important; /* #26323D */
+  --pbx-ink-muted-rgb: 98 106 111 !important; /* #626A6F */
+  --pbx-brand-rgb: 46 76 102 !important; /* #2E4C66 */
+  --pbx-brand-fg-rgb: 255 249 238 !important; /* #FFF9EE */
+  --pbx-brand-soft-rgb: 157 178 196 !important; /* #9DB2C4 */
+  --pbx-brand-tint-rgb: 232 238 243 !important; /* #E8EEF3 */
+  --pbx-brand-strong-rgb: 35 60 82 !important; /* #233C52 */
+  --pbx-secondary-rgb: 205 190 164 !important; /* #CDBEA4 */
+  --pbx-secondary-fg-rgb: 38 50 61 !important; /* #26323D */
+  --pbx-secondary-strong-rgb: 79 72 56 !important; /* #4F4838 */
+  --pbx-tertiary-rgb: 207 173 99 !important; /* #CFAD63 */
+  --pbx-tertiary-fg-rgb: 38 50 61 !important; /* #26323D */
+  --pbx-tertiary-strong-rgb: 188 152 75 !important; /* #BC984B */
+  --pbx-tertiary-soft-rgb: 240 227 196 !important; /* #F0E3C4 */
+  --pbx-accent-rgb: 46 76 102 !important; /* #2E4C66 */
+  --pbx-accent-fg-rgb: 255 249 238 !important; /* #FFF9EE */
+  --pbx-accent-strong-rgb: 35 60 82 !important; /* #233C52 */
+  --pbx-accent-tint-rgb: 232 238 243 !important; /* #E8EEF3 */
+  --pbx-action-rgb: 81 85 67 !important; /* #515543 */
+  --pbx-action-fg-rgb: 255 249 238 !important; /* #FFF9EE */
+  color-scheme: light;
+  background-color: #f7f0e4 !important;
+}
+
+html.kelana-admin body {
+  background-color: #f7f0e4 !important;
+  color: #26323d;
+  font-family: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html.kelana-admin :focus-visible {
+  outline: 2px solid #2e4c66;
+  outline-offset: 2px;
+}
+
+html.kelana-admin .kelana-nav :focus-visible {
+  outline-color: #cfad63;
+}
+
+/* The logo sits straight on the blue menu: a thin white edge keeps it readable. */
+.kelana-logo-edge {
+  filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)
+    drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
+}
+
+html.kelana-admin .pb-shimmer {
+  background: linear-gradient(90deg, #f4ecdd 25%, #fbf6ec 50%, #f4ecdd 75%);
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.kelana-admin *,
+  html.kelana-admin *::before,
+  html.kelana-admin *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

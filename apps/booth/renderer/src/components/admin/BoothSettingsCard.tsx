@@ -54,9 +54,13 @@ const Segmented = <T extends string>({
   /** Small line under the choices (e.g. what the choice depends on). */
   note?: React.ReactNode;
 }) => (
-  <div>
-    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/45">{title}</p>
-    <div className="grid grid-cols-2 gap-2">
+  <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-pbx-ui-line py-3">
+    <div className="min-w-0 flex-1 basis-56">
+      <p className="text-sm font-bold text-pbx-ui-ink">{title}</p>
+      <p className="text-sm text-pbx-ui-ink-muted">{choices.find((choice) => choice.value === value)?.hint ?? '…'}</p>
+      {note && <p className="text-xs text-pbx-ui-ink-muted">{note}</p>}
+    </div>
+    <div role="group" aria-label={title} className="flex w-full gap-1 rounded-xl bg-pbx-ui-fill p-1 sm:w-auto">
       {choices.map((choice) => {
         const active = choice.value === value;
         return (
@@ -65,22 +69,16 @@ const Segmented = <T extends string>({
             onClick={() => !active && onChange(choice.value)}
             disabled={disabled}
             aria-pressed={active}
-            className={`rounded-xl border px-3 py-2.5 text-left transition disabled:opacity-60 ${
-              active
-                ? 'border-pbx-ui-hi bg-pbx-ui-hi/15'
-                : 'border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10'
+            title={choice.hint}
+            className={`h-10 flex-1 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition disabled:opacity-60 sm:w-32 sm:flex-none ${
+              active ? 'bg-pbx-ui-hi text-pbx-ui-hi-fg' : 'text-pbx-ui-ink-soft hover:bg-pbx-ui-fill-strong hover:text-pbx-ui-ink'
             }`}
           >
-            <span className={`block text-sm font-semibold ${active ? 'text-pbx-ui-hi' : 'text-white'}`}>
-              {active ? '● ' : ''}
-              {choice.label}
-            </span>
-            <span className="mt-0.5 block text-xs text-white/50">{choice.hint}</span>
+            {choice.label}
           </button>
         );
       })}
     </div>
-    {note && <p className="mt-1.5 text-xs text-white/50">{note}</p>}
   </div>
 );
 
@@ -89,7 +87,7 @@ const defaultNote = (defaultId: string | null | undefined, auto: boolean, where:
   defaultId ? (
     `Default is starred in ${where}.`
   ) : (
-    <span className={auto ? 'text-[#f7cd73]' : undefined}>
+    <span className={auto ? 'text-pbx-ui-warn' : undefined}>
       No default starred in {where} yet{auto ? ': guests keep picking until you star one.' : '.'}
     </span>
   );
@@ -119,15 +117,15 @@ export const BoothSettingsCard: React.FC<{ onSaved?: (message: string) => void }
   };
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-pbx-ui-raised p-5">
+    <section className="rounded-2xl bg-pbx-ui-raised px-6 pb-3 pt-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-semibold text-white">Booth settings</h2>
-          <p className="text-xs text-white/50">Applies to every booth right away</p>
+          <h2 className="text-lg font-bold text-pbx-ui-ink">Booth settings</h2>
+          <p className="text-sm text-pbx-ui-ink-muted">Changes reach every booth right away</p>
         </div>
-        {status === 'offline' && <span className="text-xs text-[#f7cd73]">Could not reach the database</span>}
+        {status === 'offline' && <span className="text-xs text-pbx-ui-warn">Could not reach the database</span>}
       </div>
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div>
         <Segmented
           title="Access"
           choices={ACCESS}
@@ -185,7 +183,7 @@ export const BoothSettingsCard: React.FC<{ onSaved?: (message: string) => void }
           }
         />
       </div>
-      {error && <p className="mt-3 text-sm text-[#ff8aa8]">{error}</p>}
+      {error && <p className="mt-3 text-sm text-pbx-ui-danger">{error}</p>}
     </section>
   );
 };

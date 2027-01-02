@@ -261,7 +261,7 @@ export const GifFrameEditor: React.FC<{
         {/* Preview: how the GIF will look */}
         <div
           className={`relative grid min-h-[260px] place-items-center overflow-hidden rounded-xl border-2 border-dashed p-3 transition ${
-            dragOver ? 'border-pbx-ui-hi bg-pbx-ui-hi/10' : 'border-white/15 bg-black/30'
+            dragOver ? 'border-pbx-ui-hi bg-pbx-ui-hi/10' : 'border-pbx-ui-line-strong bg-pbx-ui-fill'
           }`}
           onDragOver={(e) => {
             e.preventDefault();
@@ -279,29 +279,29 @@ export const GifFrameEditor: React.FC<{
               {slot && (
                 <div>
                   <SlotEditor imageUrl={previewFrame.url} aspect={size.width / size.height} slot={slot} onChange={setSlot} />
-                  <p className="mt-1.5 text-center text-xs text-white/50">Drag the photo slot to move it, drag a corner to resize</p>
+                  <p className="mt-1.5 text-center text-xs text-pbx-ui-ink-muted">Drag the photo slot to move it, drag a corner to resize</p>
                 </div>
               )}
               <div>
                 <GifPreview photos={SAMPLE_PHOTOS} filter="none" overlay={previewFrame} className="w-full rounded-lg" />
-                <p className="mt-1.5 text-center text-xs text-white/50">Preview with sample photos: the GIF keeps the frame's shape, the photo fills the slot</p>
+                <p className="mt-1.5 text-center text-xs text-pbx-ui-ink-muted">Preview with sample photos: the GIF keeps the frame's shape, the photo fills the slot</p>
               </div>
             </div>
           ) : (
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="flex flex-col items-center gap-2 px-6 py-10 text-center text-white/70"
+              className="flex flex-col items-center gap-2 px-6 py-10 text-center text-pbx-ui-ink-soft"
             >
               <span className="text-4xl">🖼️</span>
-              <span className="text-sm font-semibold text-white">Drop an image here or click to choose</span>
-              <span className="text-xs text-white/50">PNG with a transparent window, or any image with a green screen where the photo goes</span>
+              <span className="text-sm font-semibold text-pbx-ui-ink">Drop an image here or click to choose</span>
+              <span className="text-xs text-pbx-ui-ink-muted">PNG with a transparent window, or any image with a green screen where the photo goes</span>
             </button>
           )}
           {busy && (
             <div className="absolute inset-0 grid place-items-center bg-black/60 text-sm font-semibold text-white">
               <span className="flex items-center gap-2">
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-pbx-ui-line-strong border-t-white" />
                 {busy}
               </span>
             </div>
@@ -311,12 +311,12 @@ export const GifFrameEditor: React.FC<{
         {/* Settings */}
         <div className="flex flex-col gap-4">
           <div>
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/55">Image</p>
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-pbx-ui-ink-muted">Image</p>
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
               disabled={Boolean(busy)}
-              className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-left text-sm text-white transition hover:bg-white/10 disabled:opacity-50"
+              className="w-full rounded-lg border border-pbx-ui-line bg-pbx-ui-fill px-3 py-2 text-left text-sm text-pbx-ui-ink transition hover:bg-pbx-ui-fill disabled:opacity-50"
             >
               {source ? source.fileName : frame ? 'Replace image…' : 'Choose image…'}
             </button>
@@ -333,7 +333,7 @@ export const GifFrameEditor: React.FC<{
           </div>
 
           {source?.keyed && (
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#22c55e]/40 bg-[#22c55e]/10 px-3 py-2.5 text-sm text-white">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#22c55e]/40 bg-[#22c55e]/10 px-3 py-2.5 text-sm text-pbx-ui-ink">
               <input
                 type="checkbox"
                 checked={keyGreen}
@@ -342,13 +342,13 @@ export const GifFrameEditor: React.FC<{
               />
               <span>
                 <b>Remove green screen</b>
-                <span className="block text-xs text-white/60">Green area found and made transparent: that is where the photo goes.</span>
+                <span className="block text-xs text-pbx-ui-ink-soft">Green area found and made transparent: that is where the photo goes.</span>
               </span>
             </label>
           )}
 
           {slot && size && (
-            <div className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-xs text-white/65">
+            <div className="flex items-center gap-2 rounded-lg bg-pbx-ui-fill px-3 py-2 text-xs text-pbx-ui-ink-soft">
               <span className="flex-1">
                 Photo slot: {Math.round(slot.width * size.width)} × {Math.round(slot.height * size.height)} px at{' '}
                 {Math.round(slot.x * size.width)}, {Math.round(slot.y * size.height)} (image {size.width} × {size.height})
@@ -357,7 +357,7 @@ export const GifFrameEditor: React.FC<{
                 <button
                   type="button"
                   onClick={() => setSlot(photoWindow)}
-                  className="shrink-0 rounded-full border border-white/15 px-2.5 py-1 text-[11px] font-semibold text-white/80 transition hover:bg-white/10"
+                  className="shrink-0 rounded-full border border-pbx-ui-line px-2.5 py-1 text-[11px] font-semibold text-pbx-ui-ink transition hover:bg-pbx-ui-fill"
                 >
                   Detect again
                 </button>
@@ -365,39 +365,39 @@ export const GifFrameEditor: React.FC<{
             </div>
           )}
           {(noWindow || isJpgWithoutKey) && overlayUrl && (
-            <p className="rounded-lg border border-[#f5b942]/40 bg-[#f5b942]/10 px-3 py-2 text-xs text-[#f7cd73]">
+            <p className="rounded-lg border border-pbx-ui-warn/40 bg-pbx-ui-warn/10 px-3 py-2 text-xs text-pbx-ui-warn">
               No transparent window found, so the overlay would cover the whole photo. Use a PNG with a see-through area,
               or paint the photo area pure green.
             </p>
           )}
 
           <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/55">Name</span>
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-pbx-ui-ink-muted">Name</span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Wedding Firna & Ogi"
-              className="w-full rounded-lg border border-white/15 bg-pbx-ui-panel px-3 py-2 text-sm text-white focus:border-pbx-ui-brand/60 focus:outline-none"
+              className="w-full rounded-lg border border-pbx-ui-line bg-pbx-ui-panel px-3 py-2 text-sm text-pbx-ui-ink focus:border-pbx-ui-brand/60 focus:outline-none"
             />
           </label>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-white/80">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-pbx-ui-ink">
             <input type="checkbox" checked={shown} onChange={(e) => setShown(e.target.checked)} className="h-4 w-4 accent-pbx-ui-hi" />
             Shown to guests
           </label>
 
           {error && (
-            <p className="rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-3 py-2 text-xs text-[#ff8aa8]">{error}</p>
+            <p className="rounded-lg border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-3 py-2 text-xs text-pbx-ui-danger">{error}</p>
           )}
 
           <div className="mt-auto flex justify-end gap-2 pt-2">
-            <button onClick={onClose} disabled={Boolean(busy)} className="rounded-full px-4 py-2 text-sm text-white/70 hover:text-white disabled:opacity-50">
+            <button onClick={onClose} disabled={Boolean(busy)} className="rounded-xl px-4 py-2 text-sm text-pbx-ui-ink-soft hover:text-pbx-ui-ink disabled:opacity-50">
               Cancel
             </button>
             <button
               onClick={() => void save()}
               disabled={Boolean(busy) || !overlayUrl || noWindow || isJpgWithoutKey}
-              className="rounded-full bg-pbx-ui-hi px-5 py-2 text-sm font-semibold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong disabled:opacity-40"
+              className="rounded-xl bg-pbx-ui-hi px-5 py-2 text-sm font-semibold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong disabled:opacity-40"
             >
               {frame ? 'Save changes' : 'Add GIF frame'}
             </button>

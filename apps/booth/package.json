@@ -15,6 +15,7 @@
     "dist": "corepack pnpm build && electron-builder"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.2",
     "@photo-booth/types": "workspace:*",
     "@photo-booth/ui": "workspace:*",
     "@supabase/supabase-js": "^2.116.0",

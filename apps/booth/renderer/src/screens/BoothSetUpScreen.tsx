@@ -8,25 +8,27 @@ import EventSetupPanel from './setup/EventSetupPanel';
 import { needsEventChoice, useBoothEvent } from '../lib/boothEvent';
 import RemoteSetupPanel from './setup/RemoteSetupPanel';
 import OfflineSetupPanel from './setup/OfflineSetupPanel';
+import { PageHeader } from '../components/admin/PageHeader';
+import { KelanaMark } from '../components/brand/KelanaLogo';
 import { navigateToBooth } from '../lib/navigation';
 
 type SetupTab = 'event' | 'camera' | 'printer' | 'flow' | 'output' | 'access' | 'remote' | 'offline';
 
-const TABS: { id: SetupTab; label: string; icon: string }[] = [
-  { id: 'event', label: 'Event', icon: '📅' },
-  { id: 'camera', label: 'Camera', icon: '📷' },
-  { id: 'printer', label: 'Printer', icon: '🖨️' },
-  { id: 'flow', label: 'Flow', icon: '🎬' },
-  { id: 'output', label: 'Output', icon: '📤' },
-  { id: 'access', label: 'Access', icon: '🎟️' },
-  { id: 'remote', label: 'Remote', icon: '📱' },
-  { id: 'offline', label: 'Offline', icon: '💾' },
+const TABS: { id: SetupTab; label: string }[] = [
+  { id: 'event', label: 'Event' },
+  { id: 'camera', label: 'Camera' },
+  { id: 'printer', label: 'Printer' },
+  { id: 'flow', label: 'Flow' },
+  { id: 'output', label: 'Output' },
+  { id: 'access', label: 'Access' },
+  { id: 'remote', label: 'Remote' },
+  { id: 'offline', label: 'Offline' },
 ];
 
 const TAB_DESCRIPTIONS: Record<SetupTab, string> = {
   event: 'Which event this booth is running.',
   camera: 'Tethered Canon camera, live view and test captures.',
-  printer: 'Canon Selphy CP1000 over CUPS — queue, paper and quality.',
+  printer: 'Canon Selphy CP1000 over CUPS: queue, paper and quality.',
   flow: 'How customers capture: retake, timed session or auto sequence.',
   output: 'Which results are produced and uploaded to the gallery.',
   access: 'Who can start a session: open to everyone, or only with a voucher QR.',
@@ -41,69 +43,52 @@ export const BoothSetUpScreen: React.FC = () => {
   });
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-3rem)] select-none flex-col items-center justify-center">
-      <div className="w-full max-w-[1200px] rounded-[18px] border-[4px] border-pbx-brand bg-pbx-brand p-4 shadow-[0_0_0_6px_rgba(255,255,255,0.08)]">
-        <div className="rounded-[14px] bg-white p-4 md:p-6">
-          <div className="mb-5 flex items-center justify-between gap-4">
-            <div>
-              <div className="text-[0.7rem] font-black uppercase tracking-[0.24em] text-pbx-secondary">
-                Admin
-              </div>
-              <h1 className="text-2xl font-black uppercase tracking-[-0.04em] text-pbx-ink">
-                Booth Setup
-              </h1>
-            </div>
-            <div className="hidden max-w-[240px] text-right text-xs font-semibold text-pbx-ink/70 sm:block">
-              {TAB_DESCRIPTIONS[tab]}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
-            {/* Setup nav — left rail on desktop, horizontal pills on mobile */}
-            <nav className="flex flex-row gap-2 overflow-x-auto lg:flex-col">
-              {TABS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setTab(item.id)}
-                  className={`flex shrink-0 items-center gap-2 rounded-[12px] border-[3px] px-4 py-2.5 text-sm font-black uppercase tracking-[0.12em] lg:justify-start lg:gap-3 ${
-                    tab === item.id
-                      ? 'border-pbx-accent bg-pbx-accent-tint text-pbx-accent-strong'
-                      : 'border-pbx-secondary bg-pbx-paper text-pbx-ink hover:border-pbx-accent'
-                  }`}
-                >
-                  <span className="text-base">{item.icon}</span>
-                  {item.label}
-                </button>
-              ))}
-            </nav>
-
-            <section className="min-w-0 rounded-[14px] border-[3px] border-pbx-tint bg-pbx-paper p-4 md:p-5">
-              {tab === 'event' && <EventSetupPanel />}
-              {tab === 'camera' && <CameraSetupPanel />}
-              {tab === 'printer' && <PrinterSetupPanel />}
-              {tab === 'flow' && <FlowSetupPanel />}
-              {tab === 'output' && <OutputSetupPanel />}
-              {tab === 'access' && <AccessSetupPanel />}
-              {tab === 'remote' && <RemoteSetupPanel />}
-              {tab === 'offline' && <OfflineSetupPanel />}
-            </section>
-          </div>
-
-          <div className="mt-6 text-center">
-            <a
-              href="/"
-              onClick={(event) => {
-                event.preventDefault();
-                navigateToBooth();
-              }}
-              className="inline-block rounded-[10px] border-[3px] border-pbx-secondary bg-pbx-tertiary px-6 py-2.5 text-sm font-black uppercase tracking-[0.12em] text-pbx-tertiary-fg"
-            >
-              Back to Booth
-            </a>
-          </div>
+    <div className="flex h-[100dvh] w-screen select-none flex-col overflow-hidden bg-pbx-ui-bg text-pbx-ui-ink md:flex-row">
+      <aside className="kelana-nav flex shrink-0 flex-col bg-pbx-ui-hi p-3 text-pbx-ui-hi-fg md:w-[200px] md:overflow-y-auto md:py-4">
+        <div className="mb-3 flex items-center gap-3 md:mb-5 md:pl-2">
+          <KelanaMark className="kelana-logo-edge h-[30px] w-10" />
+          <span className="text-base font-bold">Booth Setup</span>
+          <button type="button" onClick={navigateToBooth} className="ml-auto h-11 rounded-xl px-3 text-sm font-semibold hover:bg-white/10 md:hidden">
+            Back to booth
+          </button>
         </div>
-      </div>
+        <nav aria-label="Booth setup" className="flex gap-1 overflow-x-auto md:flex-1 md:flex-col">
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              aria-current={tab === item.id ? 'page' : undefined}
+              className={`h-11 shrink-0 rounded-xl px-3 text-left text-sm font-semibold transition-colors ${
+                tab === item.id ? 'bg-pbx-ui-bg text-pbx-ui-hi' : 'text-pbx-ui-hi-fg/80 hover:bg-white/10 hover:text-pbx-ui-hi-fg'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+        <button
+          type="button"
+          onClick={navigateToBooth}
+          className="mt-5 hidden h-11 rounded-xl px-3 text-left text-sm font-semibold text-pbx-ui-hi-fg/80 hover:bg-white/10 hover:text-pbx-ui-hi-fg md:block"
+        >
+          Back to booth
+        </button>
+      </aside>
+
+      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 md:p-8">
+        <PageHeader title={TABS.find((item) => item.id === tab)?.label ?? 'Booth Setup'} description={TAB_DESCRIPTIONS[tab]} />
+        <section className="max-w-[1100px] rounded-2xl bg-pbx-paper p-4 md:p-6">
+        {tab === 'event' && <EventSetupPanel />}
+        {tab === 'camera' && <CameraSetupPanel />}
+        {tab === 'printer' && <PrinterSetupPanel />}
+        {tab === 'flow' && <FlowSetupPanel />}
+        {tab === 'output' && <OutputSetupPanel />}
+        {tab === 'access' && <AccessSetupPanel />}
+        {tab === 'remote' && <RemoteSetupPanel />}
+        {tab === 'offline' && <OfflineSetupPanel />}
+        </section>
+      </main>
     </div>
   );
 };

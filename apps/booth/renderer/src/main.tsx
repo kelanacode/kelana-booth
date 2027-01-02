@@ -6,6 +6,8 @@ import { startPrintListener } from './lib/printListener';
 import { startPrintQueueSync, startAutoQueueSync } from './lib/printQueueSync';
 import { useBoothAppearance } from './store/appearanceStore';
 import './index.css';
+import '@fontsource-variable/plus-jakarta-sans';
+import './styles/kelana-admin.css';
 import { startBoothSettingsSync } from './lib/boothSettings';
 
 // The hosted arrange page (/organize/:token) is a stateless customer screen —

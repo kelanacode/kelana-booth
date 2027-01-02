@@ -83,13 +83,13 @@ interface FrameCanvasEditorProps {
 }
 
 const actionButtonClass = (extra: string) =>
-  `h-9 rounded-[10px] border-[3px] px-3.5 text-xs font-black uppercase tracking-[0.12em] transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 ${extra}`;
+  `h-9 rounded-[10px] border px-3.5 text-xs font-semibold transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 ${extra}`;
 
 const floatingButtonClass =
-  'grid h-10 w-10 place-items-center rounded-full bg-white/90 backdrop-blur border-2 border-pbx-line text-pbx-secondary-strong shadow-md transition hover:bg-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-40';
+  'grid h-10 w-10 place-items-center rounded-full bg-white/90 backdrop-blur border border-pbx-line text-pbx-secondary-strong shadow-md transition hover:bg-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-40';
 
 const dockButtonClass = (active: boolean) =>
-  `flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[0.6rem] font-black uppercase tracking-[0.08em] transition-colors ${
+  `flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-xs font-semibold transition-colors ${
     active ? 'bg-pbx-line text-pbx-ink' : 'text-pbx-secondary-strong hover:bg-pbx-tint'
   }`;
 
@@ -361,7 +361,7 @@ export const FrameCanvasEditor = ({
     return createPortal(
       <div className="fixed z-[200]" style={{ left: leftPx, top: flipBelow ? topPx : topPx + extraMenuH }}>
         <div
-          className={`flex gap-1 rounded-full border border-pbx-line bg-white/95 p-1 shadow-lg ${
+          className={`flex gap-1 rounded-full border border-pbx-line bg-white/95 p-1 shadow-sm ${
             flipBelow ? 'translate-y-0' : 'translate-y-[-110%]'
           }`}
         >
@@ -388,14 +388,14 @@ export const FrameCanvasEditor = ({
                   event.stopPropagation();
                   setSourceMenuFor((current) => (current === area.slotNumber ? null : area.slotNumber));
                 }}
-                className="grid h-8 w-8 place-items-center rounded-full border-2 border-pbx-secondary bg-pbx-tertiary text-pbx-tertiary-fg transition hover:bg-pbx-tertiary-soft"
+                className="grid h-8 w-8 place-items-center rounded-full border border-pbx-secondary bg-pbx-tertiary text-pbx-tertiary-fg transition hover:bg-pbx-tertiary-soft"
               >
                 <IconPhoto className="h-4 w-4" />
               </button>
 
               {menuOpen && (
-                <div className="absolute bottom-11 right-0 z-[210] w-36 overflow-hidden rounded-[10px] border-2 border-pbx-line bg-white shadow-lg">
-                  <p className="border-b border-pbx-tint bg-pbx-paper px-3 py-1.5 text-[0.65rem] font-black uppercase tracking-[0.16em] text-pbx-secondary-strong">
+                <div className="absolute bottom-11 right-0 z-[210] w-36 overflow-hidden rounded-[10px] border border-pbx-line bg-white shadow-sm">
+                  <p className="border-b border-pbx-tint bg-pbx-paper px-3 py-1.5 text-xs font-semibold text-pbx-secondary-strong">
                     Source Photo
                   </p>
                   {Array.from({ length: photoSlotCount }, (_, index) => index + 1).map((source) => (
@@ -423,7 +423,7 @@ export const FrameCanvasEditor = ({
                         event.stopPropagation();
                         onAddSourcePhoto();
                       }}
-                      className="block w-full border-t border-pbx-tint bg-pbx-paper px-3 py-1.5 text-left text-xs font-black uppercase tracking-[0.08em] text-pbx-secondary-strong hover:bg-pbx-tint"
+                      className="block w-full border-t border-pbx-tint bg-pbx-paper px-3 py-1.5 text-left text-xs font-semibold text-pbx-secondary-strong hover:bg-pbx-tint"
                     >
                       + Add source
                     </button>
@@ -439,7 +439,7 @@ export const FrameCanvasEditor = ({
                 event.stopPropagation();
                 onDuplicateArea();
               }}
-              className="grid h-8 w-8 place-items-center rounded-full border-2 border-pbx-secondary bg-pbx-tint text-pbx-ink transition hover:bg-white"
+              className="grid h-8 w-8 place-items-center rounded-full border border-pbx-secondary bg-pbx-tint text-pbx-ink transition hover:bg-white"
             >
               <IconCopy className="h-4 w-4" />
             </button>
@@ -451,7 +451,7 @@ export const FrameCanvasEditor = ({
                 event.stopPropagation();
                 onDeleteArea();
               }}
-              className="grid h-8 w-8 place-items-center rounded-full border-2 border-pbx-brand-soft bg-pbx-brand-tint text-pbx-brand-strong transition hover:bg-white"
+              className="grid h-8 w-8 place-items-center rounded-full border border-pbx-brand-soft bg-pbx-brand-tint text-pbx-brand-strong transition hover:bg-white"
             >
               <IconTrash className="h-4 w-4" />
             </button>
@@ -474,7 +474,7 @@ export const FrameCanvasEditor = ({
               event.stopPropagation();
               onDuplicateQrSlot();
             }}
-            className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#16a34a] bg-[#e7ffe7] text-[#15803d] transition hover:bg-white"
+            className="grid h-8 w-8 place-items-center rounded-full border border-[#16a34a] bg-[#e7ffe7] text-[#15803d] transition hover:bg-white"
           >
             <IconCopy className="h-4 w-4" />
           </button>
@@ -486,7 +486,7 @@ export const FrameCanvasEditor = ({
               event.stopPropagation();
               onDeleteQrSlot();
             }}
-            className="grid h-8 w-8 place-items-center rounded-full border-2 border-pbx-brand-soft bg-pbx-brand-tint text-pbx-brand-strong transition hover:bg-white"
+            className="grid h-8 w-8 place-items-center rounded-full border border-pbx-brand-soft bg-pbx-brand-tint text-pbx-brand-strong transition hover:bg-white"
           >
             <IconTrash className="h-4 w-4" />
           </button>
@@ -607,7 +607,7 @@ export const FrameCanvasEditor = ({
                       onPointerMove={(event) => onAreaPointerMove(event, area)}
                       onPointerUp={(event) => onAreaPointerUp(event, area)}
                       onPointerLeave={(event) => onAreaPointerLeave(event, area)}
-                      className={`absolute flex items-start justify-start border-2 p-1 text-[10px] font-black text-white shadow-[0_0_0_1px_rgba(0,0,0,0.5)] transition-colors ${
+                      className={`absolute flex items-start justify-start border p-1 text-[10px] font-semibold text-pbx-ui-ink shadow-[0_0_0_1px_rgba(0,0,0,0.5)] transition-colors ${
                         isActive
                           ? 'border-pbx-ui-brand bg-pbx-ui-brand/20'
                           : isSelected
@@ -616,7 +616,7 @@ export const FrameCanvasEditor = ({
                       }`}
                       style={getAreaStyle(area, template)}
                     >
-                      <span className="rounded-[4px] bg-black/70 px-1.5 py-0.5">
+                      <span className="rounded-[4px] bg-black/70 px-1.5 py-0.5 text-white">
                         Area {area.slotNumber} / Photo {sourcePhotoSlot}
                       </span>
 
@@ -650,13 +650,13 @@ export const FrameCanvasEditor = ({
                     onPointerLeave={(event) => onQrPointerLeave(event, qrSlot)}
                     className={`absolute flex flex-col items-center justify-center gap-1 overflow-hidden bg-white text-zinc-900 transition-colors ${
                       isActive
-                        ? 'border-[3px] border-[#22c55e] ring-2 ring-[#22c55e]/40'
-                        : 'border-2 border-[#22c55e]/70 hover:border-[#22c55e]'
+                        ? 'border border-[#22c55e] ring-2 ring-[#22c55e]/40'
+                        : 'border border-[#22c55e]/70 hover:border-[#22c55e]'
                     }`}
                     style={{ ...getAreaStyle(qrSlot, template), borderRadius: qrCornerRadiusCss(qrSlot) }}
                   >
                     <IconQr className="h-[40%] w-[40%] text-zinc-900" />
-                    <span className="text-[9px] font-black uppercase tracking-widest text-zinc-700">
+                    <span className="text-[9px] font-semibold tracking-widest text-zinc-700">
                       QR {qrSlot.slotNumber}
                     </span>
 
@@ -678,7 +678,7 @@ export const FrameCanvasEditor = ({
 
               {drawingRectangle && (
                 <div
-                  className="absolute border-2 border-pbx-ui-accent bg-pbx-ui-accent/15"
+                  className="absolute border border-pbx-ui-accent bg-pbx-ui-accent/15"
                   style={getAreaStyle(
                     {
                       slotNumber: 0,
@@ -694,7 +694,7 @@ export const FrameCanvasEditor = ({
 
               {selectionRectangle && (
                 <div
-                  className="absolute border-2 border-dashed border-pbx-ui-brand bg-pbx-ui-brand/10"
+                  className="absolute border border-dashed border-pbx-ui-brand bg-pbx-ui-brand/10"
                   style={getAreaStyle(
                     {
                       slotNumber: 0,
@@ -716,7 +716,7 @@ export const FrameCanvasEditor = ({
               type="button"
               onClick={() => setSidebarOpen(true)}
               title="Show panels"
-              className="absolute right-3 top-1/2 z-[85] hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border-2 border-pbx-secondary bg-white/95 text-pbx-ink shadow-lg transition hover:bg-white lg:grid"
+              className="absolute right-3 top-1/2 z-[85] hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-pbx-secondary bg-white/95 text-pbx-ink shadow-sm transition hover:bg-white lg:grid"
             >
               <IconPanel className="h-5 w-5" />
             </button>
@@ -725,7 +725,7 @@ export const FrameCanvasEditor = ({
 
         {/* Desktop floating panel overlay */}
         <aside
-          className={`pointer-events-auto absolute right-3 top-1/2 z-[90] hidden max-h-[calc(100%-24px)] w-[380px] max-w-[calc(100%-24px)] -translate-y-1/2 flex-col overflow-hidden rounded-[14px] border-[3px] border-pbx-secondary bg-pbx-paper shadow-[0_16px_48px_rgb(var(--pbx-ink-rgb)/0.35)] transition-all duration-200 lg:flex ${
+          className={`pointer-events-auto absolute right-3 top-1/2 z-[90] hidden max-h-[calc(100%-24px)] w-[380px] max-w-[calc(100%-24px)] -translate-y-1/2 flex-col overflow-hidden rounded-[14px] border border-pbx-secondary bg-pbx-paper shadow-[0_16px_48px_rgb(var(--pbx-ink-rgb)/0.35)] transition-all duration-200 lg:flex ${
             sidebarOpen
               ? 'translate-x-0 opacity-100'
               : 'pointer-events-none translate-x-[110%] opacity-0'
@@ -733,13 +733,13 @@ export const FrameCanvasEditor = ({
         >
           <header className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-pbx-line px-4 py-3">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-black uppercase tracking-[0.18em] text-pbx-ink">Panels</h2>
+              <h2 className="text-sm font-semibold text-pbx-ink">Panels</h2>
             </div>
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
               title="Collapse panels"
-              className="grid h-9 w-9 place-items-center rounded-[10px] border-[3px] border-pbx-line bg-white text-pbx-secondary-strong transition hover:bg-pbx-tint"
+              className="grid h-9 w-9 place-items-center rounded-[10px] border border-pbx-line bg-white text-pbx-secondary-strong transition hover:bg-pbx-tint"
             >
               <IconChevron className="h-4 w-4 rotate-180" />
             </button>
@@ -815,18 +815,18 @@ export const FrameCanvasEditor = ({
 
       {/* Mobile bottom sheet */}
       <div
-        className={`absolute inset-x-0 bottom-14 z-[110] flex max-h-[68vh] flex-col overflow-hidden rounded-t-[18px] border-t-[3px] border-pbx-secondary bg-pbx-paper shadow-[0_-12px_40px_rgb(var(--pbx-ink-rgb)/0.25)] transition-transform duration-300 ease-out lg:hidden ${
+        className={`absolute inset-x-0 bottom-14 z-[110] flex max-h-[68vh] flex-col overflow-hidden rounded-t-[18px] border-t border-pbx-secondary bg-pbx-paper shadow-[0_-12px_40px_rgb(var(--pbx-ink-rgb)/0.25)] transition-transform duration-300 ease-out lg:hidden ${
           mobilePanelOpen ? 'translate-y-0' : 'pointer-events-none translate-y-[calc(100%+3.5rem)]'
         }`}
       >
         <header className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-pbx-line px-4 py-2.5">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-black uppercase tracking-[0.18em] text-pbx-ink">Panels</h2>
+            <h2 className="text-sm font-semibold text-pbx-ink">Panels</h2>
           </div>
           <button
             type="button"
             onClick={() => setMobilePanelOpen(false)}
-            className="rounded-full border-2 border-pbx-line bg-white px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-pbx-secondary-strong"
+            className="rounded-full border border-pbx-line bg-white px-3 py-1 text-xs font-semibold text-pbx-secondary-strong"
           >
             Close
           </button>

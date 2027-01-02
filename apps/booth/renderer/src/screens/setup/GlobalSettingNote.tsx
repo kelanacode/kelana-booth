@@ -33,8 +33,8 @@ export const GlobalSettingNote: React.FC<{ canEdit: boolean; status: string; err
   status,
   error,
 }) => (
-  <div className="flex flex-wrap items-center gap-2 text-[0.7rem] font-black uppercase tracking-[0.12em]">
-    <span className="rounded-full bg-pbx-ui-accent px-2.5 py-0.5 text-white">🌐 All booths</span>
+  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+    <span className="rounded-full bg-pbx-ui-accent px-2.5 py-0.5 text-pbx-ui-ink">🌐 All booths</span>
     {canEdit ? (
       <span className="text-pbx-ink/70">Changes apply to every booth right away</span>
     ) : (

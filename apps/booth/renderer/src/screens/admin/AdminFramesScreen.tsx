@@ -8,7 +8,8 @@ import { printBlankFrame } from '../../lib/blankFramePrint';
 import { ConfirmModal } from '../../components/admin/Modal';
 import { SkeletonCard } from '../../components/admin/Skeleton';
 import { RefreshIcon } from '../../components/admin/StatusBadge';
-import { IconEye, IconPencil, IconPlus, IconPrinter, IconSearch, IconStar, IconTrash } from '../../components/admin/AdminIcons';
+import { IconPencil, IconPlus, IconPrinter, IconSearch, IconStar, IconTrash } from '../../components/admin/AdminIcons';
+import { PageHeader } from '../../components/admin/PageHeader';
 import { Snackbar, SnackbarVariant } from '../../components/admin/Snackbar';
 import { DefaultStarButton } from '../../components/admin/DefaultStarButton';
 import { refreshBoothSettings, saveBoothSettings, useGlobalBoothSettings } from '../../lib/boothSettings';
@@ -134,15 +135,16 @@ export const AdminFramesScreen: React.FC = () => {
 
   return (
     <div >
-      <header className="flex flex-wrap items-center justify-between gap-3 p-3">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Frames</h1>
-          <p className="mt-0.5 text-sm text-white/50">
+      <PageHeader
+        title="Frames"
+        description={
+          <>
+          <p>
             {filteredTemplates.length} of {templates.length} frames · {shownCount} shown to guests
           </p>
           {defaultTemplate && (
-            <p className={`mt-0.5 text-xs ${defaultTemplate.enabled ? 'text-white/50' : 'text-[#f7cd73]'}`}>
-              ★ Default: {defaultTemplate.name} ·{' '}
+            <p className={`${defaultTemplate.enabled ? '' : 'text-pbx-ui-warn'}`}>
+              Default: {defaultTemplate.name} ·{' '}
               {!defaultTemplate.enabled
                 ? 'hidden, so booths ignore it'
                 : boothSettings?.autoSelectFrame
@@ -150,68 +152,67 @@ export const AdminFramesScreen: React.FC = () => {
                   : 'pre-selected on frame selection'}
             </p>
           )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2 ">
-          <div className="relative max-w-[220px]">
-            <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+          </>
+        }
+        actions={
+          <>
+          <div className="relative w-full sm:w-[220px]">
+            <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pbx-ui-ink-muted" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by frame name…"
-              className="w-full rounded-full border border-white/10 bg-pbx-ui-raised py-2 pl-9 pr-3 text-sm text-white placeholder:text-white/35 focus:border-pbx-ui-brand/60 focus:outline-none"
+              className="h-11 w-full rounded-xl border border-pbx-ui-line-strong bg-pbx-ui-raised pl-9 pr-3 text-sm text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted focus:border-pbx-ui-hi"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-1.5 text-xs text-white/40 transition hover:text-white"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-xl px-1.5 text-xs text-pbx-ui-ink-muted transition hover:text-pbx-ui-ink"
                 aria-label="Clear search"
               >
                 &#10005;
               </button>
             )}
           </div>
-         
-          <RefreshIcon onClick={() => { setRefreshing(true); refresh(true); }} spinning={refreshing} />
-             <button
-            onClick={() => goEdit(null, true)}
-            className="inline-flex items-center gap-2 rounded-full bg-pbx-ui-hi px-4 py-2 text-sm font-bold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong"
-          >
-            <IconPlus className="h-4 w-4" />
-            New frame
-          </button>
-        </div>
-      </header>
+            <RefreshIcon onClick={() => { setRefreshing(true); refresh(true); }} spinning={refreshing} />
+            <button onClick={() => goEdit(null, true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-pbx-ui-hi px-4 text-sm font-bold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong">
+              <IconPlus className="h-4 w-4" />
+              New frame
+            </button>
+          </>
+        }
+      />
 
       {error && (
-        <div className="rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-3 text-sm text-[#ff8aa8]">
+        <div className="rounded-lg border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-4 py-3 text-sm text-pbx-ui-danger">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
           {Array.from({ length: 8 }).map((_, index) => (
             <SkeletonCard key={index} />
           ))}
         </div>
       ) : templates.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-pbx-ui-raised px-8 py-16 text-center">
-          <p className="text-lg font-semibold text-white">No frames yet</p>
-          <p className="mt-1 text-sm text-white/45">Create your first frame to get started.</p>
+        <div className="rounded-2xl border border-pbx-ui-line bg-pbx-ui-raised px-8 py-16 text-center">
+          <p className="text-lg font-semibold text-pbx-ui-ink">No frames yet</p>
+          <p className="mt-1 text-sm text-pbx-ui-ink-muted">Create your first frame to get started.</p>
           <button
             onClick={() => goEdit(null, true)}
-            className="mt-4 inline-flex items-center gap-2 rounded-full bg-pbx-ui-hi px-5 py-2 text-sm font-bold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-pbx-ui-hi px-5 py-2 text-sm font-bold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong"
           >
             <IconPlus className="h-4 w-4" />
             New frame
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
           {filteredTemplates.length === 0 ? (
-            <div className="col-span-full rounded-2xl border border-white/10 bg-pbx-ui-raised px-8 py-12 text-center">
-              <p className="text-sm text-white/45">No frames match "{searchQuery}".</p>
+            <div className="col-span-full rounded-2xl border border-pbx-ui-line bg-pbx-ui-raised px-8 py-12 text-center">
+              <p className="text-sm text-pbx-ui-ink-muted">No frames match "{searchQuery}".</p>
             </div>
           ) : (
             filteredTemplates.map((template) => {
@@ -219,11 +220,14 @@ export const AdminFramesScreen: React.FC = () => {
             return (
               <div
                 key={template.id}
-                className={`group relative overflow-hidden rounded-xl border bg-pbx-ui-raised shadow-lg transition hover:border-pbx-ui-brand/40 ${
-                  template.enabled ? 'border-white/10' : 'border-white/5'
-                }`}
+                className="relative flex flex-col overflow-hidden rounded-2xl bg-pbx-ui-raised"
               >
                 <div className="relative">
+                  <button
+                    onClick={() => setViewing(template)}
+                    aria-label={`View ${template.name}`}
+                    className="absolute inset-0 z-10"
+                  />
                   <div className={`relative z-0 flex transition ${template.enabled ? '' : 'opacity-40 grayscale'}`}>
                     <FrameCanvas
                       frame={template}
@@ -232,56 +236,25 @@ export const AdminFramesScreen: React.FC = () => {
                       className="w-full border-0 shadow-none"
                     />
                   </div>
-                  <div className="absolute inset-0 z-10 flex items-center justify-center gap-3 bg-black/55 opacity-100 transition md:opacity-0 md:group-hover:opacity-100">
-                    <button
-                      onClick={() => setViewing(template)}
-                      title="View"
-                      className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30"
-                    >
-                      <IconEye />
-                    </button>
-                    <button
-                      onClick={() => void printBlank(template)}
-                      disabled={printingId !== null}
-                      title="Print slots only (no photos)"
-                      className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30 disabled:opacity-50"
-                    >
-                      <IconPrinter />
-                    </button>
-                    <button
-                      onClick={() => goEdit(template.id, false)}
-                      title="Edit"
-                      className="grid h-10 w-10 place-items-center rounded-full bg-pbx-ui-hi text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong"
-                    >
-                      <IconPencil />
-                    </button>
-                    <button
-                      onClick={() => setDeleting(template)}
-                      title="Delete"
-                      className="grid h-10 w-10 place-items-center rounded-full bg-[#ff5e87] text-white transition hover:bg-[#ff7fa3]"
-                    >
-                      <IconTrash />
-                    </button>
-                  </div>
                 </div>
                 {!template.enabled && (
-                  <span className="pointer-events-none absolute left-2 top-2 z-20 rounded-full border border-white/15 bg-black/70 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-wider text-white/80">
+                  <span className="pointer-events-none absolute left-2 top-2 z-20 rounded-lg bg-pbx-ui-ink px-2.5 py-1 text-xs font-semibold text-pbx-ui-hi-fg">
                     Hidden
                   </span>
                 )}
                 {template.id === defaultFrameId && (
-                  <span className="pointer-events-none absolute right-2 top-2 z-20 inline-flex items-center gap-1 rounded-full bg-pbx-ui-hi px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-pbx-ui-hi-fg">
+                  <span className="pointer-events-none absolute right-2 top-2 z-20 inline-flex items-center gap-1 rounded-lg bg-pbx-ui-accent px-2.5 py-1 text-xs font-bold text-pbx-ui-ink">
                     <IconStar className="h-3 w-3 fill-current" />
                     Default
                   </span>
                 )}
-                <div className="space-y-2 px-4 py-3">
+                <div className="mt-auto space-y-1 px-4 pb-1 pt-3">
                   <div className="flex items-center justify-between gap-2">
-                    <p className={`truncate text-sm font-semibold ${template.enabled ? 'text-white' : 'text-white/55'}`}>{template.name}</p>
-                    <span className="shrink-0 text-xs text-white/40">{slotCount} slots</span>
+                    <p className={`truncate text-sm font-semibold ${template.enabled ? 'text-pbx-ui-ink' : 'text-pbx-ui-ink-muted'}`}>{template.name}</p>
+                    <span className="shrink-0 text-xs text-pbx-ui-ink-muted">{slotCount} slots</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-white/70">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-pbx-ui-ink-soft">
                       <input
                         type="checkbox"
                         checked={template.enabled}
@@ -298,6 +271,29 @@ export const AdminFramesScreen: React.FC = () => {
                       name={template.name}
                       onClick={() => void toggleDefault(template)}
                     />
+                  </div>
+                  <div className="-mx-2 flex items-center">
+                    <button onClick={() => goEdit(template.id, false)} className="inline-flex h-11 items-center gap-2 rounded-xl px-2.5 text-sm font-bold text-pbx-ui-hi transition hover:bg-pbx-ui-fill">
+                      <IconPencil className="h-4 w-4" />
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => void printBlank(template)}
+                      disabled={printingId !== null}
+                      title="Print slots only (no photos)"
+                      aria-label={`Print ${template.name} without photos`}
+                      className="ml-auto grid h-11 w-11 place-items-center rounded-xl text-pbx-ui-hi transition hover:bg-pbx-ui-fill disabled:opacity-60"
+                    >
+                      <IconPrinter className="h-5 w-5" />
+                    </button>
+                    <button
+                      onClick={() => setDeleting(template)}
+                      title="Delete"
+                      aria-label={`Delete ${template.name}`}
+                      className="grid h-11 w-11 place-items-center rounded-xl text-pbx-ui-danger transition hover:bg-pbx-ui-danger/10 disabled:opacity-60"
+                    >
+                      <IconTrash className="h-5 w-5" />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -329,7 +325,7 @@ export const AdminFramesScreen: React.FC = () => {
                   frame={viewing}
                   photos={placeholderPhotos(viewing.photoSlots ?? 3)}
                   photoSlotCount={viewing.photoSlots ?? 3}
-                  className="rounded-[14px] border-[3px] border-pbx-ui-accent shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
+                  className="rounded-[14px] border-[3px] border-pbx-ui-accent shadow-[0_12px_40px_rgba(38,50,61,0.16)]"
                   style={{
                     width: `min(${ratio * 80}vh, 92vw)`,
                     aspectRatio: `${resolved.width} / ${resolved.height}`,
@@ -339,7 +335,7 @@ export const AdminFramesScreen: React.FC = () => {
 
               <button
                 onClick={() => setViewing(null)}
-                className="absolute right-6 top-6 flex h-8 w-8 items-center justify-center rounded-full bg-pbx-ui-brand text-pbx-ui-brand-fg shadow-[0_4px_12px_rgba(0,0,0,0.45)] transition-transform hover:scale-110 active:scale-95 sm:h-9 sm:w-9"
+                className="absolute right-6 top-6 flex h-8 w-8 items-center justify-center rounded-full bg-pbx-ui-brand text-pbx-ui-brand-fg shadow-[0_4px_12px_rgba(38,50,61,0.16)] transition-transform hover:scale-110 active:scale-95 sm:h-9 sm:w-9"
                 aria-label="Close"
               >
                 &#10005;
@@ -347,10 +343,10 @@ export const AdminFramesScreen: React.FC = () => {
 
               <div className="absolute inset-x-0 bottom-0 flex items-center gap-4 px-6 pb-8 pt-16">
                 <div className="mr-auto min-w-0">
-                  <p className="truncate text-[0.82rem] font-black uppercase tracking-[0.08em] text-white sm:text-[0.9rem]">
+                  <p className="truncate text-[0.82rem] font-black uppercase tracking-[0.08em] text-pbx-ui-ink sm:text-[0.9rem]">
                     {viewing.name}
                   </p>
-                  <p className="mt-0.5 truncate text-xs text-white/55">
+                  <p className="mt-0.5 truncate text-xs text-pbx-ui-ink-muted">
                     {viewing.photoSlots ?? 3} slots &middot; {viewing.id}
                   </p>
                   {viewing.previewUrl && (
@@ -368,7 +364,7 @@ export const AdminFramesScreen: React.FC = () => {
                 <button
                   onClick={() => void printBlank(viewing)}
                   disabled={printingId !== null}
-                  className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white/15 px-6 py-3 text-[0.78rem] font-black uppercase tracking-[0.1em] text-white backdrop-blur transition hover:bg-white/25 disabled:opacity-50 sm:text-[0.85rem]"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full bg-pbx-ui-fill-strong px-6 py-3 text-[0.78rem] font-black uppercase tracking-[0.1em] text-pbx-ui-ink backdrop-blur transition hover:bg-pbx-ui-fill-strong disabled:opacity-50 sm:text-[0.85rem]"
                 >
                   <IconPrinter className="h-4 w-4" />
                   {printingId === viewing.id ? 'Sending…' : 'Print slots'}

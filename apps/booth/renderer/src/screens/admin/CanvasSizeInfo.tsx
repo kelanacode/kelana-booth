@@ -43,7 +43,7 @@ export const CanvasSizeInfo: React.FC<{ width: number; height: number }> = ({ wi
         </span>
       </div>
       {warnings.length > 0 && (
-        <div className="mt-2 space-y-0.5 rounded-[8px] border-2 border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[0.7rem] font-bold leading-snug text-amber-800">
+        <div className="mt-2 space-y-0.5 rounded-[8px] border border-pbx-ui-warn bg-amber-50 px-2.5 py-1.5 text-xs font-bold leading-snug text-amber-800">
           {warnings.map((warning) => (
             <p key={warning}>{warning}</p>
           ))}

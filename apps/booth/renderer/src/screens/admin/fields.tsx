@@ -7,7 +7,7 @@ const toNumericValue = (value: string) => {
 };
 
 const FIELD_CLASS =
-  'h-10 w-full rounded-[10px] border-[3px] border-pbx-line bg-white px-3 text-sm font-bold normal-case tracking-normal text-pbx-ink outline-none focus:border-pbx-secondary';
+  'h-10 w-full rounded-[10px] border border-pbx-line bg-white px-3 text-sm font-bold normal-case tracking-normal text-pbx-ink outline-none focus:border-pbx-secondary';
 
 interface FieldLabelProps {
   label: string;
@@ -17,7 +17,7 @@ interface FieldLabelProps {
 
 const FieldLabel = ({ label, className = 'flex flex-col gap-1', children }: FieldLabelProps) => (
   <label
-    className={`${className} min-w-0 text-[0.65rem] font-black uppercase tracking-[0.16em] text-pbx-secondary-strong`}
+    className={`${className} min-w-0 text-xs font-semibold text-pbx-secondary-strong`}
   >
     {label}
     {children}
@@ -108,7 +108,7 @@ export const TextField = ({
         aria-invalid={showError}
         className={fieldClass}
       />
-      {showError ? <span className="text-[0.65rem] font-bold normal-case text-pbx-brand-strong">{error}</span> : null}
+      {showError ? <span className="text-xs font-bold normal-case text-pbx-brand-strong">{error}</span> : null}
     </FieldLabel>
   );
 };
@@ -140,7 +140,7 @@ export const ColorField = ({ label, value, onChange }: ColorFieldProps) => (
       type="color"
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="h-10 w-full cursor-pointer rounded-[10px] border-[3px] border-pbx-line bg-white p-1"
+      className="h-10 w-full cursor-pointer rounded-[10px] border border-pbx-line bg-white p-1"
     />
   </FieldLabel>
 );
@@ -159,7 +159,7 @@ export const FileField = ({ label, accept, multiple, onChange }: FileFieldProps)
       accept={accept}
       multiple={multiple}
       onChange={onChange}
-      className="cursor-pointer rounded-[10px] border-[3px] border-dashed border-pbx-secondary bg-white px-3 py-2.5 text-[0.65rem] font-black uppercase tracking-[0.14em] text-pbx-secondary-strong file:mr-3 file:rounded-[8px] file:border-0 file:bg-pbx-tertiary file:px-3 file:py-1.5 file:text-xs file:font-black file:uppercase file:tracking-[0.12em] file:text-pbx-tertiary-fg hover:bg-pbx-paper"
+      className="cursor-pointer rounded-[10px] border border-dashed border-pbx-secondary bg-white px-3 py-2.5 text-xs font-semibold text-pbx-secondary-strong file:mr-3 file:rounded-[8px] file:border-0 file:bg-pbx-tertiary file:px-3 file:py-1.5 file:text-xs file:font-semibold file: file:tracking-[0.12em] file:text-pbx-tertiary-fg hover:bg-pbx-paper"
     />
   </FieldLabel>
 );

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { PageHeader } from '../../components/admin/PageHeader';
 import { createPortal } from 'react-dom';
 import { GALLERY_URL } from '../../config';
 import { listEvents, soleActiveEvent, type BoothEvent } from '../../lib/events';
@@ -19,15 +20,15 @@ import { downloadVoucherCard, downloadVoucherCardsZip, renderVoucherCard } from 
 import { useBoothAppearance } from '../../store/appearanceStore';
 import { Modal, ConfirmModal } from '../../components/admin/Modal';
 import { Snackbar, type SnackbarVariant } from '../../components/admin/Snackbar';
-import { IconEye, IconPlus, IconTrash } from '../../components/admin/AdminIcons';
+import { IconEye, IconDownload, IconPlus, IconPrinter, IconTrash } from '../../components/admin/AdminIcons';
 
 type StatusFilter = 'all' | VoucherStatus;
 
 const STATUS_STYLE: Record<VoucherStatus, string> = {
-  active: 'border-[#3ecf7a]/40 bg-[#3ecf7a]/10 text-[#7be3a6]',
-  used: 'border-white/15 bg-white/5 text-white/60',
-  expired: 'border-[#f5b942]/40 bg-[#f5b942]/10 text-[#f7cd73]',
-  revoked: 'border-[#ff5e87]/40 bg-[#ff5e87]/10 text-[#ff8aa8]',
+  active: 'border-pbx-ui-ok/40 bg-pbx-ui-ok/10 text-pbx-ui-ok',
+  used: 'border-pbx-ui-line bg-pbx-ui-fill text-pbx-ui-ink-soft',
+  expired: 'border-pbx-ui-warn/40 bg-pbx-ui-warn/10 text-pbx-ui-warn',
+  revoked: 'border-pbx-ui-danger/40 bg-pbx-ui-danger/10 text-pbx-ui-danger',
 };
 
 const STATUS_LABEL: Record<VoucherStatus, string> = {
@@ -38,7 +39,7 @@ const STATUS_LABEL: Record<VoucherStatus, string> = {
 };
 
 const inputClass =
-  'w-full rounded-lg border border-white/10 bg-pbx-ui-raised px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-pbx-ui-brand/60 focus:outline-none [color-scheme:dark]';
+  'w-full rounded-lg border border-pbx-ui-line bg-pbx-ui-raised px-3 py-2 text-sm text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted focus:border-pbx-ui-brand/60 focus:outline-none [color-scheme:light]';
 
 const formatDateTime = (value: string | null) =>
   value
@@ -229,48 +230,38 @@ export const AdminVouchersScreen: React.FC = () => {
 
   return (
     <div>
-      <header className="flex flex-wrap items-center justify-between gap-3 p-3">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Vouchers</h1>
-          <p className="mt-0.5 text-sm text-white/50">
-            One voucher = one session. Turn the lock on in Booth Setup → Access.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setGenerateOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full bg-pbx-ui-hi px-4 py-2 text-sm font-semibold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong"
-          >
-            <IconPlus className="h-4 w-4" />
-            Generate
-          </button>
-          <button
-            onClick={() => void print(targetList)}
-            disabled={busy || targetList.length === 0}
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 disabled:opacity-50"
-          >
-            🖨 Print {selectedVouchers.length > 0 ? `${selectedVouchers.length} selected` : 'shown'}
-          </button>
-          <button
-            onClick={() => void downloadCards(targetList)}
-            disabled={busy || targetList.length === 0}
-            title="PNG card with QR for each active voucher (ZIP when more than one)"
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 disabled:opacity-50"
-          >
-            ⤓ QR {selectedVouchers.length > 0 ? `(${selectedVouchers.length})` : ''}
-          </button>
-          <button
-            onClick={() => exportCsv(targetList)}
-            disabled={targetList.length === 0}
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 disabled:opacity-50"
-          >
-            ⤓ CSV
-          </button>
-        </div>
-      </header>
+      <PageHeader
+        title="Vouchers"
+        description="One voucher starts one session. Booths ask for it when Access is set to Voucher on the dashboard."
+        actions={
+          <>
+            <button onClick={() => exportCsv(targetList)} disabled={targetList.length === 0} className="inline-flex h-11 items-center gap-2 rounded-xl border border-pbx-ui-line-strong bg-pbx-ui-raised px-4 text-sm font-semibold text-pbx-ui-hi transition hover:bg-pbx-ui-fill disabled:opacity-50">
+              <IconDownload className="h-4 w-4" />
+              CSV
+            </button>
+            <button
+              onClick={() => void downloadCards(targetList)}
+              disabled={busy || targetList.length === 0}
+              title="PNG card with QR for each active voucher (ZIP when more than one)"
+              className="inline-flex h-11 items-center gap-2 rounded-xl border border-pbx-ui-line-strong bg-pbx-ui-raised px-4 text-sm font-semibold text-pbx-ui-hi transition hover:bg-pbx-ui-fill disabled:opacity-50"
+            >
+              <IconDownload className="h-4 w-4" />
+              QR cards{selectedVouchers.length > 0 ? ` (${selectedVouchers.length})` : ''}
+            </button>
+            <button onClick={() => void print(targetList)} disabled={busy || targetList.length === 0} className="inline-flex h-11 items-center gap-2 rounded-xl border border-pbx-ui-line-strong bg-pbx-ui-raised px-4 text-sm font-semibold text-pbx-ui-hi transition hover:bg-pbx-ui-fill disabled:opacity-50">
+              <IconPrinter className="h-4 w-4" />
+              Print {selectedVouchers.length > 0 ? `${selectedVouchers.length} selected` : 'shown'}
+            </button>
+            <button onClick={() => setGenerateOpen(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-pbx-ui-hi px-4 text-sm font-bold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong">
+              <IconPlus className="h-4 w-4" />
+              Generate
+            </button>
+          </>
+        }
+      />
 
       {/* Status chips double as the filter */}
-      <div className="flex flex-wrap items-center gap-2 px-3 pb-3">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         {(['all', 'active', 'used', 'expired', 'revoked'] as const).map((key) => {
           const count = key === 'all' ? vouchers.length : counts[key];
           const activeChip = filter === key;
@@ -278,20 +269,20 @@ export const AdminVouchersScreen: React.FC = () => {
             <button
               key={key}
               onClick={() => setFilter(key)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+              className={`h-11 rounded-full px-4 text-sm font-semibold transition ${
                 activeChip
-                  ? 'border-pbx-ui-hi bg-pbx-ui-hi/15 text-white'
-                  : 'border-white/10 bg-white/5 text-white/60 hover:bg-white/10'
+                  ? 'bg-pbx-ui-hi text-pbx-ui-hi-fg'
+                  : 'bg-pbx-ui-raised text-pbx-ui-ink-soft hover:bg-pbx-ui-fill-strong'
               }`}
             >
-              {key === 'all' ? 'All' : STATUS_LABEL[key]} <span className="ml-1 text-white/45">{count}</span>
+              {key === 'all' ? 'All' : STATUS_LABEL[key]} <span className="ml-1 text-xs font-normal tabular-nums">{count}</span>
             </button>
           );
         })}
         <select
           value={batchFilter}
           onChange={(e) => setBatchFilter(e.target.value)}
-          className="rounded-full border border-white/10 bg-pbx-ui-raised px-3 py-1.5 text-xs text-white focus:outline-none"
+          className="h-11 rounded-xl border border-pbx-ui-line-strong bg-pbx-ui-raised px-3 text-sm text-pbx-ui-ink"
           aria-label="Filter by batch"
         >
           <option value="">All batches</option>
@@ -305,17 +296,17 @@ export const AdminVouchersScreen: React.FC = () => {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search code…"
-          className="w-40 rounded-full border border-white/10 bg-pbx-ui-raised px-3 py-1.5 text-xs text-white placeholder:text-white/35 focus:outline-none"
+          className="h-11 min-w-[11rem] flex-1 rounded-xl sm:max-w-xs border border-pbx-ui-line-strong bg-pbx-ui-raised px-3 text-sm text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted"
         />
       </div>
 
       {selected.size > 0 && (
-        <div className="mx-3 mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-pbx-ui-hi/30 bg-pbx-ui-hi/10 px-3 py-2 text-sm text-white">
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-pbx-ui-hi/30 bg-pbx-ui-hi/10 px-3 py-2 text-sm text-pbx-ui-ink">
           <span className="mr-auto font-semibold">{selected.size} selected</span>
           <button
             onClick={() => void runBulk('Revoked', revokeVouchers)}
             disabled={busy}
-            className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold hover:bg-white/10 disabled:opacity-50"
+            className="rounded-xl border border-pbx-ui-line bg-pbx-ui-fill px-3 py-1.5 text-xs font-semibold hover:bg-pbx-ui-fill disabled:opacity-50"
           >
             Revoke
           </button>
@@ -323,33 +314,33 @@ export const AdminVouchersScreen: React.FC = () => {
             onClick={() => void runBulk('Reactivated', reactivateVouchers)}
             disabled={busy}
             title="Makes used or revoked vouchers usable again"
-            className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold hover:bg-white/10 disabled:opacity-50"
+            className="rounded-xl border border-pbx-ui-line bg-pbx-ui-fill px-3 py-1.5 text-xs font-semibold hover:bg-pbx-ui-fill disabled:opacity-50"
           >
             Reactivate
           </button>
           <button
             onClick={() => setDeleteOpen(true)}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-3 py-1.5 text-xs font-semibold text-[#ff8aa8] hover:bg-[#ff5e87]/20 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-3 py-1.5 text-xs font-semibold text-pbx-ui-danger hover:bg-pbx-ui-danger/20 disabled:opacity-50"
           >
             <IconTrash className="h-3.5 w-3.5" />
             Delete
           </button>
-          <button onClick={() => setSelected(new Set())} className="px-2 text-xs text-white/60 hover:text-white">
+          <button onClick={() => setSelected(new Set())} className="px-2 text-xs text-pbx-ui-ink-soft hover:text-pbx-ui-ink">
             Clear
           </button>
         </div>
       )}
 
       {error && (
-        <div className="mx-3 mb-3 rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-3 text-sm text-[#ff8aa8]">
+        <div className="mb-3 rounded-lg border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-4 py-3 text-sm text-pbx-ui-danger">
           {error}
         </div>
       )}
 
-      <div className="mx-3 overflow-x-auto rounded-xl border border-white/10 bg-pbx-ui-raised">
-        <table className="w-full min-w-[760px] text-left text-sm text-white/85">
-          <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-white/45">
+      <div className="overflow-x-auto rounded-xl border border-pbx-ui-line bg-pbx-ui-raised">
+        <table className="w-full min-w-[760px] text-left text-sm text-pbx-ui-ink">
+          <thead className="border-b border-pbx-ui-line text-xs uppercase tracking-wider text-pbx-ui-ink-muted">
             <tr>
               <th className="w-10 px-3 py-2.5">
                 <input
@@ -372,13 +363,13 @@ export const AdminVouchersScreen: React.FC = () => {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={8} className="px-3 py-10 text-center text-white/45">
+                <td colSpan={8} className="px-3 py-10 text-center text-pbx-ui-ink-muted">
                   Loading vouchers…
                 </td>
               </tr>
             ) : visible.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-3 py-10 text-center text-white/45">
+                <td colSpan={8} className="px-3 py-10 text-center text-pbx-ui-ink-muted">
                   {vouchers.length === 0 ? 'No vouchers yet. Click Generate to create a batch.' : 'No vouchers match this filter.'}
                 </td>
               </tr>
@@ -387,7 +378,7 @@ export const AdminVouchersScreen: React.FC = () => {
                 const status = voucherStatus(voucher);
                 const event = voucher.event_id ? eventsById.get(voucher.event_id) : null;
                 return (
-                  <tr key={voucher.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.03]">
+                  <tr key={voucher.id} className="border-b border-pbx-ui-line last:border-0 hover:bg-pbx-ui-fill/60">
                     <td className="px-3 py-2">
                       <input
                         type="checkbox"
@@ -397,11 +388,11 @@ export const AdminVouchersScreen: React.FC = () => {
                         aria-label={`Select ${voucher.code}`}
                       />
                     </td>
-                    <td className="px-3 py-2 font-mono text-[0.95rem] font-semibold tracking-wider text-white">
+                    <td className="whitespace-nowrap px-3 py-2 font-mono text-[0.95rem] font-semibold tracking-wider text-pbx-ui-ink">
                       <button
                         onClick={() => setViewing(voucher)}
                         title="View QR"
-                        className="rounded px-1 -mx-1 hover:bg-white/10 hover:text-pbx-ui-hi"
+                        className="rounded px-1 -mx-1 hover:bg-pbx-ui-fill hover:text-pbx-ui-hi"
                       >
                         {formatVoucherCode(voucher.code)}
                       </button>
@@ -412,11 +403,11 @@ export const AdminVouchersScreen: React.FC = () => {
                       </span>
                     </td>
                     <td className="px-3 py-2">
-                      <div className="truncate">{voucher.batch || <span className="text-white/35">—</span>}</div>
-                      {event && <div className="truncate text-xs text-white/45">{event.name}</div>}
+                      <div className="truncate">{voucher.batch || <span className="text-pbx-ui-ink-muted">—</span>}</div>
+                      {event && <div className="truncate text-xs text-pbx-ui-ink-muted">{event.name}</div>}
                     </td>
-                    <td className="px-3 py-2 text-white/60">{formatDateTime(voucher.expires_at)}</td>
-                    <td className="px-3 py-2 text-white/60">{formatDateTime(voucher.redeemed_at)}</td>
+                    <td className="px-3 py-2 text-pbx-ui-ink-soft">{formatDateTime(voucher.expires_at)}</td>
+                    <td className="px-3 py-2 text-pbx-ui-ink-soft">{formatDateTime(voucher.redeemed_at)}</td>
                     <td className="px-3 py-2">
                       {voucher.session_token && GALLERY_URL ? (
                         <a
@@ -428,7 +419,7 @@ export const AdminVouchersScreen: React.FC = () => {
                           {voucher.session_token.slice(0, 8)}
                         </a>
                       ) : (
-                        <span className="text-white/30">—</span>
+                        <span className="text-pbx-ui-ink-muted">—</span>
                       )}
                     </td>
                     <td className="px-3 py-2 text-right">
@@ -437,7 +428,7 @@ export const AdminVouchersScreen: React.FC = () => {
                         onClick={() => setViewing(voucher)}
                         title="View QR card"
                         aria-label={`View QR card ${voucher.code}`}
-                        className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+                        className="grid h-8 w-8 place-items-center rounded-full bg-pbx-ui-fill text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong"
                       >
                         <IconEye className="h-4 w-4" />
                       </button>
@@ -447,7 +438,7 @@ export const AdminVouchersScreen: React.FC = () => {
                           disabled={busy}
                           title="Download QR card (PNG)"
                           aria-label={`Download QR card ${voucher.code}`}
-                          className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-sm text-white transition hover:bg-white/20 disabled:opacity-50"
+                          className="grid h-8 w-8 place-items-center rounded-full bg-pbx-ui-fill text-sm text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong disabled:opacity-50"
                         >
                           ⤓
                         </button>
@@ -541,25 +532,25 @@ const VoucherViewModal: React.FC<{
         <div className="flex flex-col items-center gap-4">
           <div className="flex w-full items-center justify-between gap-2">
             <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[status]}`}>{STATUS_LABEL[status]}</span>
-            {status !== 'active' && <span className="text-xs text-white/50">This code can no longer start a session.</span>}
+            {status !== 'active' && <span className="text-xs text-pbx-ui-ink-muted">This code can no longer start a session.</span>}
           </div>
-          <div className="grid aspect-[2/3] w-full max-w-[340px] place-items-center overflow-hidden rounded-xl bg-white/5">
+          <div className="grid aspect-[2/3] w-full max-w-[340px] place-items-center overflow-hidden rounded-xl bg-pbx-ui-fill">
             {cardUrl ? (
               <img src={cardUrl} alt={`QR card for ${formatVoucherCode(voucher.code)}`} className="h-full w-full object-contain" />
             ) : failed ? (
-              <span className="px-4 text-center text-sm text-white/50">Could not render the card.</span>
+              <span className="px-4 text-center text-sm text-pbx-ui-ink-muted">Could not render the card.</span>
             ) : (
-              <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+              <span className="h-8 w-8 animate-spin rounded-xl border-2 border-pbx-ui-line-strong border-t-white" />
             )}
           </div>
           <div className="flex w-full justify-end gap-2">
-            <button onClick={onClose} className="rounded-full px-4 py-2 text-sm text-white/70 hover:text-white">
+            <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-pbx-ui-ink-soft hover:text-pbx-ui-ink">
               Close
             </button>
             {status === 'active' && (
               <button
                 onClick={() => onDownload(voucher)}
-                className="rounded-full bg-pbx-ui-hi px-4 py-2 text-sm font-semibold text-pbx-ui-hi-fg hover:bg-pbx-ui-hi-strong"
+                className="rounded-xl bg-pbx-ui-hi px-4 py-2 text-sm font-semibold text-pbx-ui-hi-fg hover:bg-pbx-ui-hi-strong"
               >
                 ⤓ Download PNG
               </button>
@@ -611,7 +602,7 @@ const GenerateModal: React.FC<{
     <Modal open={open} title="Generate vouchers" onClose={onClose} width="480px">
       <div className="space-y-4">
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">How many</span>
+          <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-pbx-ui-ink-muted">How many</span>
           <input
             type="number"
             min={1}
@@ -620,15 +611,15 @@ const GenerateModal: React.FC<{
             onChange={(e) => setCount(Math.max(1, Math.min(MAX_VOUCHER_BATCH, Number(e.target.value) || 1)))}
             className={inputClass}
           />
-          <span className="mt-1 block text-xs text-white/40">Each one starts a single session. Up to {MAX_VOUCHER_BATCH} at a time.</span>
+          <span className="mt-1 block text-xs text-pbx-ui-ink-muted">Each one starts a single session. Up to {MAX_VOUCHER_BATCH} at a time.</span>
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">Batch name</span>
+          <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-pbx-ui-ink-muted">Batch name</span>
           <input value={batch} onChange={(e) => setBatch(e.target.value)} className={inputClass} placeholder="e.g. Wedding Rina & Dimas" />
         </label>
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">Event</span>
+            <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-pbx-ui-ink-muted">Event</span>
             <select value={eventId} onChange={(e) => setEventId(e.target.value)} className={inputClass}>
               <option value="">Any event</option>
               {events.map((event) => (
@@ -640,23 +631,23 @@ const GenerateModal: React.FC<{
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">Valid until</span>
+            <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-pbx-ui-ink-muted">Valid until</span>
             <input type="date" value={expiresOn} onChange={(e) => setExpiresOn(e.target.value)} className={inputClass} />
           </label>
         </div>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">Note (optional)</span>
+          <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-pbx-ui-ink-muted">Note (optional)</span>
           <input value={note} onChange={(e) => setNote(e.target.value)} className={inputClass} placeholder="Internal note" />
         </label>
-        {error && <p className="text-sm text-[#ff8aa8]">{error}</p>}
+        {error && <p className="text-sm text-pbx-ui-danger">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
-          <button onClick={onClose} className="rounded-full px-4 py-2 text-sm text-white/70 hover:text-white">
+          <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-pbx-ui-ink-soft hover:text-pbx-ui-ink">
             Cancel
           </button>
           <button
             onClick={() => void submit()}
             disabled={busy || !batch.trim()}
-            className="rounded-full bg-pbx-ui-hi px-5 py-2 text-sm font-semibold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong disabled:opacity-50"
+            className="rounded-xl bg-pbx-ui-hi px-5 py-2 text-sm font-semibold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong disabled:opacity-50"
           >
             {busy ? 'Creating…' : `Create ${count}`}
           </button>

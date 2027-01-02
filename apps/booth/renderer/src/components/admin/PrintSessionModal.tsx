@@ -14,8 +14,8 @@ const clampFrameTop = (mm: number) =>
 
 const Detail: React.FC<{ label: string; value: React.ReactNode; mono?: boolean }> = ({ label, value, mono }) => (
   <div className="flex justify-between gap-3">
-    <dt className="text-white/45">{label}</dt>
-    <dd className={`truncate text-right text-white ${mono ? 'font-mono' : ''}`}>{value}</dd>
+    <dt className="text-pbx-ui-ink-muted">{label}</dt>
+    <dd className={`truncate text-right text-pbx-ui-ink ${mono ? 'font-mono' : ''}`}>{value}</dd>
   </div>
 );
 
@@ -72,7 +72,7 @@ export const PrintSessionModal: React.FC<PrintSessionModalProps> = ({
           <img
             src={preview}
             alt=""
-            className="h-36 w-24 shrink-0 rounded-md bg-black/30 object-contain ring-1 ring-white/10"
+            className="h-36 w-24 shrink-0 rounded-md bg-pbx-ui-fill object-contain ring-1 ring-pbx-ui-line"
           />
         )}
         <dl className="min-w-0 flex-1 space-y-1.5 text-sm">
@@ -85,20 +85,20 @@ export const PrintSessionModal: React.FC<PrintSessionModalProps> = ({
       </div>
 
       {alreadyPrinted && (
-        <p className="mt-4 rounded-lg border border-amber-300/40 bg-amber-300/10 px-3 py-2 text-xs text-amber-200">
+        <p className="mt-4 rounded-lg border border-pbx-ui-warn/40 bg-pbx-ui-warn/10 px-3 py-2 text-xs text-pbx-ui-warn">
           This session was already printed. Printing it again uses another sheet.
         </p>
       )}
       {noQueue && (
-        <p className="mt-4 rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-3 py-2 text-xs text-[#ff8aa8]">
+        <p className="mt-4 rounded-lg border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-3 py-2 text-xs text-pbx-ui-danger">
           No printer queue is set. Choose one in Booth Setup → Printer first.
         </p>
       )}
 
-      <div className="mt-4 flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5">
+      <div className="mt-4 flex items-center justify-between gap-4 rounded-lg border border-pbx-ui-line bg-pbx-ui-fill px-3 py-2.5">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-white">Prints</p>
-          <p className="text-xs leading-snug text-white/50">Copies for this print only, starting at 1. Added to the session's total.</p>
+          <p className="text-sm font-semibold text-pbx-ui-ink">Prints</p>
+          <p className="text-xs leading-snug text-pbx-ui-ink-muted">Copies for this print only, starting at 1. Added to the session's total.</p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <button
@@ -106,27 +106,27 @@ export const PrintSessionModal: React.FC<PrintSessionModalProps> = ({
             onClick={() => onCopiesChange(Math.max(1, copies - 1))}
             disabled={busy || copies <= 1}
             aria-label="Fewer prints"
-            className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-lg font-semibold text-white transition hover:bg-white/20 disabled:opacity-40"
+            className="grid h-8 w-8 place-items-center rounded-full bg-pbx-ui-fill text-lg font-semibold text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong disabled:opacity-40"
           >
             −
           </button>
-          <span className="w-10 text-center font-mono text-sm text-white">{copies}×</span>
+          <span className="w-10 text-center font-mono text-sm text-pbx-ui-ink">{copies}×</span>
           <button
             type="button"
             onClick={() => onCopiesChange(Math.min(10, copies + 1))}
             disabled={busy || copies >= 10}
             aria-label="More prints"
-            className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-lg font-semibold text-white transition hover:bg-white/20 disabled:opacity-40"
+            className="grid h-8 w-8 place-items-center rounded-full bg-pbx-ui-fill text-lg font-semibold text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong disabled:opacity-40"
           >
             +
           </button>
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5">
+      <div className="mt-3 flex items-center justify-between gap-4 rounded-lg border border-pbx-ui-line bg-pbx-ui-fill px-3 py-2.5">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-white">Frame top</p>
-          <p className="text-xs leading-snug text-white/50">
+          <p className="text-sm font-semibold text-pbx-ui-ink">Frame top</p>
+          <p className="text-xs leading-snug text-pbx-ui-ink-muted">
             Top cut off, white at the bottom: raise it. White at the top: lower it. Applies to every print from now on.
           </p>
         </div>
@@ -136,17 +136,17 @@ export const PrintSessionModal: React.FC<PrintSessionModalProps> = ({
             onClick={() => moveFrame(-FRAME_TOP_STEP_MM)}
             disabled={busy || frameTop <= 0}
             aria-label="Lower the frame top value"
-            className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-lg font-semibold text-white transition hover:bg-white/20 disabled:opacity-40"
+            className="grid h-8 w-8 place-items-center rounded-full bg-pbx-ui-fill text-lg font-semibold text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong disabled:opacity-40"
           >
             −
           </button>
-          <span className="w-16 text-center font-mono text-sm text-white">{frameTop.toFixed(1)} mm</span>
+          <span className="w-16 text-center font-mono text-sm text-pbx-ui-ink">{frameTop.toFixed(1)} mm</span>
           <button
             type="button"
             onClick={() => moveFrame(FRAME_TOP_STEP_MM)}
             disabled={busy || frameTop >= FRAME_TOP_MAX_MM}
             aria-label="Raise the frame top value"
-            className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-lg font-semibold text-white transition hover:bg-white/20 disabled:opacity-40"
+            className="grid h-8 w-8 place-items-center rounded-full bg-pbx-ui-fill text-lg font-semibold text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong disabled:opacity-40"
           >
             +
           </button>
@@ -155,14 +155,14 @@ export const PrintSessionModal: React.FC<PrintSessionModalProps> = ({
 
       <div className="mt-6 flex justify-end gap-3">
         <button
-          className="rounded-full bg-white/10 px-5 py-2 text-sm font-medium text-white/80 transition hover:bg-white/20"
+          className="rounded-xl bg-pbx-ui-fill px-5 py-2 text-sm font-medium text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong"
           onClick={onCancel}
           disabled={busy}
         >
           Cancel
         </button>
         <button
-          className="inline-flex items-center gap-2 rounded-full bg-pbx-ui-hi px-5 py-2 text-sm font-semibold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-xl bg-pbx-ui-hi px-5 py-2 text-sm font-semibold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong disabled:opacity-60"
           onClick={onConfirm}
           disabled={busy || noQueue}
         >

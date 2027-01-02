@@ -18,12 +18,12 @@ interface WatermarkPanelProps {
 const ADD_KINDS: WatermarkPieceKind[] = ['mark', 'logo', 'instagram', 'website', 'whatsapp', 'text'];
 
 const chipClass = (active: boolean) =>
-  `h-9 rounded-[10px] border-[3px] px-3 text-[0.68rem] font-black uppercase tracking-[0.08em] transition-all ${
+  `h-9 rounded-[10px] border px-3 text-xs font-semibold transition-all ${
     active ? 'border-[#a855f7] bg-[#a855f7] text-white' : 'border-pbx-line bg-white text-pbx-secondary-strong hover:bg-pbx-tint'
   }`;
 
 const smallBtn =
-  'h-9 rounded-[10px] border-[3px] border-pbx-line bg-white px-3 text-[0.68rem] font-black uppercase tracking-[0.08em] text-pbx-secondary-strong hover:bg-pbx-tint';
+  'h-9 rounded-[10px] border border-pbx-line bg-white px-3 text-xs font-semibold text-pbx-secondary-strong hover:bg-pbx-tint';
 
 /**
  * Watermark pieces: each element (logo mark, full logo, Instagram, website,
@@ -46,24 +46,24 @@ export const WatermarkPanel = ({
   const isLogo = active && (active.kind === 'mark' || active.kind === 'logo');
 
   return (
-    <div className="rounded-[12px] border-[3px] border-pbx-line bg-pbx-paper p-4">
+    <div className="rounded-[12px] border border-pbx-line bg-pbx-paper p-4">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="text-sm font-black uppercase tracking-[0.18em] text-pbx-ink">Watermark Kelana</h2>
-        <span className="rounded-[8px] border-2 border-[#a855f7] bg-[#f3e8ff] px-2 py-0.5 text-xs font-black text-[#7e22ce]">
+        <h2 className="text-sm font-semibold text-pbx-ink">Watermark Kelana</h2>
+        <span className="rounded-[8px] border border-[#a855f7] bg-[#f3e8ff] px-2 py-0.5 text-xs font-semibold text-[#7e22ce]">
           {pieces.length}
         </span>
       </div>
 
       {hasLegacy && (
-        <div className="mb-3 rounded-[10px] border-2 border-dashed border-pbx-line p-2 text-xs text-pbx-ink">
+        <div className="mb-3 rounded-[10px] border border-dashed border-pbx-line p-2 text-xs text-pbx-ink">
           Frame ini masih punya watermark versi lama (preset).{' '}
-          <button type="button" className="font-black underline" onClick={onRemoveLegacy}>
+          <button type="button" className="font-semibold underline" onClick={onRemoveLegacy}>
             Hapus
           </button>
         </div>
       )}
 
-      <p className="mb-2 text-[0.7rem] font-bold uppercase tracking-[0.1em] text-pbx-secondary-strong">Tambah</p>
+      <p className="mb-2 text-xs font-bold text-pbx-secondary-strong">Tambah</p>
       <div className="mb-3 flex flex-wrap gap-2">
         {ADD_KINDS.map((kind) => (
           <button key={kind} type="button" className={smallBtn} onClick={() => onAdd(kind)}>
@@ -147,13 +147,13 @@ export const WatermarkPanel = ({
             </button>
             <button
               type="button"
-              className="h-9 rounded-[10px] border-[3px] border-pbx-ui-brand bg-white px-3 text-[0.68rem] font-black uppercase tracking-[0.08em] text-pbx-brand-strong hover:bg-pbx-tint"
+              className="h-9 rounded-[10px] border border-pbx-ui-brand bg-white px-3 text-xs font-semibold text-pbx-brand-strong hover:bg-pbx-tint"
               onClick={() => onDelete(active.id)}
             >
               Hapus
             </button>
           </div>
-          <p className="text-[0.68rem] text-pbx-secondary-strong">
+          <p className="text-xs text-pbx-secondary-strong">
             Geser di kanvas untuk memindah, tarik sudut untuk ubah ukuran, tarik bulatan atas untuk memutar.
           </p>
         </div>

@@ -132,25 +132,25 @@ export const CameraSetupPanel: React.FC = () => {
   return (
     <div>
       {!canon.available && canon.status !== 'LIVE_VIEW' && (
-        <div className="mb-5 rounded-[10px] border-[3px] border-amber-400 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-700">
+        <div className="mb-5 rounded-[10px] border border-amber-400 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-700">
           No tethered camera is detected. Turn on the EOS 600D, connect it over USB and let the booth
           auto-connect. If it is already connected, press Test Connection / Start Live View.
         </div>
       )}
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <span className={`rounded-[12px] border-[3px] px-4 py-2 text-sm font-black uppercase tracking-[0.16em] ${statusStyle}`}>
+        <span className={`rounded-[12px] border px-4 py-2 text-sm font-semibold ${statusStyle}`}>
           {statusLabel}
         </span>
         <div className="text-sm font-bold text-pbx-ink">
-          Device: <span className="text-pbx-secondary">{canon.model ?? 'Not detected'}</span>
+          Device: <span className="text-pbx-secondary-strong">{canon.model ?? 'Not detected'}</span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.8fr)]">
         <div className="space-y-4">
           <div
-            className="relative overflow-hidden rounded-[16px] border-[4px] border-pbx-ui-secondary bg-pbx-ui-raised"
+            className="relative overflow-hidden rounded-[16px] border border-pbx-ui-secondary bg-pbx-ui-raised"
             style={{ aspectRatio: '4 / 3' }}
           >
             {canon.liveFrame ? (
@@ -160,33 +160,33 @@ export const CameraSetupPanel: React.FC = () => {
                 className="absolute inset-0 h-full w-full object-cover select-none"
               />
             ) : (
-              <div className="absolute inset-0 flex items-center justify-center text-sm font-bold uppercase tracking-[0.2em] text-white/70">
+              <div className="absolute inset-0 flex items-center justify-center text-sm font-bold text-white/70">
                 No live view
               </div>
             )}
             {canon.status === 'CAPTURING' && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/45 text-lg font-black uppercase tracking-[0.2em] text-white">
+              <div className="absolute inset-0 flex items-center justify-center bg-black/45 text-lg font-semibold text-white">
                 Capturing…
               </div>
             )}
           </div>
 
           {testPhoto && (
-            <div className="flex items-center gap-4 rounded-[12px] border-[3px] border-pbx-tertiary bg-pbx-tertiary-soft p-3">
+            <div className="flex items-center gap-4 rounded-[12px] border border-pbx-tertiary bg-pbx-tertiary-soft p-3">
               <img
                 src={testPhoto.dataUrl}
                 alt="Test capture"
-                className="h-24 w-32 rounded-[8px] border-2 border-pbx-secondary object-cover"
+                className="h-24 w-32 rounded-[8px] border border-pbx-secondary object-cover"
               />
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-black uppercase tracking-[0.14em] text-pbx-ink">Last Test Capture</div>
+                <div className="text-sm font-semibold text-pbx-ink">Last Test Capture</div>
                 <div className="mt-0.5 truncate text-xs font-semibold text-pbx-ink" title={testPhoto.filePath}>
                   Saved to: {testPhoto.filePath}
                 </div>
                 <button
                   type="button"
                   onClick={() => setTestPhoto(null)}
-                  className="mt-1 text-xs font-bold uppercase tracking-[0.14em] text-pbx-secondary hover:underline"
+                  className="mt-1 text-xs font-bold text-pbx-secondary-strong hover:underline"
                 >
                   Clear
                 </button>
@@ -194,12 +194,12 @@ export const CameraSetupPanel: React.FC = () => {
             </div>
           )}
 
-          <div className="rounded-[12px] border-[3px] border-pbx-line bg-pbx-paper p-4">
+          <div className="rounded-[12px] border border-pbx-line bg-pbx-paper p-4">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <div className="text-sm font-black uppercase tracking-[0.18em] text-pbx-ink">
+              <div className="text-sm font-semibold text-pbx-ink">
                 Auto-connect &amp; poll interval
               </div>
-              <span className="rounded-full bg-pbx-ui-accent px-3 py-0.5 text-[0.6rem] font-black uppercase tracking-[0.14em] text-white">
+              <span className="rounded-full bg-pbx-ui-accent px-3 py-0.5 text-xs font-semibold text-pbx-ui-ink">
                 {camera.autoConnect ? 'Auto' : 'Manual'}
               </span>
             </div>
@@ -229,17 +229,17 @@ export const CameraSetupPanel: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-[12px] border-[3px] border-pbx-line bg-pbx-paper p-4">
+          <div className="rounded-[12px] border border-pbx-line bg-pbx-paper p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-sm font-black uppercase tracking-[0.18em] text-pbx-ink">Camera settings</div>
-              <div className="flex items-center gap-2 text-[0.7rem] font-black uppercase tracking-[0.14em] text-pbx-secondary-strong">
+              <div className="text-sm font-semibold text-pbx-ink">Camera settings</div>
+              <div className="flex items-center gap-2 text-xs font-semibold text-pbx-secondary-strong">
                 {loading ? 'Loading…' : supported ? 'Live from gphoto2' : 'No camera options'}
                 {settingsBusy && <span className="ml-1 h-2.5 w-2.5 rounded-full bg-pbx-brand" />}
               </div>
             </div>
 
             {settingsReadError && (
-              <div className="mb-3 rounded-[8px] border-2 border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600">
+              <div className="mb-3 rounded-[8px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600">
                 Could not read camera settings: {settingsReadError}
               </div>
             )}
@@ -269,11 +269,11 @@ onChange={(next) => updateCamera({ [item.key]: next } as unknown as Partial<type
             </div>
 
             <div className="mt-4 space-y-1">
-              <div className="text-xs font-black uppercase tracking-[0.14em] text-pbx-ink">Webcam (when Canon is not used)</div>
+              <div className="text-xs font-semibold text-pbx-ink">Webcam (when Canon is not used)</div>
               <select
                 value={camera.webcamDeviceId ?? ''}
                 onChange={(event) => updateCamera({ webcamDeviceId: event.target.value })}
-                className="w-full rounded-[10px] border-[3px] border-pbx-secondary bg-white px-3 py-2 text-sm font-bold text-pbx-ink"
+                className="w-full rounded-[10px] border border-pbx-secondary bg-white px-3 py-2 text-sm font-bold text-pbx-ink"
               >
                 <option value="">Automatic (default camera)</option>
                 {webcams.map((cam, i) => (
@@ -289,7 +289,7 @@ onChange={(next) => updateCamera({ [item.key]: next } as unknown as Partial<type
             </div>
 
             <div className="mt-5">
-              <div className="text-xs font-black uppercase tracking-[0.14em] text-pbx-ink">More settings</div>
+              <div className="text-xs font-semibold text-pbx-ink">More settings</div>
               <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {SECONDARY_SETTINGS.map((item) => (
                   <OptionStepper
@@ -310,14 +310,14 @@ onChange={(next) => updateCamera({ [item.key]: next } as unknown as Partial<type
                 type="button"
                 onClick={() => runAction(async () => apply({}))}
                 disabled={busy || settingsBusy}
-                className="rounded-[8px] border-[3px] border-pbx-secondary bg-pbx-tertiary px-4 py-1.5 text-[0.7rem] font-black uppercase tracking-[0.12em] text-pbx-tertiary-fg disabled:opacity-50"
+                className="rounded-[8px] border border-pbx-secondary bg-pbx-tertiary px-4 py-1.5 text-xs font-semibold text-pbx-tertiary-fg disabled:opacity-50"
               >
                 {settingsBusy ? 'Applying…' : 'Refresh options & re-apply'}
               </button>
             </div>
 
             {missing.length > 0 && (
-              <div className="mt-3 rounded-[8px] border-2 border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700">
+              <div className="mt-3 rounded-[8px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700">
                 Not set (not offered by this camera): {missing.join(', ')}
               </div>
             )}
@@ -325,8 +325,8 @@ onChange={(next) => updateCamera({ [item.key]: next } as unknown as Partial<type
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-[12px] border-[3px] border-pbx-line bg-pbx-paper p-4">
-            <div className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-pbx-ink">Actions</div>
+          <div className="rounded-[12px] border border-pbx-line bg-pbx-paper p-4">
+            <div className="mb-3 text-sm font-semibold text-pbx-ink">Actions</div>
             <div className="space-y-2">
               <button
                 type="button"
@@ -337,7 +337,7 @@ onChange={(next) => updateCamera({ [item.key]: next } as unknown as Partial<type
                     await canon.start();
                   })
                 }
-                className="w-full rounded-[10px] border-[3px] border-pbx-secondary bg-pbx-tertiary px-4 py-2.5 text-sm font-black uppercase tracking-[0.12em] text-pbx-tertiary-fg disabled:opacity-50"
+                className="w-full rounded-[10px] border border-pbx-secondary bg-pbx-tertiary px-4 py-2.5 text-sm font-semibold text-pbx-tertiary-fg disabled:opacity-50"
               >
                 Test Connection / Start Live View
               </button>
@@ -345,7 +345,7 @@ onChange={(next) => updateCamera({ [item.key]: next } as unknown as Partial<type
                 type="button"
                 disabled={busy || settingsBusy || canon.status === 'DISCONNECTED'}
                 onClick={() => runAction(canon.stop)}
-                className="w-full rounded-[10px] border-[3px] border-pbx-brand-soft bg-pbx-brand-tint px-4 py-2.5 text-sm font-black uppercase tracking-[0.12em] text-pbx-brand-strong disabled:opacity-50"
+                className="w-full rounded-[10px] border border-pbx-brand-soft bg-pbx-brand-tint px-4 py-2.5 text-sm font-semibold text-pbx-brand-strong disabled:opacity-50"
               >
                 Stop Live View
               </button>
@@ -360,7 +360,7 @@ onChange={(next) => updateCamera({ [item.key]: next } as unknown as Partial<type
                     }
                   })
                 }
-                className="w-full rounded-[10px] bg-pbx-ui-brand px-4 py-2.5 text-sm font-black uppercase tracking-[0.12em] text-pbx-ui-brand-fg disabled:opacity-50"
+                className="w-full rounded-[10px] bg-pbx-ui-brand px-4 py-2.5 text-sm font-semibold text-pbx-ui-brand-fg disabled:opacity-50"
               >
                 Take Test Picture
               </button>
@@ -373,28 +373,28 @@ onChange={(next) => updateCamera({ [item.key]: next } as unknown as Partial<type
                     await canon.retry();
                   })
                 }
-                className="w-full rounded-[10px] border-[3px] border-pbx-line bg-pbx-tint px-4 py-2.5 text-sm font-black uppercase tracking-[0.12em] text-pbx-secondary-strong disabled:opacity-50"
+                className="w-full rounded-[10px] border border-pbx-line bg-pbx-tint px-4 py-2.5 text-sm font-semibold text-pbx-secondary-strong disabled:opacity-50"
               >
                 Retry
               </button>
             </div>
           </div>
 
-          <div className="rounded-[12px] border-[3px] border-pbx-line bg-pbx-paper p-4">
-            <div className="mb-1 text-sm font-black uppercase tracking-[0.18em] text-pbx-ink">How to test</div>
+          <div className="rounded-[12px] border border-pbx-line bg-pbx-paper p-4">
+            <div className="mb-1 text-sm font-semibold text-pbx-ink">How to test</div>
             <ol className="space-y-1.5 text-sm font-semibold text-pbx-ink">
               <li>1. Plug the Canon camera into USB and power it on.</li>
-              <li>2. Leave Auto-connect on, or press <span className="font-black text-pbx-secondary">Test Connection</span>.</li>
+              <li>2. Leave Auto-connect on, or press <span className="font-semibold text-pbx-secondary-strong">Test Connection</span>.</li>
               <li>3. Confirm the live view appears above.</li>
               <li>4. Pick ISO / aperture / shutter speed (values pulled live from gphoto2).</li>
-              <li>5. Press <span className="font-black text-pbx-brand">Take Test Picture</span>.</li>
+              <li>5. Press <span className="font-semibold text-pbx-brand">Take Test Picture</span>.</li>
             </ol>
           </div>
         </div>
       </div>
 
       {(canon.error || settingsError) && (
-        <div className="mt-6 rounded-[12px] border-[3px] border-rose-300 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-600">
+        <div className="mt-6 rounded-[12px] border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-600">
           {canon.error || settingsError}
         </div>
       )}

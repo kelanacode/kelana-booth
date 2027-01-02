@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useSessionStore } from './store/sessionStore';
 import { appearanceBackgroundStyle, useBoothAppearance } from './store/appearanceStore';
 import { AdminApp } from './screens/admin/AdminApp';
@@ -74,6 +74,11 @@ function App() {
   const isBoothSetupRoute = isBoothSetupPath(route.path, route.hash);
   const isAdminRoute = isAdminPath(route.path, route.hash);
   const organizeToken = getOrganizeToken(route.path);
+
+  // Staff tools keep the Kelana look whatever preset the booth uses.
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('kelana-admin', isAdminRoute);
+  }, [isAdminRoute]);
   const galleryKey = getGalleryKey(route.path);
   // Admin-editable booth look. Only the customer-facing shell uses it, so the
   // dashboard and the hosted arrange page keep their own fixed styling.
