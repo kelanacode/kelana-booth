@@ -11,7 +11,7 @@ import { Problem } from '../ui';
 const LAST = 'kelana-po.last';
 const Shell = ({ title, subtitle, children, footer }: { title: string; subtitle?: string; children?: ReactNode; footer?: ReactNode }) => (
   <div className="guest">
-    <header><div><img className="logo" src="/kelana-mark.svg" alt="Kelana" /><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div></header>
+    <header><div><img className="logo" src="/kelana-logo.svg" alt="Kelana" /><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div></header>
     <main>{children}</main>
     {footer && <footer><div>{footer}</div></footer>}
   </div>

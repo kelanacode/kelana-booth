@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KelanaMark } from '../../components/brand/KelanaLogo';
+import { KelanaLogo } from '../../components/brand/KelanaLogo';
 import { signInAdmin } from '../../lib/adminAuth';
 
 interface AdminLoginScreenProps {
@@ -41,7 +41,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({ onAuthentica
         />
         <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-6 py-8">
           <div className="flex items-center gap-2.5">
-            <KelanaMark className="h-9 w-12" />
+            <KelanaLogo className="h-9 w-auto" />
             <span className="text-base font-bold text-pbx-ui-hi">Booth Admin</span>
           </div>
           <h1 className="mt-8 text-[34px] font-extrabold leading-[1.15] tracking-tight text-pbx-ui-hi min-[900px]:mt-14 min-[900px]:text-[44px]">

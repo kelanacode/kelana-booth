@@ -109,7 +109,7 @@ const Workspace = ({ userId }: { userId: string }) => {
   return (
     <div className="app">
       <header className="top">
-        <img className="logo" src="/kelana-mark.svg" alt="Kelana" />
+        <picture><source media="(min-width: 900px)" srcSet="/kelana-logo.svg" /><img className="logo" src="/kelana-mark.svg" alt="Kelana" /></picture>
         <nav aria-label="Menu utama">
           {tabs.map(([id, label]) => (
             <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>{label}</button>

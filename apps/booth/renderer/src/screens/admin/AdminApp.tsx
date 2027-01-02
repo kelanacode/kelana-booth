@@ -16,7 +16,7 @@ import { AdminVouchersScreen } from './AdminVouchersScreen';
 import { AdminGifFramesScreen } from './AdminGifFramesScreen';
 import { AdminAccountsScreen } from './AdminAccountsScreen';
 import { FrameAdminScreen } from '../FrameAdminScreen';
-import { KelanaMark } from '../../components/brand/KelanaLogo';
+import { KelanaLogo } from '../../components/brand/KelanaLogo';
 
 type AdminArea = AdminNavArea | 'frame-fit' | 'login';
 
@@ -52,9 +52,7 @@ const setHash = (area: AdminArea, query?: string) => {
 
 const Splash = () => (
   <div className="flex min-h-screen items-center justify-center bg-pbx-ui-bg">
-    <div className="grid h-16 w-20 animate-pulse place-items-center">
-      <KelanaMark className="h-full w-full" />
-    </div>
+    <KelanaLogo className="h-16 w-auto animate-pulse" />
   </div>
 );
 

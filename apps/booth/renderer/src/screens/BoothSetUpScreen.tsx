@@ -9,7 +9,7 @@ import { needsEventChoice, useBoothEvent } from '../lib/boothEvent';
 import RemoteSetupPanel from './setup/RemoteSetupPanel';
 import OfflineSetupPanel from './setup/OfflineSetupPanel';
 import { PageHeader } from '../components/admin/PageHeader';
-import { KelanaMark } from '../components/brand/KelanaLogo';
+import { KelanaLogo, KelanaMark } from '../components/brand/KelanaLogo';
 import { navigateToBooth } from '../lib/navigation';
 
 type SetupTab = 'event' | 'camera' | 'printer' | 'flow' | 'output' | 'access' | 'remote' | 'offline';
@@ -45,8 +45,9 @@ export const BoothSetUpScreen: React.FC = () => {
   return (
     <div className="flex h-[100dvh] w-screen select-none flex-col overflow-hidden bg-pbx-ui-bg text-pbx-ui-ink md:flex-row">
       <aside className="kelana-nav flex shrink-0 flex-col bg-pbx-ui-hi p-3 text-pbx-ui-hi-fg md:w-[200px] md:overflow-y-auto md:py-4">
-        <div className="mb-3 flex items-center gap-3 md:mb-5 md:pl-2">
-          <KelanaMark className="kelana-logo-edge h-[30px] w-10" />
+        <div className="mb-3 flex items-center gap-3 md:mb-5 md:flex-col md:items-start md:pl-2">
+          <KelanaMark className="kelana-logo-edge h-[30px] w-10 md:hidden" />
+          <KelanaLogo className="kelana-logo-edge hidden h-[34px] w-auto md:block" />
           <span className="text-base font-bold">Booth Setup</span>
           <button type="button" onClick={navigateToBooth} className="ml-auto h-11 rounded-xl px-3 text-sm font-semibold hover:bg-white/10 md:hidden">
             Back to booth

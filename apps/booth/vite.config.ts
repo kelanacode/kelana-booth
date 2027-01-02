@@ -6,7 +6,7 @@ import { kelanaSplash } from '../../packages/ui/splash/plugin.mjs';
 const rendererPort = Number(process.env.VITE_PORT || 5173);
 
 export default defineConfig({
-  plugins: [react(), kelanaSplash({ label: 'Kelana Photobooth', guest: ['/admin(/|$)', 'Booth Admin'], slow: 'Masih memuat. Cek koneksi internet.' })],
+  plugins: [react(), kelanaSplash({ label: 'Photobooth', guest: ['/admin(/|$)', 'Booth Admin'], slow: 'Masih memuat. Cek koneksi internet.' })],
   root: path.resolve(__dirname, 'renderer'),
   envDir: path.resolve(__dirname, '../..'),
   base: './',

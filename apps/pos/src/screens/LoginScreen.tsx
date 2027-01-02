@@ -24,7 +24,7 @@ export const LoginScreen = () => {
       <main>
         <img className="login-art" src="/login-pos.svg" alt="" />
         <div className="login-body">
-          <div className="login-brand"><img src="/kelana-mark.svg" alt="" width="48" height="36" />Kasir Kelana</div>
+          <div className="login-brand"><img src="/kelana-logo.svg" alt="Kelana" width="128" height="36" />Kasir</div>
           <h1>Halo,<br />selamat datang lagi</h1>
           <p>Masuk untuk mulai jualan di event hari ini.</p>
           <form onSubmit={submit}>

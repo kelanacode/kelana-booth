@@ -13,7 +13,7 @@ import {
   IconUsers,
 } from './AdminIcons';
 import { ConfirmModal, Modal } from './Modal';
-import { KelanaMark } from '../brand/KelanaLogo';
+import { KelanaLogo, KelanaMark } from '../brand/KelanaLogo';
 
 export type AdminNavArea = 'dashboard' | 'sesi' | 'templates' | 'print-queue' | 'voucher' | 'gif-frames' | 'appearance' | 'accounts';
 
@@ -95,8 +95,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       >
         <div className={`mb-5 flex items-center ${collapsed ? 'flex-col gap-3' : 'justify-between pl-2'}`}>
           <button className="flex items-center gap-3 rounded-lg" onClick={() => onNavigate('dashboard')} aria-label="Dashboard">
-            <KelanaMark className="kelana-logo-edge h-[30px] w-10" />
-            {!collapsed && <span className="text-base font-bold">Admin</span>}
+            {collapsed ? <KelanaMark className="kelana-logo-edge h-[30px] w-10" /> : <KelanaLogo className="kelana-logo-edge h-[34px] w-auto" />}
           </button>
           <button
             onClick={() => setCollapsed((value) => !value)}
