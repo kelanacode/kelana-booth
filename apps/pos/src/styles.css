@@ -139,18 +139,7 @@ select { height: 44px; max-width: 100%; padding: 0 10px; border: 2px solid var(-
 .ticket-code { padding: 14px 24px 16px; text-align: center; font-size: 34px; line-height: 1.15; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap; }
 .ticket p { border-top: 3px dashed #8a6e30; padding: 14px 12px 16px; text-align: center; font-size: 15px; }
 
-.recap { flex: 1; min-height: 0; display: flex; }
-.recap-side { flex: none; width: 390px; overflow-y: auto; padding: 24px 32px; background: var(--olive); color: #fff; display: flex; flex-direction: column; gap: 10px; }
-.recap-side h1 { margin-top: 12px; font-size: 17px; font-weight: 700; } .recap-side > * { flex: none; }
-.omzet { font-size: 48px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
-.split { margin-top: 12px; display: flex; height: 18px; border-radius: 9px; overflow: hidden; gap: 3px; } .split span { flex: 0 0 0; } .split-cash { background: var(--gold); } .split-qris { background: #a9c6dd; }
-.recap-side .row-between b, .stat > b { font-size: 20px; white-space: nowrap; } .cash-label, .qris-label { display: block; font-size: 15px; } .cash-label { color: #f0d9a4; } .qris-label { color: #c6dcec; }
-.recap-side a.btn { align-self: stretch; color: #fff; }
-.stat { margin-top: 6px; padding: 14px 0 6px; border-top: 1px solid #777b67; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.recap-main { flex: 1; min-width: 0; overflow-y: auto; padding: 28px 36px; } .recap-main h2 { margin: 0 0 12px; } .recap-main h2:not(:first-of-type) { margin-top: 32px; }
-.bars { display: flex; flex-direction: column; gap: 10px; font-size: 15px; } .bars > div { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr) 36px; gap: 12px; align-items: center; } .bars i { display: block; height: 16px; border-radius: 4px; background: var(--blue-mid); } .bars b { text-align: right; }
-.sales li { border-bottom: 1px solid var(--line); } .sales button { width: 100%; min-height: 60px; padding: 10px 4px; background: none; text-align: left; display: flex; align-items: baseline; gap: 14px; font-size: 15px; } .sales button:hover { background: #fffaf0; }
-.when { flex: none; min-width: 48px; font-weight: 600; } .what { flex: 1; min-width: 0; } .what small { color: var(--muted); } .sales b { white-space: nowrap; } .void { color: var(--muted); } .void b, .void .what { text-decoration: line-through; }
+.drawer-event { width: min(640px, 100%); } .settings > .problem { width: min(640px, 100%); } .settings > a.btn { align-self: center; color: var(--blue); }
 
 .products { flex: 1; min-height: 0; display: flex; } .products main { flex: 1; min-width: 0; overflow-y: auto; padding: 20px 36px 28px; }
 .scope { margin: 14px 0; display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 15px; white-space: nowrap; } .scope select { min-width: 0; flex: 0 1 300px; }
@@ -229,7 +218,6 @@ dialog { width: min(500px, 100%); max-width: 100%; max-height: 100%; padding: 0;
   .cart { display: none; width: 100%; } .cart-open .cart { display: flex; } .cart-open .sell-main { display: none; }
   .pay { flex-direction: column; } .pay-summary { flex: none; display: flex; flex-direction: row-reverse; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 14px 20px; } .pay-summary ul, .pay-label { display: none; } .pay-total { margin: 0; font-size: 38px; } .pay-form { flex: 1 0 auto; width: 100%; min-height: 0; }
   .paid { padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; } .paid > * { flex: none; } .paid h1 { font-size: 36px; } .paid-text { align-self: auto; } .paid-text p { margin-top: 6px; } .paid-actions { margin-top: auto; max-width: none; width: 100%; } .paid-actions .tall { order: 3; } .ticket { width: 310px; }
-  .recap { flex-direction: column; overflow-y: auto; } .recap-side, .recap-main { flex: none; width: 100%; overflow: visible; padding: 20px; } .omzet { font-size: 42px; } .bars > div { grid-template-columns: 124px minmax(0, 1fr) 30px; }
   .products main { padding: 20px; } .editing main { display: none; } .product-form { width: 100%; }
   dialog { margin: auto 0 0; width: 100%; border-radius: 22px 22px 0 0; }
 }
@@ -241,13 +229,12 @@ dialog { width: min(500px, 100%); max-width: 100%; max-height: 100%; padding: 0;
 .pill-nav { isolation: isolate; } .pill-nav button { position: relative; } .pill { position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
 button, .btn, select, .tile, .switch i, .switch i::after { transition: background-color .16s, color .16s, box-shadow .16s, opacity .16s, scale .16s, margin .2s cubic-bezier(.3,1.2,.4,1); }
 :is(button, .btn):active:not(:disabled) { scale: .97; }
-.view > *, .app > :is(.recap, .products, .po, .settings) { animation: rise .26s cubic-bezier(.2,.8,.3,1) backwards; }
+.view > *, .app > :is(.products, .po, .settings) { animation: rise .26s cubic-bezier(.2,.8,.3,1) backwards; }
 .view > .pay { animation-name: from-right; }
 .tile { animation: rise .26s cubic-bezier(.2,.8,.3,1) backwards; }
 .tile:nth-child(2) { animation-delay: .02s; } .tile:nth-child(3) { animation-delay: .04s; } .tile:nth-child(4) { animation-delay: .06s; } .tile:nth-child(n + 5) { animation-delay: .08s; }
 .badge { animation: bump .24s cubic-bezier(.2,1.6,.4,1); } .total { display: inline-block; transform-origin: right; animation: tick .2s ease-out; }
 .cart-line, .time-row, .problem, .note { animation: rise .2s ease-out backwards; }
-.bars i { transform-origin: left; animation: grow .5s cubic-bezier(.2,.8,.3,1) backwards; } .split { animation: reveal .5s cubic-bezier(.2,.8,.3,1) backwards; }
 .paid h1 { animation: bump .4s cubic-bezier(.2,1.5,.4,1) backwards; } .ticket { animation: ticket .42s cubic-bezier(.2,1,.3,1) .08s backwards; } .ticket:nth-child(n + 2) { animation-delay: .16s; }
 dialog { animation: pop .24s cubic-bezier(.2,1.1,.35,1) backwards; } dialog::backdrop { animation: fade .18s ease-out backwards; }
 dialog.leaving { pointer-events: none; animation: sink .14s ease-in forwards; } dialog.leaving::backdrop { animation: fade-out .14s ease-in forwards; }
@@ -255,8 +242,6 @@ dialog.leaving { pointer-events: none; animation: sink .14s ease-in forwards; } 
 @keyframes from-right { from { opacity: 0; transform: translateX(28px); } }
 @keyframes bump { from { opacity: 0; transform: scale(.6); } }
 @keyframes tick { from { opacity: .4; transform: translateY(5px); } }
-@keyframes grow { from { transform: scaleX(0); } }
-@keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes ticket { from { opacity: 0; transform: translateY(40px); } }
 @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.97); } }
 @keyframes sink { to { opacity: 0; transform: translateY(10px) scale(.98); } }
@@ -274,5 +259,6 @@ dialog.leaving { pointer-events: none; animation: sink .14s ease-in forwards; } 
 }
 .ticket-code small { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 600; letter-spacing: 0; }
 .pay-summary li.sub, .plain li.sub { padding: 0 0 12px; border-top: 0; font-size: 15px; } .pay-summary li.sub span, .plain li.sub span { padding-left: 12px; border-left: 3px solid var(--gold); } .pay-summary li.sub b, .plain li.sub b { font-weight: 600; }
-.bars .sub span:first-child { padding-left: 12px; } .receipt .sub td:first-child { padding-left: 10px; }
+.receipt .sub td:first-child { padding-left: 10px; }
 .sub-products { margin-top: 14px; padding-left: 16px; border-left: 3px solid var(--gold); display: flex; flex-direction: column; gap: 10px; } .sub-products h3 { margin: 0; font-size: 16px; font-weight: 800; }
+.plain li > b { flex: none; white-space: nowrap; }

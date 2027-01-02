@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { closeDrawer, loadDrawer, loadSales, messageOf, METHOD_LABEL, setFloat, type Drawer, type PosEvent, type Sale } from '../lib/data';
+import { closeDrawer, loadDrawer, loadLastSale, messageOf, METHOD_LABEL, setFloat, type Closing, type Drawer, type PosEvent, type Sale } from '../lib/data';
 import { clock, dayAndClock, rupiah, voucherCode } from '../lib/format';
-import { itemRows, itemsLine } from '../lib/items';
+import { itemRows } from '../lib/items';
 import { sendVouchers, voucherTitle } from '../lib/voucher';
 import { Receipt, useQrs } from '../Receipt';
 import { AmountInput, Dialog, Problem } from '../ui';
 
-const startOfToday = () => new Date(new Date().setHours(0, 0, 0, 0));
-
-/** The cash drawer and today's sales, for reprints. Totals and exports are in the booth admin, under Laporan. */
+/**
+ * The cash drawer. A cashier counts it before learning what should be in it, so
+ * a shortage cannot be typed away; only an admin sees the amounts up front.
+ * Sales and totals are in the booth admin, under Laporan.
+ */
 export const DrawerScreen = ({ event, eventSelect, admin }: { event?: PosEvent; eventSelect: ReactNode; admin: boolean }) => {
-  const [data, setData] = useState<{ event: string; sales: Sale[]; drawer: Drawer } | null>(null);
+  const [data, setData] = useState<{ event: string; drawer: Drawer } | null>(null);
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState<'close' | 'float' | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [last, setLast] = useState<Sale | null>(null);
+  const [finding, setFinding] = useState(false);
   const eventId = event?.id;
   const wanted = useRef(eventId);
   wanted.current = eventId;
@@ -21,10 +24,10 @@ export const DrawerScreen = ({ event, eventSelect, admin }: { event?: PosEvent; 
   const refresh = useCallback(async () => {
     if (!eventId) return;
     try {
-      const [sales, drawer] = await Promise.all([loadSales(eventId, startOfToday()), loadDrawer(eventId)]);
+      const drawer = await loadDrawer(eventId);
       // A slow answer for the previous event must not replace the current one.
       if (wanted.current !== eventId) return;
-      setData({ event: eventId, sales, drawer });
+      setData({ event: eventId, drawer });
       setError('');
     } catch (e) {
       setError(messageOf(e));
@@ -39,52 +42,56 @@ export const DrawerScreen = ({ event, eventSelect, admin }: { event?: PosEvent; 
   if (!event) {
     return <div className="splash"><div className="card narrow"><h1>Pilih event</h1><p>Uang di laci dihitung terpisah untuk tiap event.</p>{eventSelect}</div></div>;
   }
-  const loaded = data?.event === event.id ? data : null;
-  const open = loaded?.sales.find((x) => x.id === openId);
-  const money = (n?: number) => (loaded ? rupiah(n ?? 0) : '…');
-  const closeDialog = () => setDialog(null);
+  const drawer = data?.event === event.id ? data.drawer : null;
+  const money = (n?: number) => (drawer ? rupiah(n ?? 0) : '…');
   const changed = () => {
     setDialog(null);
     void refresh();
   };
+  const reprint = async () => {
+    setFinding(true);
+    setError('');
+    try {
+      const sale = await loadLastSale(event.id);
+      if (wanted.current !== event.id) return;
+      if (sale) setLast(sale);
+      else setError('Belum ada transaksi di event ini.');
+    } catch (e) {
+      setError(messageOf(e));
+    } finally {
+      setFinding(false);
+    }
+  };
 
   return (
-    <div className="recap">
-      <section className="recap-side">
-        <div className="narrow-only">{eventSelect}</div>
-        <h1>Uang di laci, {event.name}</h1>
-        <p className="omzet">{money(loaded?.drawer.expected)}</p>
-        <div className="stat"><span>Modal awal</span><b>{money(loaded?.drawer.float)}</b></div>
-        <div className="stat"><span>Penjualan tunai<small>sejak tutup kasir terakhir</small></span><b>{money(loaded?.drawer.cash)}</b></div>
-        {loaded?.drawer.cash === 0 ? (
-          <button className="btn white" onClick={() => setDialog('float')}>Atur modal awal</button>
-        ) : (
-          <button className="btn white" disabled={!loaded} onClick={() => setDialog('close')}>Tutup kasir</button>
-        )}
-        {admin && <a className="btn olive" href="https://booth.ruangkelana.com/admin/laporan" target="_blank" rel="noreferrer">Buka Laporan di admin</a>}
-      </section>
-      <section className="recap-main">
-        <Problem>{error}</Problem>
-        <h2>Transaksi hari ini</h2>
-        {loaded?.sales.length ? (
-          <ul className="sales">
-            {loaded.sales.map((x) => (
-              <li key={x.id}>
-                <button className={x.voided_at ? 'void' : ''} onClick={() => setOpenId(x.id)}>
-                  <span className="when">{clock(x.created_at)}</span>
-                  <span className="what">{itemsLine(x.pos_sale_items)}<small>{x.voided_at ? 'Dibatalkan' : `${METHOD_LABEL[x.method]} · ${x.cashier_name}`}</small></span>
-                  <b>{rupiah(x.total)}</b>
-                </button>
-              </li>
-            ))}
+    <div className="settings">
+      <div className="narrow-only drawer-event">{eventSelect}</div>
+      <Problem>{error}</Problem>
+      <section className="card">
+        <div><h1>Uang di laci</h1><p className="muted">{event.name}</p></div>
+        {admin ? (
+          <ul className="plain">
+            <li><span>Seharusnya ada</span><b>{money(drawer?.expected)}</b></li>
+            <li><span>Modal awal</span><b>{money(drawer?.float)}</b></li>
+            <li><span>Penjualan tunai sejak tutup kasir terakhir</span><b>{money(drawer?.cash)}</b></li>
           </ul>
         ) : (
-          <p className="muted">{loaded ? 'Belum ada transaksi hari ini.' : 'Memuat…'}</p>
+          <p>{drawer?.cash === 0 ? 'Isi modal awal sebelum mulai jualan.' : 'Selesai jualan? Hitung uang di laci, lalu tutup kasir.'}</p>
+        )}
+        {drawer?.cash === 0 ? (
+          <button className="btn primary tall" onClick={() => setDialog('float')}>Atur modal awal</button>
+        ) : (
+          <button className="btn primary tall" disabled={!drawer} onClick={() => setDialog('close')}>Tutup kasir</button>
         )}
       </section>
-      {dialog === 'float' && <FloatDialog event={event} current={loaded?.drawer.float ?? 0} onClose={closeDialog} onDone={changed} />}
-      {dialog === 'close' && loaded && <CloseDialog event={event} drawer={loaded.drawer} onClose={closeDialog} onDone={changed} />}
-      {open && <SaleDialog key={open.id} sale={open} eventName={event.name} onClose={() => setOpenId(null)} />}
+      <section className="card">
+        <div><h2>Voucher hilang atau struk macet?</h2><p className="muted">Hanya transaksi terakhir. Untuk yang lebih lama, minta admin membuka Laporan.</p></div>
+        <button className="btn soft" disabled={finding} onClick={() => void reprint()}>{finding ? 'Mencari…' : 'Cetak ulang transaksi terakhir'}</button>
+      </section>
+      {admin && <a className="btn white" href="https://booth.ruangkelana.com/admin/laporan" target="_blank" rel="noreferrer">Buka Laporan di admin</a>}
+      {dialog === 'float' && <FloatDialog event={event} current={drawer?.float ?? 0} onClose={() => setDialog(null)} onDone={changed} />}
+      {dialog === 'close' && drawer && <CloseDialog event={event} drawer={drawer} blind={!admin} onClose={() => setDialog(null)} onDone={changed} />}
+      {last && <SaleDialog key={last.id} sale={last} eventName={event.name} onClose={() => setLast(null)} />}
     </div>
   );
 };
@@ -115,21 +122,40 @@ const FloatDialog = ({ event, current, onClose, onDone }: { event: PosEvent; cur
   );
 };
 
-const CloseDialog = ({ event, drawer, onClose, onDone }: { event: PosEvent; drawer: Drawer; onClose: () => void; onDone: () => void }) => {
+const Difference = ({ amount }: { amount: number }) => (
+  <div className={`change ${amount < 0 ? 'short' : ''}`}><b>{amount === 0 ? 'Pas' : amount < 0 ? 'Kurang' : 'Lebih'}</b><strong>{rupiah(Math.abs(amount))}</strong></div>
+);
+
+const CloseDialog = ({ event, drawer, blind, onClose, onDone }: { event: PosEvent; drawer: Drawer; /** Do not tell what should be there until it is counted and saved. */ blind: boolean; onClose: () => void; onDone: () => void }) => {
   const [counted, setCounted] = useState<number | null>(null);
   const [next, setNext] = useState<number | null>(drawer.float);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const diff = (counted ?? 0) - drawer.expected;
+  const [saved, setSaved] = useState<Closing | null>(null);
   const tooMuch = counted !== null && (next ?? 0) > counted;
+  if (saved) {
+    return (
+      <Dialog title="Kasir ditutup" subtitle={event.name} onClose={onDone}>
+        <ul className="plain">
+          <li><span>Uang yang dihitung</span><b>{rupiah(saved.counted)}</b></li>
+          <li><span>Seharusnya ada</span><b>{rupiah(saved.expected)}</b></li>
+          <li><span>Uang yang disetor</span><b>{rupiah(saved.counted - saved.next_float)}</b></li>
+        </ul>
+        <Difference amount={saved.counted - saved.expected} />
+        <p className="muted">Hasil ini tercatat di Laporan atas nama {saved.cashier_name}.</p>
+      </Dialog>
+    );
+  }
   return (
     <Dialog title="Tutup kasir" closeLabel="Batal" subtitle={event.name} onClose={onClose}>
-      <div className="row-between"><span>Seharusnya ada di laci</span><b>{rupiah(drawer.expected)}</b></div>
-      <AmountInput big label="Uang yang dihitung (Rp)" value={counted} onChange={setCounted} />
-      {counted !== null && (
-        <div className={`change ${diff < 0 ? 'short' : ''}`}><b>{diff === 0 ? 'Pas' : diff < 0 ? 'Kurang' : 'Lebih'}</b><strong>{rupiah(Math.abs(diff))}</strong></div>
+      {blind ? (
+        <p className="note">Hitung semua uang di laci, termasuk modal awal. Setelah disimpan, angkanya tidak bisa diubah.</p>
+      ) : (
+        <div className="row-between"><span>Seharusnya ada di laci</span><b>{rupiah(drawer.expected)}</b></div>
       )}
+      <AmountInput big label="Uang yang dihitung (Rp)" value={counted} onChange={setCounted} />
+      {!blind && counted !== null && <Difference amount={counted - drawer.expected} />}
       <AmountInput label="Ditinggal di laci untuk modal berikutnya (Rp)" value={next} onChange={setNext} />
       {counted !== null && !tooMuch && <p className="muted">Uang yang disetor: <b>{rupiah(counted - (next ?? 0))}</b></p>}
       <label className="field">Catatan (boleh kosong)<input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} /></label>
@@ -139,7 +165,7 @@ const CloseDialog = ({ event, drawer, onClose, onDone }: { event: PosEvent; draw
         disabled={busy || counted === null || tooMuch}
         onClick={() => {
           setBusy(true);
-          closeDrawer(event.id, counted ?? 0, next ?? 0, note).then(onDone, (e) => {
+          closeDrawer(event.id, counted ?? 0, next ?? 0, note).then(setSaved, (e) => {
             setError(messageOf(e));
             setBusy(false);
           });

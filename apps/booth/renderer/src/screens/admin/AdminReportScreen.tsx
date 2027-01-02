@@ -6,6 +6,8 @@ import { BoothEvent, listEvents } from '../../lib/events';
 import { Closing, Drawer, loadClosings, loadDrawer, loadSales, METHOD_LABEL, Sale, voidSale } from '../../lib/sales/data';
 import { clock, dayAndClock, rupiah, voucherCode } from '../../lib/sales/format';
 import { itemRows } from '../../lib/sales/items';
+import { printReceipt } from '../../lib/sales/receipt';
+import { sendVouchers } from '../../lib/sales/vouchers';
 import { itemsText, productLabel, summarize, voucherTitle } from '../../lib/sales/report';
 
 type Period = 'today' | 'all';
@@ -209,7 +211,7 @@ export const AdminReportScreen: React.FC = () => {
                   return (
                     <li key={c.id} className="flex items-baseline justify-between gap-4 py-3">
                       <span className="min-w-0 text-pbx-ui-ink">
-                        {dayAndClock(c.created_at)}, {c.cashier_name}
+                        {c.cashier_name}, {dayAndClock(c.created_at)}
                         {c.note && <span className="block break-words text-pbx-ui-ink-muted">{c.note}</span>}
                       </span>
                       <span className="shrink-0 text-right">
@@ -264,6 +266,7 @@ export const AdminReportScreen: React.FC = () => {
           <SaleDetail
             key={open.id}
             sale={open}
+            eventName={event?.name ?? ''}
             onVoided={async () => {
               setOpenId(null);
               setSnackbar({ message: 'Transaksi dibatalkan', variant: 'success' });
@@ -277,7 +280,7 @@ export const AdminReportScreen: React.FC = () => {
   );
 };
 
-const SaleDetail: React.FC<{ sale: Sale; onVoided: () => Promise<void> }> = ({ sale, onVoided }) => {
+const SaleDetail: React.FC<{ sale: Sale; eventName: string; onVoided: () => Promise<void> }> = ({ sale, eventName, onVoided }) => {
   const [voiding, setVoiding] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -317,9 +320,19 @@ const SaleDetail: React.FC<{ sale: Sale; onVoided: () => Promise<void> }> = ({ s
         </ul>
       )}
       {!sale.voided_at && !voiding && (
-        <button type="button" onClick={() => setVoiding(true)} className="h-11 rounded-xl px-3 font-semibold text-pbx-ui-danger transition hover:bg-pbx-ui-danger/10">
-          Batalkan transaksi
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={SECOND} onClick={() => void printReceipt(sale, eventName)}>
+            Cetak ulang
+          </button>
+          {unused > 0 && (
+            <button type="button" className={SECOND} onClick={() => void sendVouchers(sale, eventName)}>
+              Kirim WhatsApp
+            </button>
+          )}
+          <button type="button" onClick={() => setVoiding(true)} className="h-11 rounded-xl px-3 font-semibold text-pbx-ui-danger transition hover:bg-pbx-ui-danger/10">
+            Batalkan transaksi
+          </button>
+        </div>
       )}
       {!sale.voided_at && voiding && (
         <form

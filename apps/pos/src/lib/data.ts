@@ -240,19 +240,13 @@ export const createSale = async (sale: PendingSale) =>
   ) as Sale;
 
 const SALE_COLUMNS = '*,pos_sale_items(product_id,name,category,price,qty,line),vouchers(code,redeemed_at,revoked_at,session_no,extra_prints)';
-const PAGE = 500;
-
-export const loadSales = async (eventId: string, since: Date | null): Promise<Sale[]> => {
-  const all: Sale[] = [];
-  for (;;) {
-    let query = supabase.from('pos_sales').select(SALE_COLUMNS).eq('event_id', eventId);
-    if (since) query = query.gte('created_at', since.toISOString());
-    const rows = unwrap(
-      await query.order('created_at', { ascending: false }).order('id').order('session_no', { referencedTable: 'vouchers' }).range(all.length, all.length + PAGE - 1),
-    ) as unknown as Sale[];
-    all.push(...rows);
-    if (rows.length < PAGE) return all;
-  }
+/** The newest sale of an event that still counts, for a reprint. */
+export const loadLastSale = async (eventId: string): Promise<Sale | null> => {
+  const result = await supabase
+    .from('pos_sales').select(SALE_COLUMNS).eq('event_id', eventId).is('voided_at', null)
+    .order('created_at', { ascending: false }).order('session_no', { referencedTable: 'vouchers' }).limit(1).maybeSingle();
+  if (result.error) fail(result.error, result.status);
+  return result.data as unknown as Sale | null;
 };
 export const findSale = async (id: string): Promise<Sale | null> => {
   const result = await supabase.from('pos_sales').select(SALE_COLUMNS).eq('id', id).order('session_no', { referencedTable: 'vouchers' }).maybeSingle();
