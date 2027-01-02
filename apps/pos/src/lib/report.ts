@@ -1,6 +1,4 @@
 import type { Closing, Sale } from './data';
-import { METHOD_LABEL } from './data';
-import { clock, day, dayAndClock, digits, rupiah, voucherCode } from './format';
 
 export const itemsText = (sale: Sale) =>
   sale.pos_sale_items.map((i) => `${i.qty > 1 ? `${i.qty}× ` : ''}${i.name}`).join(' + ');
@@ -37,123 +35,27 @@ export interface ReportInput {
   closings: Closing[];
   drawer: number;
 }
-type Value = string | number;
-
-/** The same tables go into both the Excel file and the PDF. */
-const tables = ({ eventName, period, sales, closings, drawer }: ReportInput) => {
-  const s = summarize(sales);
-  const rows = [...sales].reverse();
-  return [
-    {
-      name: 'Ringkasan',
-      head: ['Keterangan', 'Nilai'],
-      money: [1],
-      body: [
-        ['Event', eventName],
-        ['Periode', period],
-        ['Omzet', s.total],
-        ['Tunai', s.cash],
-        ['QRIS', s.qris],
-        ['Uang di laci sekarang', drawer],
-        ['Transaksi', `${s.sales.length}`],
-        ['Transaksi dibatalkan', `${sales.length - s.sales.length}`],
-        ['Voucher dibuat', `${s.voucherCount}`],
-        ['Voucher dipakai', `${s.voucherUsed}`],
-      ] as Value[][],
-    },
-    {
-      name: 'Produk',
-      head: ['Produk', 'Terjual', 'Omzet'],
-      money: [2],
-      body: s.products.map((p) => [p.name, p.qty, p.total]) as Value[][],
-    },
-    {
-      name: 'Transaksi',
-      head: ['Tanggal', 'Jam', 'Isi', 'Bayar', 'Total', 'Kasir', 'Status'],
-      money: [4],
-      body: rows.map((r) => [
-        day(r.created_at),
-        clock(r.created_at),
-        itemsText(r),
-        METHOD_LABEL[r.method],
-        r.total,
-        r.cashier_name,
-        r.voided_at ? `Batal: ${r.void_reason}` : 'Lunas',
-      ]) as Value[][],
-    },
-    {
-      name: 'Voucher',
-      head: ['Kode', 'Dibuat', 'Status'],
-      money: [],
-      body: rows.flatMap((r) =>
-        r.vouchers.map((v) => [
-          voucherCode(v.code),
-          dayAndClock(r.created_at),
-          v.redeemed_at ? `Dipakai ${dayAndClock(v.redeemed_at)}` : v.revoked_at ? 'Dibatalkan' : 'Belum dipakai',
-        ]),
-      ) as Value[][],
-    },
-    {
-      name: 'Tutup kasir',
-      head: ['Waktu', 'Kasir', 'Seharusnya', 'Dihitung', 'Selisih', 'Modal berikutnya', 'Catatan'],
-      money: [2, 3, 4, 5],
-      body: closings
-        .filter((c) => c.kind === 'tutup')
-        .map((c) => [dayAndClock(c.created_at), c.cashier_name, c.expected, c.counted, c.counted - c.expected, c.next_float, c.note]) as Value[][],
-    },
-  ];
+/** Colours of the POS, for the files that cannot read its style sheet. */
+export const C = {
+  blue: '#2E4C66', mid: '#537796', soft: '#E4EBF0', cream: '#F7F0E4', line: '#E3D8C4', gold: '#CFAD63',
+  ink: '#2A2C24', muted: '#66614F', danger: '#A03A2C', olive: '#515543', white: '#FFFFFF',
 };
 
-const fileName = (input: ReportInput, extension: string) =>
+export const fileName = (input: ReportInput, extension: string) =>
   `laporan-${input.eventName}-${new Date().toLocaleDateString('sv')}`.toLowerCase().replace(/[^a-z0-9]+/g, '-') + extension;
 
-export const downloadExcel = async (input: ReportInput) => {
-  const { default: writeExcel } = await import('write-excel-file/browser');
-  const sheets = tables(input).map((t) => ({
-    sheet: t.name,
-    columns: t.head.map((_, i) => ({
-      width: Math.min(50, Math.max(12, ...[t.head, ...t.body].map((row) => String(row[i]).length + 3))),
-    })),
-    stickyRowsCount: 1,
-    data: [
-      t.head.map((value) => ({ value, fontWeight: 'bold' as const, backgroundColor: '#E4EBF0' })),
-      ...t.body.map((row) =>
-        row.map((value, i) =>
-          typeof value === 'number'
-            ? { value, type: Number, format: t.money.includes(i) ? '"Rp"#,##0;-"Rp"#,##0' : '0' }
-            : { value, type: String },
-        ),
-      ),
-    ],
-  }));
-  await writeExcel(sheets).toFile(fileName(input, '.xlsx'));
-};
-
-export const downloadPdf = async (input: ReportInput) => {
-  const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
-  const pdf = new jsPDF();
-  pdf.setFontSize(18).setTextColor('#2E4C66').text('Laporan penjualan Kelana', 14, 18);
-  let y = 24;
-  for (const t of tables(input)) {
-    if (!t.body.length) continue;
-    if (y > 250) {
-      pdf.addPage();
-      y = 14;
-    }
-    pdf.setFontSize(12).setTextColor('#2A2C24').text(t.name, 14, y + 6);
-    autoTable(pdf, {
-      startY: y + 9,
-      head: [t.head],
-      // The built-in PDF font has no "×".
-      body: t.body.map((row) =>
-        row.map((v, i) => (typeof v === 'number' ? (t.money.includes(i) ? rupiah(v) : digits(v)) : v.replace(/×/g, 'x'))),
-      ),
-      headStyles: { fillColor: '#2E4C66' },
-      columnStyles: Object.fromEntries(t.money.map((i) => [i, { halign: 'right' as const }])),
-      styles: { fontSize: 9 },
-      margin: { left: 14, right: 14 },
-    });
-    y = (pdf as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
-  }
-  pdf.save(fileName(input, '.pdf'));
+/** The logo with its white edge, as a picture for dark backgrounds. */
+export const LOGO_RATIO = 2652 / 831;
+export const logoPicture = async (width: number): Promise<Blob> => {
+  const svg = (await (await fetch('/kelana-logo.svg')).text())
+    .replace(/<svg[^>]*>/, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-23 -33 2652 831" width="${width}" height="${Math.round(width / LOGO_RATIO)}"><g stroke="#fff" stroke-width="44" stroke-linejoin="round" paint-order="stroke">`)
+    .replace('</svg>', '</g></svg>');
+  const image = new Image();
+  image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = Math.round(width / LOGO_RATIO);
+  canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return new Promise((done, fail) => canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error('logo'))), 'image/png'));
 };

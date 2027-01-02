@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { closeDrawer, loadClosings, loadDrawer, loadSales, messageOf, METHOD_LABEL, setFloat, voidSale, type Drawer, type PosEvent, type Sale } from '../lib/data';
 import { clock, dayAndClock, rupiah, voucherCode } from '../lib/format';
-import { downloadExcel, downloadPdf, itemsText, summarize } from '../lib/report';
+import { itemsText, summarize } from '../lib/report';
 import { sendVouchers } from '../lib/voucher';
 import { Receipt, useQrs } from '../Receipt';
 import { AmountInput, Dialog, Problem, Segmented } from '../ui';
@@ -115,7 +115,7 @@ export const RecapScreen = ({ event, eventSelect, admin }: { event?: PosEvent; e
 
 const ExportDialog = ({ event, drawer, initial, onClose }: { event: PosEvent; drawer: number; initial: Period; onClose: () => void }) => {
   const [period, setPeriod] = useState(initial);
-  const [format, setFormat] = useState<'excel' | 'pdf'>('excel');
+  const [format, setFormat] = useState<'excel' | 'pdf'>('pdf');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const run = async () => {
@@ -124,7 +124,8 @@ const ExportDialog = ({ event, drawer, initial, onClose }: { event: PosEvent; dr
     try {
       const since = startOf(period);
       const [sales, closings] = await Promise.all([loadSales(event.id, since), loadClosings(event.id)]);
-      await (format === 'excel' ? downloadExcel : downloadPdf)({
+      const download = format === 'excel' ? (await import('../lib/reportExcel')).downloadExcel : (await import('../lib/reportPdf')).downloadPdf;
+      await download({
         eventName: event.name,
         period: since ? `Hari ini, ${since.toLocaleDateString('id-ID', { dateStyle: 'long' })}` : 'Seluruh event',
         sales,
@@ -140,7 +141,17 @@ const ExportDialog = ({ event, drawer, initial, onClose }: { event: PosEvent; dr
   return (
     <Dialog title="Export laporan" closeLabel="Batal" subtitle={event.name} onClose={onClose}>
       <div className="field">Periode<Segmented options={[['all', 'Seluruh event'], ['today', 'Hari ini']]} value={period} onChange={setPeriod} /></div>
-      <div className="field">Format<Segmented options={[['excel', 'Excel'], ['pdf', 'PDF']]} value={format} onChange={setFormat} /></div>
+      <div className="field">
+        Format
+        <div className="formats">
+          {([['pdf', 'PDF', 'Siap dikirim atau dicetak'], ['excel', 'Excel', 'Bisa disaring dan dihitung lagi']] as const).map(([id, name, use]) => (
+            <button key={id} type="button" aria-pressed={format === id} onClick={() => setFormat(id)}>
+              <span className={`sheet ${id}`} aria-hidden="true"><i /><i /><i /><i /></span>
+              <span><b>{name}</b><small>{use}</small></span>
+            </button>
+          ))}
+        </div>
+      </div>
       <p className="muted">Berisi omzet, penjualan tiap produk, semua transaksi beserta nama kasir, status voucher, dan hasil tutup kasir.</p>
       <Problem>{error}</Problem>
       <button className="btn primary tall" disabled={busy} onClick={() => void run()}>{busy ? 'Menyiapkan…' : `Download ${format === 'excel' ? 'Excel' : 'PDF'}`}</button>
