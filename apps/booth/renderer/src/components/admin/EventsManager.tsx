@@ -4,7 +4,7 @@ import {
   BoothEventInput,
   createEvent,
   deleteEvent,
-  setActiveEvent,
+  setEventActive,
   setQueueEnabled,
   updateEvent,
 } from '../../lib/events';
@@ -40,8 +40,8 @@ export const formatEventDates = (event: Pick<BoothEvent, 'starts_on' | 'ends_on'
 };
 
 /**
- * Create, edit, delete and activate events. The active event is stamped onto
- * every new booth session by the database.
+ * Create, edit, delete and activate events. Several can be active at once;
+ * each booth picks one of them in Booth Setup -> Event.
  */
 export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, counts, onClose, onChanged }) => {
   const [editingId, setEditingId] = useState<string | 'new' | null>(null);
@@ -49,7 +49,7 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<BoothEvent | null>(null);
-  // Guest queue QR (one fixed link: it always serves the active event).
+  // Guest queue QR (one fixed link: it serves the active event whose queue is on).
   const queueUrl = GALLERY_URL ? `${GALLERY_URL}/q` : null;
   const queueLive = events.some((event) => event.is_active && event.queue_enabled);
   const [queueQr, setQueueQr] = useState<string | null>(null);
@@ -94,7 +94,7 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
       if (editingId === 'new') {
         const created = await createEvent(draft);
         // The first event is almost always the one being run right now.
-        if (!events.some((event) => event.is_active)) await setActiveEvent(created.id);
+        if (!events.some((event) => event.is_active)) await setEventActive(created.id, true);
       } else if (editingId) {
         await updateEvent(editingId, draft);
       }
@@ -160,7 +160,8 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
     <>
       <Modal open={open} title="Events" onClose={onClose} width="600px">
         <p className="mb-4 text-sm text-white/55">
-          New booth sessions are filed under the <span className="font-semibold text-pbx-ui-hi">active</span> event.
+          Several events can be <span className="font-semibold text-pbx-ui-hi">active</span> at once. Pick each
+          booth&apos;s event in Booth Setup → Event; with one active event, booths use it automatically.
           Deleting an event keeps its sessions as unassigned.
         </p>
 
@@ -223,7 +224,7 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
                 </button>
                 <button
                   className="shrink-0 rounded-full border border-white/10 px-3 py-1 text-xs font-medium text-white/75 transition hover:bg-white/10 disabled:opacity-50"
-                  onClick={() => void run(() => setActiveEvent(event.is_active ? null : event.id))}
+                  onClick={() => void run(() => setEventActive(event.id, !event.is_active))}
                   disabled={busy}
                 >
                   {event.is_active ? 'Deactivate' : 'Set active'}
@@ -254,8 +255,8 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
               <div className="min-w-0 text-sm">
                 <p className="font-semibold text-white">Guest queue QR</p>
                 <p className="mt-1 text-white/60">
-                  Print this and place it near the booth. Guests scan it to take a number. It always serves the
-                  active event.
+                  Print this and place it near the booth. Guests scan it to take a number. It serves the
+                  active event whose queue is on (one at a time).
                 </p>
                 <p className="mt-2 break-all font-mono text-xs text-pbx-ui-hi">{queueUrl}</p>
                 {queueQr && (

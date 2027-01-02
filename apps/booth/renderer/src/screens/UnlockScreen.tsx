@@ -84,6 +84,7 @@ export const UnlockScreen: React.FC = () => {
         invalid: copy.unlockErrorInvalid,
         used: copy.unlockErrorUsed,
         expired: copy.unlockErrorExpired,
+        wrong_event: copy.unlockErrorWrongEvent,
         rate_limited: copy.unlockErrorBusy,
         offline: copy.unlockErrorOffline,
       })[reason],

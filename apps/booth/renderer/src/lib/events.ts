@@ -1,9 +1,9 @@
 import { requireSupabase } from './supabase';
 
 /**
- * Events (public.events) group sessions. At most one event is active; the
- * database stamps it onto every new session row (see the
- * 20261009000000_session_events migration), so the booth never deals with it.
+ * Events (public.events) group sessions. Any number of events can be active at
+ * once; each booth picks its own (see lib/boothEvent.ts and the
+ * 20270102000000_multi_event migration).
  */
 export interface BoothEvent {
   id: string;
@@ -74,17 +74,25 @@ export const deleteEvent = async (id: string): Promise<void> => {
   if (error) throw new Error(error.message);
 };
 
-/**
- * Makes `id` the active event (or clears the active event when null). The
- * current one is deactivated first so the single-active unique index holds.
- */
-export const setActiveEvent = async (id: string | null): Promise<void> => {
+/** 23505 = the one-queue-at-a-time index (events_single_queue_idx). */
+const activationError = (error: { code?: string; message: string }): Error =>
+  new Error(
+    error.code === '23505'
+      ? 'The guest queue is already running for another active event. Turn that queue off first.'
+      : error.message,
+  );
+
+/** Activates or deactivates one event; the other events are left alone. */
+export const setEventActive = async (id: string, active: boolean): Promise<void> => {
   const client = requireSupabase();
-  const { error: clearError } = await client.from('events').update({ is_active: false }).eq('is_active', true);
-  if (clearError) throw new Error(clearError.message);
-  if (!id) return;
-  const { error } = await client.from('events').update({ is_active: true }).eq('id', id);
-  if (error) throw new Error(error.message);
+  const { error } = await client.from('events').update({ is_active: active }).eq('id', id);
+  if (error) throw activationError(error);
+};
+
+/** The only active event, or null when none or several are (then nothing is the obvious default). */
+export const soleActiveEvent = (events: BoothEvent[]): BoothEvent | null => {
+  const active = events.filter((event) => event.is_active);
+  return active.length === 1 ? active[0] : null;
 };
 
 /** Moves sessions to an event (null = unassigned). */
@@ -99,5 +107,5 @@ export const assignSessionsToEvent = async (tokens: string[], eventId: string | 
 export const setQueueEnabled = async (id: string, enabled: boolean): Promise<void> => {
   const client = requireSupabase();
   const { error } = await client.from('events').update({ queue_enabled: enabled }).eq('id', id);
-  if (error) throw new Error(error.message);
+  if (error) throw activationError(error);
 };

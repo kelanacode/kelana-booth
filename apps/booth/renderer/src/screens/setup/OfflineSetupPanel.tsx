@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { IElectronAPILocalAssetFolder } from '../../global.d';
 import { listEvents, type BoothEvent } from '../../lib/events';
+import { currentBoothEventId } from '../../lib/boothEvent';
 import { listAdminFrameTemplates } from '../../lib/frames';
 import { listGifFrames } from '../../lib/gifFrames';
 import {
@@ -47,7 +48,7 @@ export const OfflineSetupPanel: React.FC = () => {
       .then((rows) => {
         setEvents(rows);
         const active = rows.find((row) => row.is_active);
-        setEventId((current) => current || active?.id || rows[0]?.id || '');
+        setEventId((current) => current || currentBoothEventId() || active?.id || rows[0]?.id || '');
       })
       .catch(() => setEvents([]));
     const offSettings = onLocalAssetsSettingsChange(() => setSettings(readLocalAssetsSettings()));

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { requireSupabase } from './supabase';
+import { currentBoothEventId } from './boothEvent';
 
 /**
  * Guest queue (antrian), booth side. See the 20261106000000_queue migration.
@@ -29,7 +30,9 @@ const DISABLED: QueueBoothState = { enabled: false, head: null, waiting: 0 };
 
 export const fetchQueueState = async (): Promise<QueueBoothState> => {
   try {
-    const { data, error } = await requireSupabase().rpc('queue_booth_state');
+    // Only this booth's event: another event's queue is not ours to serve.
+    const eventId = currentBoothEventId();
+    const { data, error } = await requireSupabase().rpc('queue_booth_state', eventId ? { p_event: eventId } : {});
     if (error || !data) return DISABLED;
     const raw = data as {
       enabled?: boolean;

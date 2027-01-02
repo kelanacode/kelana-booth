@@ -4,13 +4,16 @@ import PrinterSetupPanel from './setup/PrinterSetupPanel';
 import FlowSetupPanel from './setup/FlowSetupPanel';
 import OutputSetupPanel from './setup/OutputSetupPanel';
 import AccessSetupPanel from './setup/AccessSetupPanel';
+import EventSetupPanel from './setup/EventSetupPanel';
+import { needsEventChoice, useBoothEvent } from '../lib/boothEvent';
 import RemoteSetupPanel from './setup/RemoteSetupPanel';
 import OfflineSetupPanel from './setup/OfflineSetupPanel';
 import { navigateToBooth } from '../lib/navigation';
 
-type SetupTab = 'camera' | 'printer' | 'flow' | 'output' | 'access' | 'remote' | 'offline';
+type SetupTab = 'event' | 'camera' | 'printer' | 'flow' | 'output' | 'access' | 'remote' | 'offline';
 
 const TABS: { id: SetupTab; label: string; icon: string }[] = [
+  { id: 'event', label: 'Event', icon: '📅' },
   { id: 'camera', label: 'Camera', icon: '📷' },
   { id: 'printer', label: 'Printer', icon: '🖨️' },
   { id: 'flow', label: 'Flow', icon: '🎬' },
@@ -21,6 +24,7 @@ const TABS: { id: SetupTab; label: string; icon: string }[] = [
 ];
 
 const TAB_DESCRIPTIONS: Record<SetupTab, string> = {
+  event: 'Which event this booth is running.',
   camera: 'Tethered Canon camera, live view and test captures.',
   printer: 'Canon Selphy CP1000 over CUPS — queue, paper and quality.',
   flow: 'How customers capture: retake, timed session or auto sequence.',
@@ -31,7 +35,10 @@ const TAB_DESCRIPTIONS: Record<SetupTab, string> = {
 };
 
 export const BoothSetUpScreen: React.FC = () => {
-  const [tab, setTab] = useState<SetupTab>('camera');
+  const [tab, setTab] = useState<SetupTab>(() => {
+    const { chosenId, active } = useBoothEvent.getState();
+    return needsEventChoice(chosenId, active) ? 'event' : 'camera';
+  });
 
   return (
     <div className="relative flex min-h-[calc(100dvh-3rem)] select-none flex-col items-center justify-center">
@@ -72,6 +79,7 @@ export const BoothSetUpScreen: React.FC = () => {
             </nav>
 
             <section className="min-w-0 rounded-[14px] border-[3px] border-pbx-tint bg-pbx-paper p-4 md:p-5">
+              {tab === 'event' && <EventSetupPanel />}
               {tab === 'camera' && <CameraSetupPanel />}
               {tab === 'printer' && <PrinterSetupPanel />}
               {tab === 'flow' && <FlowSetupPanel />}

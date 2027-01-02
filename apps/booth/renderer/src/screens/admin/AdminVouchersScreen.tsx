@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GALLERY_URL } from '../../config';
-import { listEvents, type BoothEvent } from '../../lib/events';
+import { listEvents, soleActiveEvent, type BoothEvent } from '../../lib/events';
 import {
   MAX_VOUCHER_BATCH,
   createVouchers,
@@ -588,7 +588,7 @@ const GenerateModal: React.FC<{
   useEffect(() => {
     if (!open) return;
     setBatch(defaultBatchName());
-    setEventId(events.find((event) => event.is_active)?.id ?? '');
+    setEventId(soleActiveEvent(events)?.id ?? '');
     setError(null);
   }, [open, events]);
 
@@ -630,7 +630,7 @@ const GenerateModal: React.FC<{
           <label className="block">
             <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-white/50">Event</span>
             <select value={eventId} onChange={(e) => setEventId(e.target.value)} className={inputClass}>
-              <option value="">None</option>
+              <option value="">Any event</option>
               {events.map((event) => (
                 <option key={event.id} value={event.id}>
                   {event.name}

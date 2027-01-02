@@ -222,6 +222,7 @@ export interface BoothCopywriting {
   unlockErrorInvalid: string;
   unlockErrorUsed: string;
   unlockErrorExpired: string;
+  unlockErrorWrongEvent: string;
   unlockErrorBusy: string;
   unlockErrorOffline: string;
   unlockNoCamera: string;
@@ -501,6 +502,7 @@ export const DEFAULT_BOOTH_APPEARANCE: BoothAppearance = {
     unlockErrorInvalid: 'Kode voucher tidak dikenal',
     unlockErrorUsed: 'Voucher ini sudah dipakai',
     unlockErrorExpired: 'Voucher ini sudah kedaluwarsa',
+    unlockErrorWrongEvent: 'Voucher ini untuk event lain',
     unlockErrorBusy: 'Terlalu banyak percobaan, tunggu sebentar ya',
     unlockErrorOffline: 'Booth sedang offline. Hubungi petugas ya',
     unlockNoCamera: 'Kamera scan tidak ditemukan. Ketik kodenya saja ya',
@@ -713,6 +715,7 @@ export const BOOTH_COPY_GROUPS: BoothCopyGroup[] = [
       { key: 'unlockErrorInvalid', label: 'Error: unknown code' },
       { key: 'unlockErrorUsed', label: 'Error: already used' },
       { key: 'unlockErrorExpired', label: 'Error: expired' },
+      { key: 'unlockErrorWrongEvent', label: 'Error: other event' },
       { key: 'unlockErrorBusy', label: 'Error: too many tries' },
       { key: 'unlockErrorOffline', label: 'Error: offline' },
       { key: 'unlockNoCamera', label: 'No scan camera' },

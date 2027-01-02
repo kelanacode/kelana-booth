@@ -1,4 +1,5 @@
 import { requireSupabase } from './supabase';
+import { currentBoothEventId, refreshActiveEvents, useBoothEvent } from './boothEvent';
 
 /**
  * Single-use booth vouchers (public.vouchers, see the 20261010000000_vouchers
@@ -46,7 +47,7 @@ export const generateVoucherCode = (): string => {
   return code;
 };
 
-export type RedeemFailure = 'invalid' | 'used' | 'expired' | 'rate_limited' | 'offline';
+export type RedeemFailure = 'invalid' | 'used' | 'expired' | 'wrong_event' | 'rate_limited' | 'offline';
 export type RedeemResult = { ok: true; voucherId: string } | { ok: false; reason: RedeemFailure };
 
 /** Validates and consumes a voucher. Never throws. */
@@ -54,14 +55,22 @@ export const redeemVoucher = async (rawCode: string): Promise<RedeemResult> => {
   const code = parseVoucherPayload(rawCode);
   if (!code) return { ok: false, reason: 'invalid' };
   try {
-    const { data, error } = await requireSupabase().rpc('redeem_voucher', { p_code: code });
+    if (!useBoothEvent.getState().active) await refreshActiveEvents();
+    const eventId = currentBoothEventId();
+    const { data, error } = await requireSupabase().rpc('redeem_voucher', {
+      p_code: code,
+      ...(eventId ? { p_event: eventId } : {}),
+    });
     if (error) return { ok: false, reason: 'offline' };
     const result = data as { ok?: boolean; voucher_id?: string; reason?: string } | null;
     if (result?.ok && result.voucher_id) return { ok: true, voucherId: result.voucher_id };
     const reason = result?.reason;
     return {
       ok: false,
-      reason: reason === 'used' || reason === 'expired' || reason === 'rate_limited' ? reason : 'invalid',
+      reason:
+        reason === 'used' || reason === 'expired' || reason === 'wrong_event' || reason === 'rate_limited'
+          ? reason
+          : 'invalid',
     };
   } catch {
     return { ok: false, reason: 'offline' };

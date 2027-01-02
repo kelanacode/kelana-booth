@@ -1,5 +1,6 @@
 import { requireSupabase } from './supabase';
 import { GALLERY_URL } from '../config';
+import { currentBoothEventId } from './boothEvent';
 import { deleteGallerySession, generateSessionToken, registerGallerySession, uploadSessionFile } from '../utils/sessionUpload';
 
 /**
@@ -164,6 +165,8 @@ const insertSessionRow = async (
   manual?: { manual: true; eventId: string | null },
 ): Promise<void> => {
   const client = requireSupabase();
+  // Null = let the database decide (voucher's event, or the only active one).
+  const eventId = manual ? manual.eventId : currentBoothEventId();
   const { error } = await client.from('sessions').insert({
     token,
     created_at: new Date().toISOString(),
@@ -173,7 +176,7 @@ const insertSessionRow = async (
     files: [],
     flow_mode: flowMode,
     ...(voucherId ? { voucher_id: voucherId } : {}),
-    ...(manual?.eventId ? { event_id: manual.eventId } : {}),
+    ...(eventId ? { event_id: eventId } : {}),
     meta: {
       build: 'persist-v3',
       ...(printCopies ? { print_copies: printCopies } : {}),

@@ -4,6 +4,7 @@ import { useBoothAppearance } from '../store/appearanceStore';
 import { withAlpha } from '../lib/appearance';
 import { navigateToAdmin } from '../lib/navigation';
 import { refreshBoothSettings } from '../lib/boothSettings';
+import { needsEventChoice, refreshActiveEvents, useBoothEvent } from '../lib/boothEvent';
 import BumperView from '../components/booth/BumperView';
 import FlatJournalView from '../components/booth/startScreen/FlatJournalView';
 import CameraOverlayView from '../components/booth/startScreen/CameraOverlayView';
@@ -313,7 +314,11 @@ export const ContextBumperScreen: React.FC = () => {
   // Re-check the global access / print mode before each new guest.
   useEffect(() => {
     void refreshBoothSettings();
+    void refreshActiveEvents();
+    const timer = window.setInterval(() => void refreshActiveEvents(), 60_000);
+    return () => window.clearInterval(timer);
   }, []);
+  const eventMissing = useBoothEvent((state) => needsEventChoice(state.chosenId, state.active));
   const { copy, theme, startScreen, background } = useBoothAppearance((state) => state.appearance);
   const [pinOpen, setPinOpen] = useState(false);
   const [pinDigits, setPinDigits] = useState<string[]>([]);
@@ -394,6 +399,14 @@ export const ContextBumperScreen: React.FC = () => {
         />
       ) : (
         <Gradient3DStart onAdvance={requestStart} onOpenPin={openPin} />
+      )}
+
+      {eventMissing && (
+        <div className="pointer-events-none fixed inset-x-0 top-3 z-[70] flex justify-center px-4" role="alert">
+          <p className="rounded-full bg-[#b3541e] px-4 py-2 text-center text-sm font-bold text-white shadow-lg">
+            Petugas: pilih event booth ini di Booth Setup → Event
+          </p>
+        </div>
       )}
 
       {queueHead && (

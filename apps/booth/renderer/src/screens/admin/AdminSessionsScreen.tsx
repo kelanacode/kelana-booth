@@ -33,7 +33,7 @@ import { useNearViewport } from '../../hooks/useNearViewport';
 import { EventsManager } from '../../components/admin/EventsManager';
 import { EventBackupModal } from '../../components/admin/EventBackup';
 import { PlannedSessions } from '../../components/admin/PlannedSessions';
-import { assignSessionsToEvent, BoothEvent, listEvents } from '../../lib/events';
+import { assignSessionsToEvent, BoothEvent, listEvents, soleActiveEvent } from '../../lib/events';
 import {
   formatTimestamp,
   OrganizePendingBadge,
@@ -770,7 +770,8 @@ export const AdminSessionsScreen: React.FC = () => {
     }
     return counts;
   }, [sessions]);
-  const activeEvent = events.find((event) => event.is_active) ?? null;
+  const activeEvents = events.filter((event) => event.is_active);
+  const activeEvent = soleActiveEvent(events);
 
   const filteredSessions = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -1230,7 +1231,12 @@ export const AdminSessionsScreen: React.FC = () => {
           <p className="mt-0.5 text-sm text-white/50">
             {filteredSessions.length} of {sessions.length} record{sessions.length === 1 ? '' : 's'}
             {' · '}
-            {activeEvent ? (
+            {activeEvents.length > 1 ? (
+              <>
+                {activeEvents.length} active events:{' '}
+                <span className="font-semibold text-pbx-ui-hi">{activeEvents.map((event) => event.name).join(', ')}</span>
+              </>
+            ) : activeEvent ? (
               <>
                 filing new sessions under <span className="font-semibold text-pbx-ui-hi">{activeEvent.name}</span>
               </>
@@ -1573,7 +1579,7 @@ export const AdminSessionsScreen: React.FC = () => {
         open={backupOpen}
         events={events}
         sessions={sessions}
-        initial={eventFilter !== 'all' ? eventFilter : activeEvent?.id ?? events[0]?.id ?? 'none'}
+        initial={eventFilter !== 'all' ? eventFilter : activeEvents[0]?.id ?? events[0]?.id ?? 'none'}
         onClose={() => setBackupOpen(false)}
       />
 
