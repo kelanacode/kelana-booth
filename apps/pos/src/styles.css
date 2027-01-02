@@ -250,7 +250,17 @@ dialog.leaving { pointer-events: none; animation: sink .14s ease-in forwards; } 
   .po-open aside, .cart-open .cart, .product-form { animation: from-right .24s cubic-bezier(.2,.8,.3,1) backwards; }
   @keyframes pop { from { transform: translateY(100%); } } @keyframes sink { to { transform: translateY(100%); } }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after, *::backdrop { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
+.closed { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; } .guest .closed h2 { margin-top: 8px; font-size: 22px; } .closed p { max-width: 40ch; text-wrap: pretty; }
+.sleeper { width: 100%; max-width: 340px; height: auto; }
+.sleeper .breathe { transform-origin: 200px 280px; animation: breathe 3.6s ease-in-out infinite alternate; }
+.sleeper .cap { transform-origin: 200px 114px; animation: nod 3.6s ease-in-out infinite alternate; }
+.sleeper .zzz path { animation: snore 3.6s ease-in-out infinite backwards; } .sleeper .zzz path:nth-child(2) { animation-delay: .5s; } .sleeper .zzz path:nth-child(3) { animation-delay: 1s; }
+.sleeper .twinkle { animation: twinkle 2.4s ease-in-out infinite alternate; } .sleeper .late { animation-delay: 1.2s; }
+@keyframes breathe { to { transform: scale(1.015, 1.035); } }
+@keyframes nod { to { transform: rotate(-3deg); } }
+@keyframes snore { 0% { opacity: 0; transform: translate(-8px, 12px); } 35%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(5px, -8px); } }
+@keyframes twinkle { to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after, *::backdrop { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } .sleeper * { animation: none !important; } }
 
 @media print {
   @page { margin: 3mm; }

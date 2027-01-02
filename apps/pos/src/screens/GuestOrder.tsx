@@ -8,6 +8,7 @@ import { countdown, useSecondsUntil } from '../lib/countdown';
 import { shrinkImage } from '../lib/image';
 import { useSplashUntil } from '../lib/splash';
 import { voucherTitle, voucherQr } from '../lib/voucher';
+import { SleepingCamera } from '../SleepingCamera';
 import { Problem } from '../ui';
 
 const LAST = 'kelana-po.last';
@@ -74,7 +75,18 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
   const last = localStorage.getItem(LAST)?.split('|');
   const lastLink = last?.[0] === event.id && <button className="btn white" onClick={() => go(`/pesanan/${last[1]}`)}>Lihat pesanan terakhirku</button>;
   // Without a photo session on sale there is nothing to book.
-  if (!event.open || !event.products.some((p) => p.category === 'sesi')) return <Shell title="Pemesanan ditutup" subtitle={event.name}><p>Pemesanan online untuk event ini belum dibuka atau sudah ditutup. Kamu masih bisa datang langsung ke booth Kelana.</p>{lastLink}</Shell>;
+  if (!event.open || !event.products.some((p) => p.category === 'sesi')) {
+    return (
+      <Shell title="Pemesanan ditutup" subtitle={event.name}>
+        <div className="closed">
+          <SleepingCamera />
+          <h2>Ssst, kameranya lagi tidur</h2>
+          <p>Pemesanan online untuk event ini belum dibuka atau sudah ditutup. Kamu masih bisa datang langsung ke booth Kelana.</p>
+        </div>
+        {lastLink}
+      </Shell>
+    );
+  }
 
   const lines = cartLines(event.products, qty);
   const total = lines.reduce((n, p) => n + p.price * p.qty, 0);
