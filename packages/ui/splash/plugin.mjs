@@ -4,15 +4,22 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const logo = readFileSync(fileURLToPath(new URL('../../../apps/pos/public/kelana-mark.svg', import.meta.url)), 'utf8');
-const [lines, mark, shine, star] = [...logo.matchAll(/<path fill="[^"]*"(?: fill-rule="evenodd")? d="([^"]*)"/g)].map((m) => m[1].trim());
-const strokes = lines.split(/(?=M )/).map((d, i) => `<path class="ks-line" style="--i:${i}" fill="#515543" d="${d.trim()}"/>`);
+const logo = readFileSync(
+  fileURLToPath(new URL('../../../apps/pos/public/kelana-mark.svg', import.meta.url)),
+  'utf8'
+);
+const [lines, mark, shine, star] = [
+  ...logo.matchAll(/<path fill="[^"]*"(?: fill-rule="evenodd")? d="([^"]*)"/g),
+].map((m) => m[1].trim());
+const strokes = lines
+  .split(/(?=M )/)
+  .map((d, i) => `<path class="ks-line" style="--i:${i}" fill="#515543" d="${d.trim()}"/>`);
 
 const css = `
 @property --ks-hole{syntax:'<length-percentage>';inherits:false;initial-value:0px}
-#kelana-splash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;overflow:hidden;background:radial-gradient(circle at 50% 46%,#4f93c9 0,#2f6c9f 45%,#1d456b 100%);color:#fff;font-family:'Plus Jakarta Sans Variable',system-ui,sans-serif;text-align:center}
+/* The K, not the whole logo with its speed lines, sits above the text. */#kelana-splash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;overflow:hidden;background:radial-gradient(circle at 50% 46%,#4f93c9 0,#2f6c9f 45%,#1d456b 100%);color:#fff;font-family:'Plus Jakarta Sans Variable',system-ui,sans-serif;text-align:center}
 #kelana-splash::before{content:'';position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(#ffffff14 0 10deg,#0000 10deg 20deg);animation:ks-turn 40s linear infinite}
-#kelana-splash svg{position:relative;width:min(58vw,280px);overflow:visible;filter:drop-shadow(0 8px 14px #0f2a4466)}
+#kelana-splash svg{position:relative;left:calc(min(58vw,280px)*-.149);width:min(58vw,280px);overflow:visible;filter:drop-shadow(0 8px 14px #0f2a4466)}
 #kelana-splash path{stroke:#fff;stroke-width:44;stroke-linejoin:round;paint-order:stroke}
 #kelana-splash .ks-shine{stroke:none}
 #kelana-splash :is(path,g){transform-box:fill-box;transform-origin:center}
@@ -39,14 +46,18 @@ const css = `
  * @param {{ label: string, guest?: [pattern: string, label: string], slow: string }} options
  * `guest` shows another name on addresses that match its pattern.
  */
-export const kelanaSplash = ({ label, guest, slow }) => ({
-  name: 'kelana-splash',
-  transformIndexHtml: (html) =>
-    html.replace(
-      '<div id="root"></div>',
-      `<div id="kelana-splash" role="status"><style>${css}</style><svg viewBox="37 27 954 711" aria-hidden="true"><g class="ks-mark"><path fill="#537796" fill-rule="evenodd" d="${mark}"/><path class="ks-shine" fill="#fff" d="${shine}"/></g>${strokes.join('')}<path class="ks-star" fill="#cfad63" d="${star}"/></svg><p>${label}</p><small>${slow}</small></div>${
-        guest ? `<script>if(new RegExp(${JSON.stringify(guest[0])}).test(location.pathname+location.hash))document.querySelector('#kelana-splash p').textContent=${JSON.stringify(guest[1])}</script>` : ''
-      }
-    <div id="root"></div>`,
-    ),
-});
+export const kelanaSplash = ({ label, guest, slow }) => {
+  // Written in place, so the other name never flashes first.
+  const text = guest
+    ? `<script>document.currentScript.parentNode.textContent=new RegExp(${JSON.stringify(guest[0])}).test(location.pathname+location.hash)?${JSON.stringify(guest[1])}:${JSON.stringify(label)}</script>`
+    : label;
+  return {
+    name: 'kelana-splash',
+    transformIndexHtml: (html) =>
+      html.replace(
+        '<div id="root"></div>',
+        `<div id="kelana-splash" role="status"><style>${css}</style><svg viewBox="37 27 954 711" aria-hidden="true"><g class="ks-mark"><path fill="#537796" fill-rule="evenodd" d="${mark}"/><path class="ks-shine" fill="#fff" d="${shine}"/></g>${strokes.join('')}<path class="ks-star" fill="#cfad63" d="${star}"/></svg><p>${text}</p><small>${slow}</small></div>
+    <div id="root"></div>`
+      ),
+  };
+};
