@@ -231,7 +231,7 @@ const timeLabel = (t: PoTime) => (t.start && t.end ? `${t.start}–${t.end}`.rep
 
 /** Makes a whole day of times from one pattern of pre-orders and walk-in guests. */
 const ScheduleMaker = ({ times, onMake, onCancel }: { times: PoTime[]; onMake: (times: PoTime[]) => void; onCancel: () => void }) => {
-  const [p, setP] = useState<Pattern>({ start: '', end: '', length: 5, po: 2, walkIn: 1 });
+  const [p, setP] = useState<Pattern>({ name: '', start: '', end: '', length: 5, po: 2, walkIn: 1 });
   const made = makeTimes(p);
   const merged = mergeTimes(times, p);
   const replaced = times.length + made.times.length - merged.length;
@@ -242,6 +242,7 @@ const ScheduleMaker = ({ times, onMake, onCancel }: { times: PoTime[]; onMake: (
   return (
     <div className="time-row maker">
       <p className="wide"><b>Buat jadwal otomatis</b></p>
+      <label className="wide">Nama sesi<input placeholder="Misalnya Sesi Pagi" maxLength={30} value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></label>
       <div className="wide two">
         <TimeField label="Acara mulai" value={p.start} onChange={(start) => setP((old) => ({ ...old, start }))} />
         <TimeField label="Acara selesai" value={p.end} onChange={(end) => setP((old) => ({ ...old, end }))} />
@@ -255,7 +256,7 @@ const ScheduleMaker = ({ times, onMake, onCancel }: { times: PoTime[]; onMake: (
             <b>{made.po} sesi PO dan {made.walkIn} sesi walk-in.</b> Jam PO pertama {timeLabel(made.times[0])}, kuota {made.times[0].max}.
             {replaced > 0 && ` Mengganti ${replaced} jam yang bertabrakan.`}
           </>
-        ) : tooMany(merged) ? 'Terlalu banyak jam. Perpanjang menit per sesi atau bagi acaranya.' : p.start && p.end && p.end <= p.start ? 'Jam selesai harus setelah jam mulai.' : 'Isi jam acara. Kalau ada jeda istirahat, buat dua kali.'}
+        ) : tooMany(merged) ? 'Terlalu banyak jam. Perpanjang menit per sesi atau bagi acaranya.' : p.start && p.end && p.end <= p.start ? 'Jam selesai harus setelah jam mulai.' : 'Isi jam acara. Kalau ada jeda, buat satu kali untuk tiap sesi.'}
       </p>
       <div className="wide two">
         <button type="button" className="btn white" onClick={onCancel}>Batal</button>

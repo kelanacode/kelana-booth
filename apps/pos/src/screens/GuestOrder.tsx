@@ -6,6 +6,7 @@ import { itemRows } from '../lib/items';
 import { createOrder, helpLink, loadOrder, loadPayment, loadPoEvent, sendProof, type GuestOrder, type PoEvent } from '../lib/preorder';
 import { countdown, useSecondsUntil } from '../lib/countdown';
 import { shrinkImage } from '../lib/image';
+import { groupSlots } from '../lib/slotGroups';
 import { useSplashUntil } from '../lib/splash';
 import { voucherTitle, voucherQr } from '../lib/voucher';
 import { SleepingCamera } from '../SleepingCamera';
@@ -49,6 +50,7 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
   const [busy, setBusy] = useState(false);
   const [qty, setQty] = useState<Cart>({});
   const [day, setDay] = useState('');
+  const [part, setPart] = useState('');
   const [slot, setSlot] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -97,10 +99,14 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
   const shownDay = days.some(([d]) => d === day) ? day : (days.find(([d]) => slotsOf(d).some((s) => s.left >= Math.max(1, sessions)))?.[0] ?? days[0]?.[0] ?? '');
   const chosen = event.slots.find((s) => s.at === slot && s.left >= sessions);
 
+  const fits = (s: { left: number }) => s.left >= Math.max(1, sessions);
+  const groups = groupSlots(slotsOf(shownDay));
+  const group = groups && (groups.length === 1 ? groups[0] : groups.find((g) => g.name === part));
+
   const submit = async () => {
     setError('');
     if (!sessions) return setError('Pilih minimal 1 sesi foto.');
-    if (!chosen) return setError('Pilih jam datang dulu.');
+    if (!chosen) return setError(groups && !group ? 'Pilih sesi datang dulu.' : groups ? 'Pilih jadwalnya dulu.' : 'Pilih jam datang dulu.');
     const order = { event: event.id, slot: chosen.at, items: toItems(lines), name, phone, email, total };
     const content = JSON.stringify(order);
     if (sent.current.content !== content) sent.current = { id: crypto.randomUUID(), content };
@@ -144,17 +150,33 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
         </section>
         <section>
           <div className="row-between">
-            <h2>Datang jam berapa?</h2>
+            <h2>{groups && groups.length > 1 ? 'Datang di sesi mana?' : 'Datang jam berapa?'}</h2>
             {days.length > 0 && <select aria-label="Tanggal" value={shownDay} onChange={(e) => { setDay(e.target.value); setSlot(''); }}>{days.map(([d, at]) => <option key={d} value={d}>{wibDay(at, 'short')}</option>)}</select>}
           </div>
           {days.length ? (
-            <div className="slots">
-              {slotsOf(shownDay).map((s) => (
-                <button type="button" key={s.at} aria-pressed={chosen?.at === s.at} disabled={s.left < Math.max(1, sessions)} onClick={() => { setSlot(s.at); setError(''); }}>
-                  {s.name && <em>{s.name}</em>}{wibRange(s.at, s.until)}<small>{s.left ? `sisa ${s.left} sesi` : 'penuh'}</small>
-                </button>
-              ))}
-            </div>
+            <>
+              {groups && groups.length > 1 && (
+                <div className="slots">
+                  {groups.map((g) => (
+                    <button type="button" key={g.name} aria-pressed={group?.name === g.name} disabled={!g.slots.some(fits)} onClick={() => { if (group?.name !== g.name) setSlot(''); setPart(g.name); setError(''); }}>
+                      <em>{g.name}</em>{wibRange(g.slots[0].at, g.slots.at(-1)!.until)}<small>{g.left ? `sisa ${g.left} sesi` : 'penuh'}</small>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {(!groups || group) && (
+                <>
+                  {group && <h3 className="slots-title">Pilih jadwal {group.name}</h3>}
+                  <div className={group ? 'slots many' : 'slots'} key={group?.name}>
+                    {(group?.slots ?? slotsOf(shownDay)).map((s) => (
+                      <button type="button" key={s.at} aria-pressed={chosen?.at === s.at} disabled={!fits(s)} onClick={() => { setSlot(s.at); setError(''); }}>
+                        {!group && s.name && <em>{s.name}</em>}{wibRange(s.at, s.until)}<small>{s.left ? `sisa ${s.left} sesi` : 'penuh'}</small>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
           ) : <p>Belum ada jam yang bisa dipesan.</p>}
           {days.length > 0 && sessions > most && most > 0 && <p className="note">Satu jam paling banyak tersisa {most} sesi. Untuk {sessions} sesi, buat beberapa pesanan dengan jam berbeda.</p>}
         </section>

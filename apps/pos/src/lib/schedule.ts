@@ -1,6 +1,8 @@
 import type { PoTime } from './preorder';
 
 export interface Pattern {
+  /** Guests pick this first, then a time in it. */
+  name: string;
   start: string;
   end: string;
   /** Minutes one photo session takes. */
@@ -18,7 +20,7 @@ const clock = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${S
  * places, so an order can hold neighbouring sessions: 2 + 1 turns of 5 minutes from
  * 15:00 gives 15:00-15:10 and 15:15-15:25, and leaves 15:10 and 15:25 for walk-in.
  */
-export const makeTimes = ({ start, end, length, po, walkIn }: Pattern) => {
+export const makeTimes = ({ name, start, end, length, po, walkIn }: Pattern) => {
   const times: PoTime[] = [];
   const from = start ? minutes(start) : 0;
   const until = end ? minutes(end) : 0;
@@ -26,7 +28,7 @@ export const makeTimes = ({ start, end, length, po, walkIn }: Pattern) => {
   const total = Math.floor((until - from) / length);
   for (let turn = 0; turn < total; turn += po + walkIn) {
     const places = Math.min(po, total - turn);
-    times.push({ name: '', start: clock(from + turn * length), end: clock(from + (turn + places) * length), max: places });
+    times.push({ name: name.trim(), start: clock(from + turn * length), end: clock(from + (turn + places) * length), max: places });
   }
   const ordered = times.reduce((n, t) => n + t.max, 0);
   return { times, po: ordered, walkIn: total - ordered };
