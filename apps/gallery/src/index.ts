@@ -42,6 +42,8 @@ const TOKEN_BYTES = 16;
 const SESSION_PREFIX = 'sessions/';
 /** Made previews, apart from the session's own files so no file list shows them. */
 const PREVIEW_PREFIX = 'previews/';
+/** Small pictures of print frames (see handleFramePreview). */
+const FRAME_PREFIX = 'frame-previews/';
 /** Who may upload to a session, apart from the session's own files so no link shows it. */
 const KEY_PREFIX = 'upload-keys/';
 /** Preview widths on offer; a fixed set, as each one made is stored and counts as a paid transformation. */
@@ -417,6 +419,34 @@ async function handlePreview(request: Request, env: Env, token: string, name: st
 }
 
 /**
+ * Small picture of a print frame for the order page: /frame/<path in the public
+ * frame-templates bucket>. The originals are 2-6 MB. A new upload gets a new path,
+ * so what is made once never changes.
+ */
+async function handleFramePreview(env: Env, path: string): Promise<Response> {
+  const source = `${env.SUPABASE_URL.replace(/\/+$/, '')}/storage/v1/object/public/frame-templates/${path}`;
+  const key = `${FRAME_PREFIX}${path}.webp`;
+  const headers = { ...corsHeaders(), 'content-type': 'image/webp', 'cache-control': 'public, max-age=31536000, immutable' };
+  try {
+    const stored = await env.GALLERY_BUCKET.get(key);
+    if (stored) return new Response(stored.body, { headers });
+    const original = env.IMAGES ? await fetch(source) : null;
+    if (original && !original.ok) return json({ error: 'Not found' }, { status: 404 });
+    if (env.IMAGES && original?.body) {
+      const result = await env.IMAGES.input(original.body)
+        .transform({ width: 480, fit: 'scale-down' })
+        .output({ format: 'image/webp', quality: 80 });
+      const bytes = await new Response(result.image()).arrayBuffer();
+      await env.GALLERY_BUCKET.put(key, bytes, { httpMetadata: { contentType: 'image/webp' } });
+      return new Response(bytes, { headers });
+    }
+  } catch (error) {
+    console.warn('[frame] sending the full file:', String(error));
+  }
+  return new Response(null, { status: 302, headers: { ...corsHeaders(), location: source, 'cache-control': 'no-store' } });
+}
+
+/**
  * Flow-2 arrange hub: the /p/:token gallery page marks the session as
  * ready to print once every frame slot is filled. This patches the Supabase
  * row so the admin dashboard surfaces it as "ready to print" (the booth
@@ -763,6 +793,8 @@ export default {
         headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' },
       });
     }
+    const frameImage = request.method === 'GET' && pathname.match(/^\/frame\/([\w-]+\/[\w.-]+\.(?:png|jpe?g|webp))$/i);
+    if (frameImage) return handleFramePreview(env, frameImage[1]);
     if (pathname.startsWith('/api/queue/')) {
       return handleQueueApi(request, env, pathname);
     }

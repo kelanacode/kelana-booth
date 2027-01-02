@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import type { IElectronAPILocalAssetFolder } from '../../global.d';
 import { listEvents, type BoothEvent } from '../../lib/events';
 import { currentBoothEventId } from '../../lib/boothEvent';
-import { listAdminFrameTemplates } from '../../lib/frames';
+import { listFramesForEvent } from '../../lib/frames';
 import { listGifFrames } from '../../lib/gifFrames';
 import {
   onLocalAssetsSettingsChange,
@@ -75,11 +75,11 @@ export const OfflineSetupPanel: React.FC = () => {
     setProgress(null);
     try {
       const event = events.find((row) => row.id === eventId) ?? null;
-      // Straight from the server (these admin lists never read the local folder).
-      const [frames, gifFrames] = await Promise.all([listAdminFrameTemplates(), listGifFrames()]);
+      // Straight from the server (these lists never read the local folder).
+      const [frames, gifFrames] = await Promise.all([listFramesForEvent(event?.id ?? null), listGifFrames()]);
       const result = await saveLocalAssetsSnapshot(
         event ? { id: event.id, name: event.name } : null,
-        frames.filter((frame) => frame.enabled).map(({ enabled: _enabled, ...frame }) => frame),
+        frames,
         gifFrames.filter((frame) => frame.is_active),
       );
       writeLocalAssetsSettings({ folder: result.folder });

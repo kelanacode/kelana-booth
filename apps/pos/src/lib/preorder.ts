@@ -15,6 +15,7 @@ export interface OrderVoucher {
   redeemed_at: string | null;
   revoked_at: string | null;
   extra_prints?: number;
+  frame_id?: string | null;
 }
 /** An order as the guest sees it. */
 export interface GuestOrder {
@@ -32,6 +33,8 @@ export interface GuestOrder {
   expires_at: string;
   event: string;
   event_key: string;
+  /** The event has frames to choose from. */
+  can_pick_frame?: boolean;
   vouchers: OrderVoucher[];
 }
 export interface Slot {
@@ -79,6 +82,13 @@ export const createOrder = (o: NewOrder) =>
     p_email: o.email,
     p_expected_total: o.total,
   });
+export interface PickFrame {
+  id: string;
+  name: string;
+  preview_url: string;
+}
+export const loadFrames = (id: string) => call<PickFrame[]>('po_frames', { p_id: id });
+export const pickFrame = (id: string, code: string, frame: string) => call<GuestOrder>('po_pick_frame', { p_id: id, p_code: code, p_frame: frame });
 export const sendProof = (id: string, image: string) => call<GuestOrder>('po_send_proof', { p_id: id, p_image: image });
 /** The picture a guest sent, for staff. Null when there is none. */
 export const loadProof = async (orderId: string) => {

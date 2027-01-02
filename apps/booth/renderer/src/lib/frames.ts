@@ -1,6 +1,7 @@
 import { FrameConfig, FrameTemplateConfig } from '@photo-booth/types';
 import { requireSupabase } from './supabase';
 import { localFrameTemplates } from './localAssets';
+import { currentBoothEventId } from './boothEvent';
 
 /** Row shape of the public.frame_templates table. */
 export interface FrameTemplateRow {
@@ -52,18 +53,17 @@ const mapFrameToRow = (frame: FrameConfig): Omit<FrameTemplateRow, 'enabled' | '
   templates_by_photo_slots: (frame.templatesByPhotoSlots as Record<string, FrameTemplateConfig> | undefined) ?? null,
 });
 
-/** One enabled template by id (a frame a queued guest picked on their phone). */
-export const getFrameTemplate = async (id: string): Promise<FrameConfig | null> => {
+/** A booth waits this long for the server, then goes on with what it has. */
+const BOOTH_WAIT_MS = 5000;
+
+/** One template by id. Hidden ones only with `hidden` (a frame picked for an event). */
+export const getFrameTemplate = async (id: string, hidden = false): Promise<FrameConfig | null> => {
   // Local mode: the event folder answers without a round trip; a frame missing
   // from the snapshot still comes from the server.
   const local = (await localFrameTemplates())?.find((frame) => frame.id === id);
   if (local) return local;
-  const { data, error } = await requireSupabase()
-    .from('frame_templates')
-    .select('*')
-    .eq('id', id)
-    .eq('enabled', true)
-    .maybeSingle();
+  const query = requireSupabase().from('frame_templates').select('*').eq('id', id);
+  const { data, error } = await (hidden ? query : query.eq('enabled', true)).abortSignal(AbortSignal.timeout(BOOTH_WAIT_MS)).maybeSingle();
   if (error || !data) return null;
   return mapRowToFrame(data as unknown as FrameTemplateRow);
 };
@@ -85,6 +85,39 @@ export const listFrameTemplates = async (): Promise<FrameConfig[]> => {
   }
 
   return (data as unknown as FrameTemplateRow[] | null)?.map(mapRowToFrame) ?? [];
+};
+
+/** What guests see at an event: its own frames, or every shown one (frames_for_event in SQL). */
+export const listFramesForEvent = async (eventId: string | null): Promise<FrameConfig[]> => {
+  const { data, error } = await requireSupabase().rpc('frames_for_event', { p_event: eventId }).abortSignal(AbortSignal.timeout(BOOTH_WAIT_MS));
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as unknown as FrameTemplateRow[]).map(mapRowToFrame);
+};
+
+/**
+ * The frames for this booth's event. In local mode the server only says which;
+ * the pictures come from the event folder, and without a connection it is the
+ * whole folder.
+ */
+export const listBoothFrames = async (): Promise<FrameConfig[]> => {
+  const [local, remote] = await Promise.all([localFrameTemplates(), listFramesForEvent(currentBoothEventId()).catch(() => null)]);
+  if (!remote) return local ?? listFrameTemplates();
+  return local ? remote.map((frame) => local.find((own) => own.id === frame.id) ?? frame) : remote;
+};
+
+/** Event id -> its own frames. Events without any are left out. */
+export const listEventFrames = async (): Promise<Map<string, string[]>> => {
+  const { data, error } = await requireSupabase().from('event_frames').select('event_id,frame_id');
+  if (error) throw new Error(error.message);
+  const map = new Map<string, string[]>();
+  for (const row of (data ?? []) as { event_id: string; frame_id: string }[]) map.set(row.event_id, [...(map.get(row.event_id) ?? []), row.frame_id]);
+  return map;
+};
+
+/** Gives an event its own frames; none = back to every shown frame. */
+export const saveEventFrames = async (eventId: string, frameIds: string[]): Promise<void> => {
+  const { error } = await requireSupabase().rpc('set_event_frames', { p_event: eventId, p_frames: frameIds });
+  if (error) throw new Error(error.message === 'not_allowed' ? 'Only an admin can change this.' : error.message);
 };
 
 /** A frame plus whether guests see it (admin only). */

@@ -9,6 +9,7 @@ import { ConfirmModal } from '../../components/admin/Modal';
 import { SkeletonCard } from '../../components/admin/Skeleton';
 import { RefreshIcon } from '../../components/admin/StatusBadge';
 import { IconPencil, IconPlus, IconPrinter, IconSearch, IconStar, IconTrash } from '../../components/admin/AdminIcons';
+import { EventFramesModal } from '../../components/admin/EventFramesModal';
 import { PageHeader } from '../../components/admin/PageHeader';
 import { Snackbar, SnackbarVariant } from '../../components/admin/Snackbar';
 import { DefaultStarButton } from '../../components/admin/DefaultStarButton';
@@ -28,6 +29,7 @@ export const AdminFramesScreen: React.FC = () => {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [snackbar, setSnackbar] = useState<{ message: string; variant: SnackbarVariant } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [perEvent, setPerEvent] = useState(false);
   const [printingId, setPrintingId] = useState<string | null>(null);
 
   /** Prints the frame with no photos: only the slots, in their slot colours. */
@@ -176,6 +178,9 @@ export const AdminFramesScreen: React.FC = () => {
             )}
           </div>
             <RefreshIcon onClick={() => { setRefreshing(true); refresh(true); }} spinning={refreshing} />
+            <button onClick={() => setPerEvent(true)} className="inline-flex h-11 items-center rounded-xl border border-pbx-ui-line-strong bg-pbx-ui-raised px-4 text-sm font-bold text-pbx-ui-hi transition hover:bg-pbx-ui-fill">
+              Per event
+            </button>
             <button onClick={() => goEdit(null, true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-pbx-ui-hi px-4 text-sm font-bold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong">
               <IconPlus className="h-4 w-4" />
               New frame
@@ -380,6 +385,8 @@ export const AdminFramesScreen: React.FC = () => {
             </div>
           );
         })()}
+
+      <EventFramesModal open={perEvent} onClose={() => setPerEvent(false)} onSaved={(message) => setSnackbar({ message, variant: 'success' })} />
 
       <ConfirmModal
         open={deleting !== null}

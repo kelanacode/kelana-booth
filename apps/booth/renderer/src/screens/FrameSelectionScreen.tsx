@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { FrameConfig } from '@photo-booth/types';
 import { MOCK_FRAMES } from '../data/mockData';
 import { useFramesWithDrafts } from '../hooks/useFramesWithDrafts';
-import { listFrameTemplates } from '../lib/frames';
+import { listBoothFrames } from '../lib/frames';
 import { useGlobalBoothSettings } from '../lib/boothSettings';
 import { useSessionStore } from '../store/sessionStore';
 import { useBoothAppearance } from '../store/appearanceStore';
@@ -20,7 +20,7 @@ export const FrameSelectionScreen: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
-    listFrameTemplates()
+    listBoothFrames()
       .then((remote) => {
         if (!cancelled && remote.length > 0) {
           setFrames(remote);

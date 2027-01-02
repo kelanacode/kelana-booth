@@ -70,7 +70,7 @@ export const DrawerScreen = ({ event, eventSelect, admin }: { event?: PosEvent; 
       <section className="card">
         <div><h1>Uang di laci</h1><p className="muted">{event.name}</p></div>
         {admin ? (
-          <ul className="plain">
+          <ul className="plain amounts">
             <li><span>Seharusnya ada</span><b>{money(drawer?.expected)}</b></li>
             <li><span>Modal awal</span><b>{money(drawer?.float)}</b></li>
             <li><span>Penjualan tunai sejak tutup kasir terakhir</span><b>{money(drawer?.cash)}</b></li>
@@ -137,7 +137,7 @@ const CloseDialog = ({ event, drawer, blind, onClose, onDone }: { event: PosEven
   if (saved) {
     return (
       <Dialog title="Kasir ditutup" subtitle={event.name} onClose={onDone}>
-        <ul className="plain">
+        <ul className="plain amounts">
           <li><span>Uang yang dihitung</span><b>{rupiah(saved.counted)}</b></li>
           <li><span>Seharusnya ada</span><b>{rupiah(saved.expected)}</b></li>
           <li><span>Uang yang disetor</span><b>{rupiah(saved.counted - saved.next_float)}</b></li>
@@ -183,13 +183,13 @@ const SaleDialog = ({ sale, eventName, onClose }: { sale: Sale; eventName: strin
   return (
     <Dialog title={rupiah(sale.total)} subtitle={`${dayAndClock(sale.created_at)} · ${METHOD_LABEL[sale.method]} · ${sale.cashier_name}`} onClose={onClose}>
       {sale.voided_at && <Problem>Dibatalkan oleh {sale.voided_by}: {sale.void_reason}</Problem>}
-      <ul className="plain">
+      <ul className="plain amounts">
         {itemRows(sale.pos_sale_items, sale.vouchers).map((i, n) => (
           <li key={n} className={i.addon ? 'sub' : ''}><span>{i.text}</span><b>{rupiah(i.total)}</b></li>
         ))}
       </ul>
       {sale.vouchers.length > 0 && (
-        <ul className="plain">
+        <ul className="plain amounts">
           {sale.vouchers.map((v, i) => (
             <li key={v.code}><span>{voucherTitle(i, sale.vouchers.length)}<br /><b className="code">{voucherCode(v.code)}</b>{v.extra_prints ? <small> +{v.extra_prints} cetak</small> : null}</span><span>{v.redeemed_at ? `Dipakai ${clock(v.redeemed_at)}` : v.revoked_at ? 'Dibatalkan' : 'Belum dipakai'}</span></li>
           ))}

@@ -11,6 +11,7 @@ import {
 import { GALLERY_URL } from '../../config';
 import { generateQrDataUrl } from '../../utils/qr';
 import { Modal, ConfirmModal } from './Modal';
+import { EventFramesModal } from './EventFramesModal';
 import { IconPencil, IconPlus, IconTrash } from './AdminIcons';
 
 interface EventsManagerProps {
@@ -49,6 +50,7 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<BoothEvent | null>(null);
+  const [framesOf, setFramesOf] = useState<string | null>(null);
   // Guest queue QR (one fixed link: it serves the active event whose queue is on).
   const queueUrl = GALLERY_URL ? `${GALLERY_URL}/q` : null;
   const queueLive = events.some((event) => event.is_active && event.queue_enabled);
@@ -211,6 +213,13 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
                   </p>
                 </div>
                 <button
+                  className="shrink-0 rounded-full border border-pbx-ui-line px-3 py-1 text-xs font-medium text-pbx-ui-ink-soft transition hover:bg-pbx-ui-fill disabled:opacity-50"
+                  onClick={() => setFramesOf(event.id)}
+                  disabled={busy}
+                >
+                  Frames
+                </button>
+                <button
                   className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition disabled:opacity-50 ${
                     event.queue_enabled
                       ? 'border-pbx-ui-hi/60 bg-pbx-ui-hi/15 text-pbx-ui-hi'
@@ -277,6 +286,8 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
           )}
         </div>
       </Modal>
+
+      <EventFramesModal open={framesOf !== null} eventId={framesOf ?? undefined} onClose={() => setFramesOf(null)} />
 
       <ConfirmModal
         open={Boolean(deleting)}

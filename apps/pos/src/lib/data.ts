@@ -129,6 +129,8 @@ export const MESSAGES: Record<string, string> = {
   no_session: 'Pilih 1 sampai 30 sesi foto.',
   bad_image: 'Gambar itu tidak bisa dibaca. Coba screenshot atau foto lain.',
   too_many_uploads: 'Bukti sudah terlalu sering diganti. Hubungi Kelana lewat WhatsApp.',
+  frame_gone: 'Frame itu sudah tidak tersedia. Pilih yang lain.',
+  voucher_used: 'Voucher ini sudah dipakai, jadi frame-nya tidak bisa diganti.',
   slot_full: 'Jam itu baru saja penuh. Pilih jam lain.',
   too_many_orders: 'Masih ada beberapa pesananmu yang belum selesai. Selesaikan dulu pembayarannya.',
   invalid_credentials: 'Username, email, atau password salah.',

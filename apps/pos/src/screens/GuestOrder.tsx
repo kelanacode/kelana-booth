@@ -6,6 +6,7 @@ import { itemRows } from '../lib/items';
 import { createOrder, helpLink, loadOrder, loadPayment, loadPoEvent, sendProof, type GuestOrder, type PoEvent } from '../lib/preorder';
 import { countdown, useSecondsUntil } from '../lib/countdown';
 import { shrinkImage } from '../lib/image';
+import { FramePicker } from '../FramePicker';
 import { groupSlots } from '../lib/slotGroups';
 import { useSplashUntil } from '../lib/splash';
 import { voucherTitle, voucherQr } from '../lib/voucher';
@@ -311,6 +312,7 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
     return (
       <Shell title="Pesananmu sudah lunas" subtitle={`Sampai ketemu ${when}`} footer={again}>
         {order.vouchers.some((v) => !v.redeemed_at && !v.revoked_at) && <ArrivalCountdown at={order.slot_at} />}
+        {order.can_pick_frame && <FramePicker order={order} label={(i) => voucherTitle(i, order.vouchers.length)} onPicked={setOrder} onStale={() => void load()} />}
         <p>Voucher hanya berlaku di <b>{order.event}</b>. Tiap voucher dipakai sekali, scan di booth untuk mulai foto.</p>
         <p className="note">{order.email_sent ? `Voucher juga dikirim ke ${order.email}. Cek folder spam kalau belum ada.` : `Voucher sedang dikirim ke ${order.email}.`}</p>
         {order.vouchers.map((v, i) => <Ticket key={v.code} code={v.code} used={Boolean(v.redeemed_at)} gone={Boolean(v.revoked_at)} title={voucherTitle(i, order.vouchers.length)} extra={v.extra_prints ?? 0} />)}

@@ -20,6 +20,7 @@ interface Order {
 }
 export interface OrderMail extends Order {
   mail: 'link' | 'voucher';
+  can_pick_frame?: boolean;
   email: string;
   vouchers: { code: string; redeemed_at: string | null; revoked_at: string | null; extra_prints?: number }[];
 }
@@ -116,7 +117,7 @@ export async function sendOrderMail(env: MailEnv, origin: string, order: OrderMa
   return send(env, key, {
     to: [order.email],
     subject,
-    ...renderVoucherEmail({ ...shared, subject, name: order.name, vouchers }),
+    ...renderVoucherEmail({ ...shared, subject, name: order.name, vouchers, pickFrame: Boolean(order.can_pick_frame) }),
     attachments: vouchers.map((v) => ({ filename: `${v.cid}.gif`, content: qrGif(v.raw), content_type: 'image/gif', content_id: v.cid })),
   });
 }

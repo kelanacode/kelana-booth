@@ -12,7 +12,7 @@ import { getSelectedPhotoUrls } from '../utils/photoSlots';
 import { MAX_WORKING_EDGE, shrinkPhotoUrl, transformPhotoUrl, type PhotoTransform } from '../utils/photoTransform';
 import type { GifAdjust } from '../utils/gifAdjust';
 import { markQueueDone, markQueueStarted } from '../lib/queue';
-import { getFrameTemplate } from '../lib/frames';
+import { getFrameTemplate, listBoothFrames } from '../lib/frames';
 import { autoSelectedFrameId } from '../lib/boothSettings';
 
 export type ScreenName =
@@ -44,6 +44,8 @@ export interface SessionStore {
   voucherId: string | null;
   /** Extra copies paid for with that voucher, on top of the usual number. */
   extraPrints: number;
+  /** Frame the guest picked for this voucher before coming. */
+  voucherFrameId: string | null;
   /**
    * Prints for this session, locked when it starts (the guest taps Start /
    * redeems a voucher): the admin's planned session for this queue number or
@@ -114,7 +116,7 @@ export interface SessionStore {
   /** Session unlocked: a queued guest with a frame goes straight to shooting, else past the (skipped) tutorial. */
   _enterSession: () => void;
   /** A voucher was redeemed on the unlock screen: start the session. */
-  unlockWithVoucher: (voucherId: string, extraPrints?: number) => void;
+  unlockWithVoucher: (voucherId: string, extraPrints?: number, frameId?: string | null) => void;
   selectFrame: (frame: FrameConfig) => void;
   selectFilter: (filterId: string) => void;
   /** Replaces the frame with one carrying the guest's photo move/zoom edits. */
@@ -159,6 +161,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   paymentConfirmed: false,
   voucherId: null,
   extraPrints: 0,
+  voucherFrameId: null,
   printCopies: 1,
   queueTicketNumber: null,
   queueTicketId: null,
@@ -190,6 +193,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
       paymentConfirmed: true,
       voucherId: null,
   extraPrints: 0,
+  voucherFrameId: null,
       queueTicketNumber: null,
       queueTicketId: null,
       queueFrameId: null,
@@ -221,6 +225,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
       paymentConfirmed: false,
       voucherId: null,
   extraPrints: 0,
+  voucherFrameId: null,
       queueTicketNumber: null,
       queueTicketId: null,
       queueFrameId: null,
@@ -292,8 +297,8 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     get().requestStart();
   },
 
-  unlockWithVoucher: (voucherId, extraPrints = 0) => {
-    set({ voucherId, extraPrints, paymentConfirmed: true });
+  unlockWithVoucher: (voucherId, extraPrints = 0, voucherFrameId = null) => {
+    set({ voucherId, extraPrints, voucherFrameId, paymentConfirmed: true });
     get()._enterSession();
   },
 
@@ -361,16 +366,20 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
 
   continueAfterTutorial: () => {
     if (useBoothConfig.getState().flowMode !== 'timed') {
+      const { sessionId, voucherFrameId } = get();
       const defaultFrameId = autoSelectedFrameId();
-      if (!defaultFrameId) {
+      if (!voucherFrameId && !defaultFrameId) {
         set({ currentScreen: 'SELECT_FRAME' });
         return;
       }
-      // Auto-select: skip frame selection and shoot with the admin's default
-      // frame. If it can't be loaded (hidden, deleted, offline) the guest
+      // Skip frame selection: the guest picked a frame on the order page, or the
+      // admin's default is used for everyone (an event with one frame of its own
+      // uses that one). If it can't be loaded (hidden, deleted, offline) the guest
       // picks as usual. Only the first answer counts (double tap, reset).
-      const { sessionId } = get();
-      void getFrameTemplate(defaultFrameId)
+      const load = voucherFrameId
+        ? getFrameTemplate(voucherFrameId, true)
+        : listBoothFrames().then((frames) => frames.find((f) => f.id === defaultFrameId) ?? (frames.length === 1 ? frames[0] : null));
+      void load
         .catch(() => null)
         .then((frame) => {
           if (get().sessionId !== sessionId || get().currentScreen !== 'TUTORIAL') return;

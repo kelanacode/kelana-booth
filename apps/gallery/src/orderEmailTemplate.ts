@@ -120,13 +120,14 @@ const ticket = (v: EmailVoucher, title: string) =>
     </table>`);
 
 /** "Your pre-order is paid", with the booth vouchers. */
-export function renderVoucherEmail(input: Base & { name: string; vouchers: EmailVoucher[] }): { html: string; text: string } {
+export function renderVoucherEmail(input: Base & { name: string; vouchers: EmailVoucher[]; /** The event has frames to choose from. */ pickFrame?: boolean }): { html: string; text: string } {
   const count = input.vouchers.length;
   return {
     html: page(
       input,
       { title: 'Pesananmu sudah lunas', subtitle: `Sampai ketemu ${input.when}`, preheader: 'Scan vouchernya di booth untuk mulai foto.' },
       paragraph(`Halo ${escapeHtml(input.name)}, ini voucher fotomu. Tiap voucher dipakai sekali dan hanya berlaku di <b>${escapeHtml(input.event)}</b>.`) +
+        (input.pickFrame ? section(`<div style="${font(16, INK)}line-height:1.5;"><b>Pilih frame fotomu dulu, yuk.</b> Di booth kamu tinggal foto.</div>`, '0 20px 12px 20px') + button(count > 1 ? 'Pilih frame tiap sesi' : 'Pilih frame', input.link) : '') +
         input.vouchers.map((v, i) => ticket(v, voucherTitle(i, count))).join('') +
         section(`<div style="${font(18, INK, 800)}">Rincian pesanan</div>`, '10px 20px 10px 20px') +
         orderCard(input, 'Total lunas') +
@@ -136,6 +137,7 @@ export function renderVoucherEmail(input: Base & { name: string; vouchers: Email
     text: plain(
       `Halo ${input.name}, pesananmu sudah lunas.`,
       '',
+      input.pickFrame ? [`Pilih frame fotomu sebelum datang: ${input.link}`, ''] : [],
       plainOrder(input, 'Total lunas'),
       '',
       plainFacts(facts(input)),
