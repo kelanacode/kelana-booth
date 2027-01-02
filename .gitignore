@@ -6,6 +6,7 @@ jspm_packages/
 # Build outputs
 dist/
 dist-electron/
+dist-worker/
 dist-renderer/
 build/
 out/

@@ -1,11 +1,12 @@
-# Kelana POS: a static app on Cloudflare. Deploy with `corepack pnpm --filter pos run deploy`.
+# Kelana POS. Deploy with `corepack pnpm --filter pos run deploy`.
 name = "kelana-pos"
+main = "dist-worker/index.mjs"
 compatibility_date = "2025-05-01"
+no_bundle = true
+find_additional_modules = true
+base_dir = "dist-worker"
 workers_dev = false
+rules = [{ type = "Data", globs = ["**/*.bin"] }]
 routes = [
   { pattern = "pos.ruangkelana.com", custom_domain = true }
 ]
-
-[assets]
-directory = "./dist"
-not_found_handling = "single-page-application"
