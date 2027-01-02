@@ -18,6 +18,8 @@ export const localPhone = (phone: string) => (phone.startsWith('62') ? `0${phone
 // Pre-orders are for a place, so their times never follow the phone's own time zone.
 const WIB = 'Asia/Jakarta';
 export const wibClock = (iso: string) => new Date(iso).toLocaleTimeString('id-ID', { timeZone: WIB, hour: '2-digit', minute: '2-digit' });
+/** "13.00–15.00", or only the start when the end is not known. */
+export const wibRange = (from: string, until: string | null) => wibClock(from) + (until ? `–${wibClock(until)}` : '');
 export const wibDay = (iso: string, style: 'short' | 'long' = 'long') =>
   new Date(iso).toLocaleDateString('id-ID', { timeZone: WIB, weekday: style, day: 'numeric', month: style });
 /** yyyy-mm-dd in WIB, to compare days. */

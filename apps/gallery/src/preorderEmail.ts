@@ -12,6 +12,8 @@ interface Order {
   name: string;
   event: string;
   slot_at: string;
+  slot_end?: string | null;
+  slot_name?: string;
   expires_at: string;
   total: number;
   items: { name: string; qty: number; price: number; category?: string; prints?: number[] | null }[];
@@ -77,7 +79,7 @@ const details = (order: Order, origin: string) => {
   const at = new Date(order.slot_at);
   return {
     event: order.event,
-    when: `${at.toLocaleDateString('id-ID', { ...WIB, weekday: 'long', day: 'numeric', month: 'long' })}, ${clock(at)}`,
+    when: `${order.slot_name ? `${oneLine(order.slot_name)}, ` : ''}${at.toLocaleDateString('id-ID', { ...WIB, weekday: 'long', day: 'numeric', month: 'long' })}, ${clock(at)}${order.slot_end ? `–${clock(new Date(order.slot_end))}` : ''}`,
     items: itemRows(order.items),
     total: rupiah(order.total),
     orderCode: order.code,

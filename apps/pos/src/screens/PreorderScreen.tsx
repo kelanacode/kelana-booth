@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { messageOf, type PosEvent } from '../lib/data';
-import { dayAndClock, localPhone, rupiah, voucherCode, wibClock, wibDate, wibDay } from '../lib/format';
+import { dayAndClock, localPhone, rupiah, voucherCode, wibClock, wibDate, wibDay, wibRange } from '../lib/format';
 import { itemRows, itemsLine } from '../lib/items';
 import { voucherTitle } from '../lib/voucher';
-import { confirmOrder, guestChat, loadOrders, loadPoSettings, loadProof, rejectOrder, savePoSettings, type OrderStatus, type PoSettings, type StaffOrder } from '../lib/preorder';
+import { confirmOrder, guestChat, loadOrders, loadPoSettings, loadProof, rejectOrder, savePoSettings, type OrderStatus, type PoSettings, type PoTime, type StaffOrder } from '../lib/preorder';
 import { Dialog, Problem } from '../ui';
 
 type Filter = 'check' | 'today' | 'tomorrow' | 'all';
@@ -76,8 +76,8 @@ export const PreorderScreen = ({ event, openOrder, eventSelect, admin, paymentRe
             {shown.map((o) => (
               <li key={o.id}>
                 <button className={o.id === openId ? 'picked' : ''} onClick={() => setOpenId(o.id)}>
-                  <time>{wibClock(o.slot_at)}{(filter === 'all' || filter === 'check') && <small>{wibDay(o.slot_at, 'short')}</small>}</time>
-                  <span className="grow">{o.name}<small>{itemsLine(o.items)}</small></span>
+                  <time>{wibClock(o.slot_at)}{o.slot_end && <small>s.d. {wibClock(o.slot_end)}</small>}{(filter === 'all' || filter === 'check') && <small>{wibDay(o.slot_at, 'short')}</small>}</time>
+                  <span className="grow">{o.name}<small>{o.slot_name && `${o.slot_name} · `}{itemsLine(o.items)}</small></span>
                   <span className={`po-status ${o.status}`}>{o.status === 'claimed' ? `Cek ${rupiah(o.total)}` : o.status === 'paid' && o.sale?.vouchers.every((v) => v.redeemed_at) ? 'Selesai' : STATUS[o.status]}</span>
                 </button>
               </li>
@@ -137,7 +137,7 @@ const Detail = ({ order: o, eventName, onClose, onChanged }: { order: StaffOrder
       <div><h2>{o.name}</h2><p className="muted">{localPhone(o.phone)}</p></div>
       <ul className="plain">
         <li><span>Event</span><b>{eventName}</b></li>
-        <li><span>Datang</span><b>{wibDay(o.slot_at, 'short')}, {wibClock(o.slot_at)}</b></li>
+        <li><span>Datang</span><b>{o.slot_name && `${o.slot_name}, `}{wibDay(o.slot_at, 'short')}, {wibRange(o.slot_at, o.slot_end)}</b></li>
         {itemRows(o.items).map((i, n) => <li key={n} className={i.addon ? 'sub' : ''}><span>{i.text}</span><b>{rupiah(i.total)}</b></li>)}
         <li><span>Nomor pesanan</span><b>{o.code}</b></li>
         <li><span>Email</span><b>{o.email}</b></li>
@@ -187,22 +187,48 @@ const LinkDialog = ({ event, url, onClose }: { event: PosEvent; url: string; onC
   );
 };
 
+/** A time as long as the last one, right after it. */
+const nextTime = (last: PoTime): PoTime => {
+  const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const end = minutes(last.end) + minutes(last.end) - minutes(last.start);
+  const fits = last.start && last.end > last.start && end < 24 * 60;
+  return { name: '', start: fits ? last.end : '', end: fits ? `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}` : '', max: last.max };
+};
+/** What is wrong with the times (sorted by start), or ''. */
+const timesProblem = (times: PoTime[], open: boolean) => {
+  if (open && !times.length) return 'Tambahkan minimal satu jam.';
+  for (const [i, t] of times.entries()) {
+    if (!t.start || !t.end) return 'Isi jam mulai dan jam selesai di semua baris.';
+    const name = `${t.start}–${t.end}`.replaceAll(':', '.');
+    if (t.end <= t.start) return `Jam ${name}: jam selesai harus setelah jam mulai.`;
+    if (!(t.max >= 1)) return `Jam ${name}: isi kuotanya, minimal 1.`;
+    if (i && t.start < times[i - 1].end) return `Jam ${name} bertabrakan dengan jam sebelumnya.`;
+  }
+  return '';
+};
+
 const SetupDialog = ({ event, setup, onClose, onSaved }: { event: PosEvent; setup: Setup; onClose: () => void; onSaved: () => Promise<void> }) => {
   const today = wibDate(new Date());
   const [s, setS] = useState<PoSettings>(() => setup.settings ?? {
-    is_open: true, starts_on: setup.starts_on ?? today, ends_on: setup.ends_on ?? setup.starts_on ?? today, opens_at: '10:00', closes_at: '20:00', slot_minutes: 30, slot_capacity: 4,
+    is_open: true, starts_on: setup.starts_on ?? today, ends_on: setup.ends_on ?? setup.starts_on ?? today, slots: [{ name: '', start: '10:00', end: '12:00', max: 10 }],
   });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (part: Partial<PoSettings>) => setS((old) => ({ ...old, ...part }));
+  const setTime = (index: number, part: Partial<PoTime>) => set({ slots: s.slots.map((t, i) => (i === index ? { ...t, ...part } : t)) });
+  const addTime = () => {
+    const last = s.slots.at(-1);
+    set({ slots: [...s.slots, last ? nextTime(last) : { name: '', start: '10:00', end: '12:00', max: 10 }] });
+  };
   const save = async () => {
+    const slots = s.slots.map((t) => ({ ...t, name: t.name.trim() })).sort((a, b) => a.start.localeCompare(b.start));
     if (!s.starts_on || !s.ends_on || s.ends_on < s.starts_on) return setError('Tanggal selesai harus sama atau setelah tanggal mulai.');
     if (Date.parse(s.ends_on) - Date.parse(s.starts_on) > 31 * 86_400_000) return setError('PO paling lama 31 hari.');
-    if (!s.opens_at || !s.closes_at || s.closes_at <= s.opens_at) return setError('Jam tutup harus setelah jam buka.');
-    if (!(s.slot_capacity >= 1 && s.slot_capacity <= 100)) return setError('Jumlah sesi per jam harus 1 sampai 100.');
+    const problem = timesProblem(slots, s.is_open);
+    if (problem) return setError(problem);
     setBusy(true);
     try {
-      await savePoSettings(event.id, s);
+      await savePoSettings(event.id, { ...s, slots });
       await onSaved();
     } catch (e) {
       setError(messageOf(e));
@@ -216,11 +242,24 @@ const SetupDialog = ({ event, setup, onClose, onSaved }: { event: PosEvent; setu
         <div className="two">
           <label className="field">Dari tanggal<input type="date" value={s.starts_on} onChange={(e) => set({ starts_on: e.target.value })} /></label>
           <label className="field">Sampai tanggal<input type="date" value={s.ends_on} onChange={(e) => set({ ends_on: e.target.value })} /></label>
-          <label className="field">Buka jam<input type="time" value={s.opens_at.slice(0, 5)} onChange={(e) => set({ opens_at: e.target.value })} /></label>
-          <label className="field">Tutup jam<input type="time" value={s.closes_at.slice(0, 5)} onChange={(e) => set({ closes_at: e.target.value })} /></label>
-          <label className="field">Jarak antar jam<select value={s.slot_minutes} onChange={(e) => set({ slot_minutes: Number(e.target.value) })}>{[...new Set([10, 15, 20, 30, 60, s.slot_minutes])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} menit</option>)}</select></label>
-          <label className="field">Sesi tiap jam datang<input inputMode="numeric" value={s.slot_capacity || ''} onChange={(e) => set({ slot_capacity: Number(e.target.value.replace(/\D/g, '').slice(0, 3)) })} /></label>
         </div>
+        <fieldset className="times">
+          <legend>Jam yang bisa dipesan</legend>
+          <p className="muted">Berlaku untuk setiap tanggal di atas. Kuota adalah jumlah sesi foto yang bisa dipesan di jam itu.</p>
+          {s.slots.map((t, i) => (
+            <div className="time-row" key={i}>
+              <input className="wide" aria-label={`Nama, jam ke-${i + 1}`} placeholder="Nama, misalnya Sesi Pagi" maxLength={30} value={t.name} onChange={(e) => setTime(i, { name: e.target.value })} />
+              <label>Mulai<input type="time" aria-label={`Mulai, jam ke-${i + 1}`} value={t.start} onChange={(e) => setTime(i, { start: e.target.value })} /></label>
+              <label>Selesai<input type="time" aria-label={`Selesai, jam ke-${i + 1}`} value={t.end} onChange={(e) => setTime(i, { end: e.target.value })} /></label>
+              <label>Kuota<input inputMode="numeric" aria-label={`Kuota, jam ke-${i + 1}`} value={t.max || ''} onChange={(e) => setTime(i, { max: Number(e.target.value.replace(/\D/g, '').slice(0, 3)) })} /></label>
+              <button type="button" aria-label={`Hapus jam ke-${i + 1}`} onClick={() => set({ slots: s.slots.filter((_, n) => n !== i) })}>Hapus</button>
+            </div>
+          ))}
+          <div className="row-between">
+            <button type="button" className="btn soft" onClick={addTime}>Tambah jam</button>
+            {s.slots.length > 3 && <button type="button" className="btn soft" onClick={() => set({ slots: [] })}>Kosongkan semua</button>}
+          </div>
+        </fieldset>
         <Problem>{error}</Problem>
         <button className="btn primary tall" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan'}</button>
       </form>

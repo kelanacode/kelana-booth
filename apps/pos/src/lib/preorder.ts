@@ -1,5 +1,5 @@
 import { supabase, unwrap, fail, type Category } from './data';
-import { voucherCode, wibClock, wibDay } from './format';
+import { voucherCode, wibDay, wibRange } from './format';
 
 export type OrderStatus = 'unpaid' | 'claimed' | 'paid' | 'rejected' | 'expired' | 'cancelled';
 export interface OrderItem {
@@ -22,6 +22,8 @@ export interface GuestOrder {
   code: string;
   name: string;
   slot_at: string;
+  slot_end: string | null;
+  slot_name: string;
   items: OrderItem[];
   total: number;
   email: string;
@@ -34,6 +36,10 @@ export interface GuestOrder {
 }
 export interface Slot {
   at: string;
+  until: string;
+  /** Such as "Sesi Pagi", or ''. */
+  name: string;
+  /** Photo sessions still free. */
   left: number;
 }
 export interface PoEvent {
@@ -92,6 +98,8 @@ export interface StaffOrder {
   email: string;
   email_sent_at: string | null;
   slot_at: string;
+  slot_end: string | null;
+  slot_name: string;
   sessions: number;
   items: OrderItem[];
   total: number;
@@ -107,7 +115,7 @@ export const loadOrders = async (eventId: string): Promise<StaffOrder[]> => {
     const rows = unwrap(
       await supabase
         .from('pos_orders')
-        .select('id,code,name,phone,email,email_sent_at,slot_at,sessions,items,total,status,expires_at,claimed_at,decided_by,sale:pos_sales(voided_at,vouchers(code,redeemed_at,revoked_at,session_no,extra_prints))')
+        .select('id,code,name,phone,email,email_sent_at,slot_at,slot_end,slot_name,sessions,items,total,status,expires_at,claimed_at,decided_by,sale:pos_sales(voided_at,vouchers(code,redeemed_at,revoked_at,session_no,extra_prints))')
         .eq('event_id', eventId)
         .order('slot_at')
         .order('id')
@@ -127,15 +135,19 @@ export interface PoSettings {
   is_open: boolean;
   starts_on: string;
   ends_on: string;
-  opens_at: string;
-  closes_at: string;
-  slot_minutes: number;
-  slot_capacity: number;
+  /** The times of each day, with the most photo sessions in each. */
+  slots: PoTime[];
+}
+export interface PoTime {
+  name: string;
+  start: string;
+  end: string;
+  max: number;
 }
 /** The event's pre-order set-up, and the address of its public page. */
 export const loadPoSettings = async (eventId: string) => {
   const [settings, event] = await Promise.all([
-    supabase.from('pos_po_settings').select('is_open,starts_on,ends_on,opens_at,closes_at,slot_minutes,slot_capacity').eq('event_id', eventId).maybeSingle(),
+    supabase.from('pos_po_settings').select('is_open,starts_on,ends_on,slots').eq('event_id', eventId).maybeSingle(),
     supabase.from('events').select('slug,starts_on,ends_on').eq('id', eventId).single(),
   ]);
   if (settings.error) fail(settings.error, settings.status);
@@ -150,7 +162,7 @@ export const savePoSettings = async (eventId: string, settings: PoSettings) => {
 /** Opens a chat with Kelana about this order. */
 export const helpLink = (whatsapp: string, o: GuestOrder, total: string) =>
   `https://wa.me/${whatsapp}?text=${encodeURIComponent(
-    `Halo Kelana, saya mau tanya soal PO saya.\nNomor pesanan: ${o.code}\nNama: ${o.name}\nEvent: ${o.event}\nJam: ${wibDay(o.slot_at)}, ${wibClock(o.slot_at)}\nTotal: ${total}\nLink pesanan: ${window.location.origin}/pesanan/${o.id}`,
+    `Halo Kelana, saya mau tanya soal PO saya.\nNomor pesanan: ${o.code}\nNama: ${o.name}\nEvent: ${o.event}\nJam: ${o.slot_name && `${o.slot_name}, `}${wibDay(o.slot_at)}, ${wibRange(o.slot_at, o.slot_end)}\nTotal: ${total}\nLink pesanan: ${window.location.origin}/pesanan/${o.id}`,
   )}`;
 /** Opens the guest's chat, with their vouchers once the order is paid. */
 export const guestChat = (o: StaffOrder, eventName: string) => {

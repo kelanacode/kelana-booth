@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { cartLines, SessionAddons, setQty as withQty, Stepper, toItems, type Cart } from '../addons';
 import { messageOf, PosError } from '../lib/data';
-import { rupiah, voucherCode, wibClock, wibDate, wibDay } from '../lib/format';
+import { rupiah, voucherCode, wibClock, wibDate, wibDay, wibRange } from '../lib/format';
 import { itemRows } from '../lib/items';
 import { createOrder, helpLink, loadOrder, loadPayment, loadPoEvent, sendProof, type GuestOrder, type PoEvent } from '../lib/preorder';
 import { countdown, useSecondsUntil } from '../lib/countdown';
@@ -136,7 +136,7 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
             <div className="slots">
               {slotsOf(shownDay).map((s) => (
                 <button type="button" key={s.at} aria-pressed={chosen?.at === s.at} disabled={s.left < Math.max(1, sessions)} onClick={() => { setSlot(s.at); setError(''); }}>
-                  {wibClock(s.at)}<small>{s.left ? `sisa ${s.left}` : 'penuh'}</small>
+                  {s.name && <em>{s.name}</em>}{wibRange(s.at, s.until)}<small>{s.left ? `sisa ${s.left} sesi` : 'penuh'}</small>
                 </button>
               ))}
             </div>
@@ -202,7 +202,7 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
   if (order === undefined) return <Retry error={error} onRetry={() => void load()} />;
   if (order === null) return <Shell title="Pesanan tidak ditemukan" subtitle="Cek lagi link-nya, atau hubungi Kelana." />;
 
-  const when = `${wibDay(order.slot_at)} jam ${wibClock(order.slot_at)}`;
+  const when = `${order.slot_name && `${order.slot_name}, `}${wibDay(order.slot_at)} jam ${wibRange(order.slot_at, order.slot_end)}`;
   const send = async (file?: File) => {
     if (!file) return;
     setBusy(true);
@@ -242,7 +242,7 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
 
   if (status === 'unpaid') {
     return (
-      <Shell title="Bayar pakai QRIS" subtitle={`Jam ${wibClock(order.slot_at)} disimpan untukmu sampai ${wibClock(order.expires_at)}`}
+      <Shell title="Bayar pakai QRIS" subtitle={`Jam ${wibRange(order.slot_at, order.slot_end)} disimpan untukmu sampai ${wibClock(order.expires_at)}`}
         footer={<><PayCountdown until={order.expires_at} onEnd={load} /><Problem>{error}</Problem>{upload('Upload bukti bayar')}</>}>
         <div className="card">
           <p><span className="muted">Nominal yang harus dibayar</span><strong className="guest-amount">{rupiah(order.total)}</strong></p>
@@ -282,7 +282,7 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
   }
   if (status === 'expired') {
     return (
-      <Shell title="Waktu bayar habis" subtitle={`Jam ${wibClock(order.slot_at)} dibuka lagi untuk orang lain`} footer={<><Problem>{error}</Problem>{error && chat('Hubungi lewat WhatsApp', true)}<button className="btn primary tall" onClick={() => go(`/po/${order.event_key}`)}>Pesan lagi</button>{upload('Sudah terlanjur bayar? Upload bukti', false)}</>}>
+      <Shell title="Waktu bayar habis" subtitle={`Jam ${wibRange(order.slot_at, order.slot_end)} dibuka lagi untuk orang lain`} footer={<><Problem>{error}</Problem>{error && chat('Hubungi lewat WhatsApp', true)}<button className="btn primary tall" onClick={() => go(`/po/${order.event_key}`)}>Pesan lagi</button>{upload('Sudah terlanjur bayar? Upload bukti', false)}</>}>
         {summary}
       </Shell>
     );
