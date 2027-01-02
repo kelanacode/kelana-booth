@@ -33,6 +33,8 @@ export interface Sale {
   void_reason: string | null;
   pos_sale_items: SaleItem[];
   vouchers: SaleVoucher[];
+  /** The pre-order this sale came from; null for a guest who bought at the counter. */
+  pos_orders: { code: string } | null;
 }
 export interface Drawer {
   float: number;
@@ -58,7 +60,7 @@ const unwrap = <T>({ data, error }: { data: T; error: { message: string } | null
 };
 
 const COLUMNS =
-  '*,pos_sale_items(product_id,name,category,price,qty,line),vouchers(code,redeemed_at,revoked_at,session_no,extra_prints)';
+  '*,pos_sale_items(product_id,name,category,price,qty,line),vouchers(code,redeemed_at,revoked_at,session_no,extra_prints),pos_orders(code)';
 const PAGE = 500;
 
 /** Newest first. `since` null = the whole event. */

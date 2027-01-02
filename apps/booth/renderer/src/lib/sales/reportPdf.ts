@@ -3,8 +3,8 @@ import autoTable, { type CellDef, type Styles, type UserOptions } from 'jspdf-au
 import boldUrl from './jakarta-bold.ttf?url';
 import mediumUrl from './jakarta-medium.ttf?url';
 import { METHOD_LABEL } from './data';
-import { clock, dayAndClock, digits, rupiah, voucherCode } from './format';
-import { C, fileName, itemsText, LOGO_RATIO, logoPicture, productLabel, summarize, voucherFor, type ReportInput } from './report';
+import { clock, dayAndClock, digits, rupiah } from './format';
+import { C, fileName, itemsText, LOGO_RATIO, logoPicture, originOf, productLabel, summarize, type ReportInput } from './report';
 
 // A4 in millimetres.
 const W = 210;
@@ -20,7 +20,11 @@ const dataUrl = (blob: Blob) =>
     reader.onerror = () => fail(reader.error);
     reader.readAsDataURL(blob);
   });
-const load = async (url: string) => dataUrl(await (await fetch(url)).blob());
+const load = async (url: string) => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(url);
+  return dataUrl(await response.blob());
+};
 
 export const buildPdf = async (input: ReportInput): Promise<jsPDF> => {
   const { eventName, period, sales: all, closings, drawer } = input;
@@ -116,6 +120,13 @@ export const buildPdf = async (input: ReportInput): Promise<jsPDF> => {
   };
   const right = (content: string, styles: Partial<Styles> = {}): CellDef => ({ content, styles: { halign: 'right', ...styles } });
 
+  if (s.sales.length) {
+    section('Walk-in dan PO', {
+      head: [['Asal', right('Transaksi'), right('Sesi foto'), right('Omzet')]],
+      body: s.origins.map((o) => [{ content: o.name, styles: { fontStyle: 'bold' } }, right(digits(o.count)), right(digits(o.sessions)), right(`${rupiah(o.total)}${share(o.total)}`)]),
+      columnStyles: { 1: { cellWidth: 32 }, 2: { cellWidth: 32 }, 3: { cellWidth: 48 } },
+    });
+  }
   if (s.products.length) {
     const most = Math.max(...s.products.map((p) => p.qty));
     section('Produk terjual', {
@@ -134,35 +145,20 @@ export const buildPdf = async (input: ReportInput): Promise<jsPDF> => {
   const rows = [...all].reverse();
   if (rows.length) {
     section('Transaksi', {
-      head: [['Waktu', 'Isi', 'Bayar', 'Kasir', right('Total')]],
+      head: [['Waktu', 'Asal', 'Isi', 'Bayar', 'Kasir', right('Total')]],
       body: rows.map((r) => {
         const gone: Partial<Styles> = r.voided_at ? { textColor: C.danger } : {};
         return [
           dayAndClock(r.created_at),
+          { content: originOf(r), styles: r.pos_orders ? { fontStyle: 'bold', textColor: C.blue } : {} },
           { content: itemsText(r) + (r.voided_at ? `\nDibatalkan: ${r.void_reason}` : ''), styles: gone },
           METHOD_LABEL[r.method],
           r.cashier_name,
           right(r.voided_at ? 'Batal' : rupiah(r.total), { fontStyle: 'bold', ...gone }),
         ];
       }),
-      foot: [[{ content: voided ? 'Total, tanpa yang dibatalkan' : 'Total', colSpan: 4 }, right(rupiah(s.total))]],
-      columnStyles: { 0: { cellWidth: 29 }, 2: { cellWidth: 17 }, 3: { cellWidth: 32 }, 4: { cellWidth: 30 } },
-    });
-  }
-  const vouchers = rows.flatMap((r) => r.vouchers.map((v) => ({ ...v, made: r.created_at })));
-  if (vouchers.length) {
-    section('Voucher booth', {
-      head: [['Kode', 'Berlaku untuk', 'Dibuat', 'Status']],
-      body: vouchers.map((v) => [
-        { content: voucherCode(v.code), styles: { fontStyle: 'bold' } },
-        voucherFor(v),
-        dayAndClock(v.made),
-        v.redeemed_at
-          ? { content: `Dipakai ${dayAndClock(v.redeemed_at)}`, styles: { textColor: C.blue, fontStyle: 'bold' } }
-          : v.revoked_at
-            ? { content: 'Dibatalkan', styles: { textColor: C.danger } }
-            : { content: 'Belum dipakai', styles: { textColor: C.muted } },
-      ]),
+      foot: [[{ content: voided ? 'Total, tanpa yang dibatalkan' : 'Total', colSpan: 5 }, right(rupiah(s.total))]],
+      columnStyles: { 0: { cellWidth: 27 }, 1: { cellWidth: 18 }, 3: { cellWidth: 16 }, 4: { cellWidth: 30 }, 5: { cellWidth: 28 } },
     });
   }
   const closed = closings.filter((c) => c.kind === 'tutup');

@@ -3,10 +3,12 @@ import { itemsLine } from './items';
 
 /** Tells several vouchers of one purchase apart, in the words of the cart. */
 export const voucherTitle = (index: number, count: number) => (count > 1 ? `Voucher sesi ke-${index + 1}` : 'Voucher sesi foto');
-export const voucherFor = (v: { extra_prints?: number }) => `1 sesi foto${v.extra_prints ? ` + ${v.extra_prints} cetak ekstra` : ''}`;
 
 export const itemsText = (sale: Sale) =>
   itemsLine(sale.pos_sale_items);
+
+/** How a guest bought: ahead through the order page, or at the counter. */
+export const originOf = (sale: Sale) => (sale.pos_orders ? 'PO' : 'Walk-in');
 
 const ORDER: Category[] = ['sesi', 'cetak', 'merch'];
 export const productLabel = (p: { name: string; category: Category }) => (p.category === 'cetak' ? `+ ${p.name}` : p.name);
@@ -24,8 +26,14 @@ export const summarize = (all: Sale[]) => {
     row.total += item.qty * item.price;
     byName.set(key, row);
   }
+  const origins = (['Walk-in', 'PO'] as const).map((name) => {
+    const rows = sales.filter((s) => originOf(s) === name);
+    const sessions = rows.flatMap((s) => s.pos_sale_items).filter((i) => i.category === 'sesi').reduce((n, i) => n + i.qty, 0);
+    return { name, count: rows.length, sessions, total: sum(rows) };
+  });
   return {
     sales,
+    origins,
     total,
     cash,
     qris: total - cash,

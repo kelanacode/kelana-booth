@@ -8,11 +8,19 @@ import { clock, dayAndClock, rupiah, voucherCode } from '../../lib/sales/format'
 import { itemRows } from '../../lib/sales/items';
 import { printReceipt } from '../../lib/sales/receipt';
 import { sendVouchers } from '../../lib/sales/vouchers';
-import { itemsText, productLabel, summarize, voucherTitle } from '../../lib/sales/report';
+import { itemsText, originOf, productLabel, summarize, voucherTitle } from '../../lib/sales/report';
 
 type Period = 'today' | 'all';
 const startOf = (period: Period) => (period === 'today' ? new Date(new Date().setHours(0, 0, 0, 0)) : null);
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : 'Ada yang gagal. Coba lagi sebentar lagi.');
+
+// Loaded with the screen: an update of the site removes the files of the version
+// that is open, so fetching them only at the click would fail after one.
+const writers = () =>
+  Promise.all([import('../../lib/sales/reportPdf'), import('../../lib/sales/reportExcel')]).then(([pdf, excel]) => ({
+    pdf: pdf.downloadPdf,
+    excel: excel.downloadExcel,
+  }));
 
 const CARD = 'rounded-2xl bg-pbx-ui-raised p-5 md:p-6';
 const TITLE = 'text-lg font-bold text-pbx-ui-hi';
@@ -46,6 +54,7 @@ export const AdminReportScreen: React.FC = () => {
     }
   }, []);
   useEffect(() => void loadEvents(), [loadEvents]);
+  useEffect(() => void writers().catch(() => undefined), []);
 
   const refresh = useCallback(async () => {
     if (!eventId) return;
@@ -80,10 +89,7 @@ export const AdminReportScreen: React.FC = () => {
     setMaking(format);
     try {
       const since = startOf(period);
-      const save =
-        format === 'excel'
-          ? (await import('../../lib/sales/reportExcel')).downloadExcel
-          : (await import('../../lib/sales/reportPdf')).downloadPdf;
+      const save = (await writers())[format];
       await save({
         eventName: event.name,
         period: since ? `Hari ini, ${since.toLocaleDateString('id-ID', { dateStyle: 'long' })}` : 'Seluruh event',
@@ -91,8 +97,9 @@ export const AdminReportScreen: React.FC = () => {
         closings: loaded.closings,
         drawer: loaded.drawer.expected,
       });
-    } catch {
-      setSnackbar({ message: 'Laporan gagal dibuat. Coba lagi.', variant: 'error' });
+    } catch (e) {
+      console.error('Report failed', e);
+      setSnackbar({ message: 'Laporan gagal dibuat. Refresh halaman ini, lalu coba lagi.', variant: 'error' });
     } finally {
       setMaking(null);
     }
@@ -183,6 +190,21 @@ export const AdminReportScreen: React.FC = () => {
           </section>
 
           <section className={CARD}>
+            <h2 className={TITLE}>Walk-in dan PO</h2>
+            <ul className="mt-2 divide-y divide-pbx-ui-line text-sm">
+              {s.origins.map((o) => (
+                <li key={o.name} className="flex items-baseline justify-between gap-4 py-3">
+                  <span className="font-semibold text-pbx-ui-ink">
+                    {o.name}
+                    <span className="block font-normal text-pbx-ui-ink-muted">{loaded ? `${o.count} transaksi, ${o.sessions} sesi foto` : 'Memuat…'}</span>
+                  </span>
+                  <b className="shrink-0 tabular-nums">{money(o.total)}</b>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className={CARD}>
             <h2 className={TITLE}>Produk terjual</h2>
             {s.products.length === 0 && <p className="mt-3 text-sm text-pbx-ui-ink-muted">{loaded ? 'Belum ada penjualan.' : 'Memuat…'}</p>}
             <ul className="mt-3 space-y-3">
@@ -243,6 +265,7 @@ export const AdminReportScreen: React.FC = () => {
                   onClick={() => setOpenId(sale.id)}
                   className="-mx-2 flex min-h-[60px] w-[calc(100%+1rem)] items-baseline gap-3 rounded-lg px-2 py-3 text-left text-sm hover:bg-pbx-ui-fill"
                 >
+                  <Origin sale={sale} />
                   <span className="min-w-0 flex-1">
                     <span className={`block break-words font-medium ${sale.voided_at ? 'text-pbx-ui-ink-muted line-through' : 'text-pbx-ui-ink'}`}>
                       {itemsText(sale)}
@@ -280,6 +303,12 @@ export const AdminReportScreen: React.FC = () => {
   );
 };
 
+const Origin: React.FC<{ sale: Sale }> = ({ sale }) => (
+  <span className={`w-16 shrink-0 rounded-md py-0.5 text-center text-xs font-bold ${sale.pos_orders ? 'bg-pbx-ui-hi text-pbx-ui-hi-fg' : 'bg-pbx-ui-fill text-pbx-ui-ink'}`}>
+    {originOf(sale)}
+  </span>
+);
+
 const SaleDetail: React.FC<{ sale: Sale; eventName: string; onVoided: () => Promise<void> }> = ({ sale, eventName, onVoided }) => {
   const [voiding, setVoiding] = useState(false);
   const [reason, setReason] = useState('');
@@ -291,6 +320,7 @@ const SaleDetail: React.FC<{ sale: Sale; eventName: string; onVoided: () => Prom
     <div className="space-y-4 text-sm text-pbx-ui-ink">
       <p className="text-pbx-ui-ink-muted">
         {dayAndClock(sale.created_at)}, {METHOD_LABEL[sale.method]}, {sale.cashier_name}
+        <span className="block">{sale.pos_orders ? `PO, nomor pesanan ${sale.pos_orders.code}` : 'Walk-in'}</span>
       </p>
       {sale.voided_at && (
         <p className="rounded-xl bg-pbx-ui-danger/10 px-4 py-3 font-medium text-pbx-ui-danger">

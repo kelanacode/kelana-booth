@@ -1,7 +1,7 @@
 import writeExcel from 'write-excel-file/browser';
 import { METHOD_LABEL } from './data';
-import { clock, day, dayAndClock, voucherCode } from './format';
-import { C, fileName, itemsText, LOGO_RATIO, logoPicture, productLabel, summarize, voucherFor, type ReportInput } from './report';
+import { clock, day, dayAndClock } from './format';
+import { C, fileName, itemsText, LOGO_RATIO, logoPicture, originOf, productLabel, summarize, type ReportInput } from './report';
 
 type Value = string | number | null;
 const MONEY = '"Rp"#,##0;[Red]-"Rp"#,##0;"Rp"0';
@@ -79,6 +79,8 @@ export const buildExcel = async (input: ReportInput) => {
       line('Tunai', s.cash, true),
       line('QRIS', s.qris, true),
       line('Uang di laci sekarang', drawer, true),
+      heading('Walk-in dan PO'),
+      ...s.origins.flatMap((o) => [line(`Omzet ${o.name}`, o.total, true), line(`Transaksi ${o.name}`, o.count), line(`Sesi foto ${o.name}`, o.sessions)]),
       heading('Transaksi dan voucher'),
       line('Transaksi', s.sales.length),
       line('Transaksi dibatalkan', all.length - s.sales.length),
@@ -91,17 +93,10 @@ export const buildExcel = async (input: ReportInput) => {
     { name: 'Produk', head: ['Produk', 'Terjual', 'Omzet'], money: [2], body: s.products.map((p) => [productLabel(p), p.qty, p.total]) },
     {
       name: 'Transaksi',
-      head: ['Tanggal', 'Jam', 'Isi', 'Bayar', 'Total', 'Kasir', 'Status'],
-      money: [4],
-      body: rows.map((r) => [day(r.created_at), clock(r.created_at), itemsText(r), METHOD_LABEL[r.method], r.total, r.cashier_name, r.voided_at ? `Batal: ${r.void_reason}` : 'Lunas']),
-      color: (row) => (row[6] === 'Lunas' ? undefined : C.danger),
-    },
-    {
-      name: 'Voucher',
-      head: ['Kode', 'Berlaku untuk', 'Dibuat', 'Status'],
-      money: [],
-      body: rows.flatMap((r) => r.vouchers.map((v) => [voucherCode(v.code), voucherFor(v), dayAndClock(r.created_at), v.redeemed_at ? `Dipakai ${dayAndClock(v.redeemed_at)}` : v.revoked_at ? 'Dibatalkan' : 'Belum dipakai'])),
-      color: (row) => (row[3] === 'Dibatalkan' ? C.danger : undefined),
+      head: ['Tanggal', 'Jam', 'Asal', 'Isi', 'Bayar', 'Total', 'Kasir', 'Status'],
+      money: [5],
+      body: rows.map((r) => [day(r.created_at), clock(r.created_at), originOf(r), itemsText(r), METHOD_LABEL[r.method], r.total, r.cashier_name, r.voided_at ? `Batal: ${r.void_reason}` : 'Lunas']),
+      color: (row) => (row[7] === 'Lunas' ? undefined : C.danger),
     },
     {
       name: 'Tutup kasir',
@@ -110,7 +105,8 @@ export const buildExcel = async (input: ReportInput) => {
       body: closings.filter((c) => c.kind === 'tutup').map((c) => [dayAndClock(c.created_at), c.cashier_name, c.expected, c.counted, c.counted - c.expected, c.next_float, c.note]),
     },
   ];
-  return writeExcel([summary, ...tables.map(tableSheet)]);
+  // Without a web worker, which some browsers and the booth app may refuse.
+  return writeExcel([summary, ...tables.map(tableSheet)], { worker: false });
 };
 
 export const downloadExcel = async (input: ReportInput) => (await buildExcel(input)).toFile(fileName(input, '.xlsx'));
