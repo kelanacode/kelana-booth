@@ -141,6 +141,7 @@ export const PrintQRScreen: React.FC = () => {
               photos={selectedPhotos}
               photoSlotCount={photoSlots.length}
               filter={frameFilter}
+              photoMaxSide={2400}
               qrCodeUrl={qrDataUrl ?? undefined}
               className="h-full w-full bg-white"
               style={{ height: '100%' }}

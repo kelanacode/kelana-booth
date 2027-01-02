@@ -107,18 +107,22 @@ export const usePhotoGestures = ({
       return;
     }
     const rect = el.getBoundingClientRect();
-    const image = el.querySelector('img');
+    // A photo with a look is painted on a canvas; its <img> only shows while loading.
+    const img = el.querySelector('img');
+    const canvas = img ? null : el.querySelector('canvas');
+    const naturalWidth = img?.naturalWidth ?? canvas?.width ?? 0;
+    const naturalHeight = img?.naturalHeight ?? canvas?.height ?? 0;
     const cover = (placement.objectFit ?? 'cover') === 'cover';
     const coverScale =
-      image?.naturalWidth && image.naturalHeight
-        ? Math.max(rect.width / image.naturalWidth, rect.height / image.naturalHeight)
+      naturalWidth && naturalHeight
+        ? Math.max(rect.width / naturalWidth, rect.height / naturalHeight)
         : 1;
     const points = [...pointers.current.values()];
     const g: Gesture = {
       index,
       rect,
-      overflowX: cover && image?.naturalWidth ? Math.max(0, image.naturalWidth * coverScale - rect.width) : 0,
-      overflowY: cover && image?.naturalHeight ? Math.max(0, image.naturalHeight * coverScale - rect.height) : 0,
+      overflowX: cover && naturalWidth ? Math.max(0, naturalWidth * coverScale - rect.width) : 0,
+      overflowY: cover && naturalHeight ? Math.max(0, naturalHeight * coverScale - rect.height) : 0,
       start: getAdjustment(index),
       originX: points[0]?.x ?? 0,
       originY: points[0]?.y ?? 0,

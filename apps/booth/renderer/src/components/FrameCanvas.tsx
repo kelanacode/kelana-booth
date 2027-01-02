@@ -1,5 +1,6 @@
 import type { CSSProperties, PointerEvent, WheelEvent } from 'react';
 import { FrameConfig, FrameTemplateConfig } from '@photo-booth/types';
+import FilteredImage from './FilteredImage';
 import { resolveFrameTemplate } from '../utils/frameConfig';
 import { qrCornerRadiusCss } from '../utils/qrCorners';
 import { buildWatermarks } from '../utils/watermark';
@@ -11,6 +12,8 @@ interface FrameCanvasProps {
   photoSlotCount?: number;
   template?: FrameTemplateConfig;
   filter?: string;
+  /** Longest side of the filtered photos; raise it where this canvas itself is printed. */
+  photoMaxSide?: number;
   className?: string;
   style?: CSSProperties;
   showGuides?: boolean;
@@ -48,6 +51,7 @@ export const FrameCanvas = ({
   photoSlotCount,
   template,
   filter = 'none',
+  photoMaxSide,
   className = '',
   style,
   showGuides = false,
@@ -110,14 +114,14 @@ export const FrameCanvas = ({
         const content = (
           <>
             {photoUrl ? (
-              <img
+              <FilteredImage
                 src={photoUrl}
                 alt={`Foto sumber ${sourcePhotoSlot}`}
-                draggable={false}
+                filter={filter}
+                maxSide={photoMaxSide}
                 className={`h-full w-full ${slot.objectFit === 'contain' ? 'object-contain' : 'object-cover'}`}
                 style={{
                   objectPosition: slot.objectPosition ?? 'center',
-                  filter,
                   transform:
                     (slot.photoScale ?? 1) !== 1 || slot.photoOffsetX || slot.photoOffsetY
                       ? `translate(${(slot.photoOffsetX ?? 0) * 100}%, ${(slot.photoOffsetY ?? 0) * 100}%) scale(${slot.photoScale ?? 1})`

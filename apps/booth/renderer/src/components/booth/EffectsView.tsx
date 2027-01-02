@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { BoothCopywriting, BoothTheme, FrameConfig } from '@photo-booth/types';
+import FilteredImage from '../FilteredImage';
 import FrameCanvas from '../FrameCanvas';
 import { withAlpha } from '../../lib/appearance';
 import { FILTERS, getCanvasFilter } from '../../utils/filters';
@@ -385,6 +386,7 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
   const template = resolveFrameTemplate(frame, photoSlotCount);
   const ratio = template.width / template.height;
   const filter = getCanvasFilter(filterId);
+  const comparing = zoomed === 'print' && filter !== 'none';
   const photos = photoUrls.filter((url): url is string => Boolean(url));
   const sample = photos[0];
   const gifPhotos = gifPhotoUrls?.length ? gifPhotoUrls : photos;
@@ -400,6 +402,33 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
       className={`!border-0 bg-white shadow-[0_8px_22px_rgba(0,0,0,0.25)] ${className}`}
     />
   );
+
+  /** Enlarged print with an effect: the plain photos next to the result, as large as the screen allows. */
+  const beforeAfter = () => {
+    const sideBySide = Math.min(window.innerHeight * 0.8, (window.innerWidth * 0.44) / ratio);
+    const stacked = Math.min(window.innerHeight * 0.38, (window.innerWidth * 0.9) / ratio);
+    return (
+      <div className={`flex items-center justify-center gap-3 sm:gap-5 ${stacked > sideBySide ? 'flex-col' : ''}`}>
+        {([[copy.effectsBeforeLabel, false], [copy.effectsAfterLabel, true]] as const).map(([label, withFilter]) => (
+          <figure key={label} className="flex flex-col items-center gap-2">
+            <figcaption
+              className="rounded-full px-3 py-0.5 text-xs font-black uppercase tracking-[0.12em] sm:text-sm"
+              style={
+                withFilter
+                  ? { backgroundColor: theme.action, color: theme.actionForeground }
+                  : { backgroundColor: withAlpha('#ffffff', 0.2), color: '#fff' }
+              }
+            >
+              {label}
+            </figcaption>
+            <div style={{ aspectRatio: `${ratio}`, height: Math.max(sideBySide, stacked) }}>
+              {framed(withFilter, 'h-full w-full')}
+            </div>
+          </figure>
+        ))}
+      </div>
+    );
+  };
 
   const liveContent = (big: boolean) =>
     liveUrl ? (
@@ -591,7 +620,7 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
                     {isNone ? (
                       NoneIcon
                     ) : sample ? (
-                      <img src={sample} alt="" className="h-full w-full object-cover" style={{ filter: option.canvasFilter }} draggable={false} />
+                      <FilteredImage src={sample} alt="" filter={option.canvasFilter} maxSide={240} searchFaces={false} className="h-full w-full object-cover" />
                     ) : null}
                   </span>
                   <span className={chipLabel} style={{ fontWeight: selected ? 900 : 600 }}>
@@ -739,7 +768,7 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
           aria-modal="true"
         >
           <div
-            className="relative flex max-h-full w-full max-w-3xl items-center justify-center"
+            className={`relative flex max-h-full items-center justify-center ${comparing ? '' : 'w-full max-w-3xl'}`}
             style={{ animation: 'pb-modal-zoom 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) both' }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -752,6 +781,8 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
                 onAdjustChange={onGifAdjustChange}
                 className="max-h-[85dvh] w-full"
               />
+            ) : comparing ? (
+              beforeAfter()
             ) : (
               <div style={{ aspectRatio: `${ratio}`, height: `min(85dvh, 90vw / ${ratio})` }}>
                 {zoomed === 'live' ? liveContent(true) : framed(true, 'h-full w-full')}

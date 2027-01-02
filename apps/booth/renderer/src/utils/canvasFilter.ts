@@ -9,6 +9,10 @@
  * Effects spec, applied in order with clamping, like the browser does.
  */
 
+import { autoGrade } from './autoGrade';
+import { findFaces } from './faces';
+import { applyLookToPixels, AUTO_GRADE, parseLook } from './looks';
+
 type Rgb = [number, number, number];
 type Op = (c: Rgb) => Rgb;
 
@@ -121,7 +125,7 @@ const parseFilter = (filter: string): Op[] => {
   return ops;
 };
 
-/** Applies a CSS filter string to an image, returning a new canvas. */
+/** Applies a CSS filter string or a Kelana look to an image, returning a new canvas. */
 export const applyCssFilterToImage = (
   source: CanvasImageSource & { width: number; height: number },
   filter: string,
@@ -134,10 +138,16 @@ export const applyCssFilterToImage = (
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return canvas;
   ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-  const ops = parseFilter(filter);
-  if (ops.length === 0) return canvas;
+  const look = parseLook(filter);
+  const ops = look ? [] : parseFilter(filter);
+  if (!look && ops.length === 0) return canvas;
   const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const d = image.data;
+  if (look) {
+    applyLookToPixels(d, look);
+    ctx.putImageData(image, 0, 0);
+    return canvas;
+  }
   // Results only depend on the color: memoize per quantized RGB (photos repeat colors a lot).
   const cache = new Map<number, number>();
   for (let i = 0; i < d.length; i += 4) {
@@ -159,12 +169,43 @@ export const applyCssFilterToImage = (
 
 /**
  * What to draw for `source` with `filter`: the source itself plus the native
- * ctx.filter where supported, else a pre-filtered copy drawn with no filter.
+ * ctx.filter where supported, else (and always for looks) a pre-filtered copy
+ * drawn with no filter.
  */
 export const filteredSource = <T extends CanvasImageSource & { width: number; height: number }>(
   source: T,
   filter: string,
 ): { image: T | HTMLCanvasElement; ctxFilter: string } => {
-  if (!filter || filter === 'none' || supportsCanvasFilter()) return { image: source, ctxFilter: filter || 'none' };
+  // The automatic grading needs the faces first: see `preparePhoto`.
+  if (!filter || filter === 'none' || filter === AUTO_GRADE) return { image: source, ctxFilter: 'none' };
+  if (!parseLook(filter) && supportsCanvasFilter()) return { image: source, ctxFilter: filter };
   return { image: applyCssFilterToImage(source, filter), ctxFilter: 'none' };
+};
+
+/**
+ * `filteredSource` for a loaded photo, including the automatic grading. If that
+ * fails, the photo prints without it.
+ */
+export const preparePhoto = async (
+  image: HTMLImageElement,
+  filter: string,
+  maxSide = 2400,
+): Promise<{ image: HTMLImageElement | HTMLCanvasElement; ctxFilter: string }> => {
+  if (filter !== AUTO_GRADE) return filteredSource(image, filter);
+  try {
+    const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) throw new Error('2D canvas context unavailable');
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    await autoGrade(pixels, () => findFaces(image.src, image));
+    ctx.putImageData(pixels, 0, 0);
+    return { image: canvas, ctxFilter: 'none' };
+  } catch (error) {
+    console.error('Automatic grading failed:', error);
+    return { image, ctxFilter: 'none' };
+  }
 };
