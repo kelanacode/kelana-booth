@@ -1,65 +1,55 @@
+import { applyDevelopPreset, type DevelopPreset } from './developPreset';
+import { clamp01, oklabToRgb, rgbToOklab, smoothstep, type Rgb } from './oklab';
+
 /**
- * Kelana's own photo looks, as 3D color tables (LUTs).
+ * Kelana's photo looks, as 3D color tables (LUTs).
  *
  * A CSS filter moves every color of the photo at once, so a look that suits
  * the clothes turns faces orange, green or blue. These looks are graded in
- * OKLab instead, where skin can be told apart from the rest: saturation and
- * tints apply fully to everything else and only lightly to skin.
+ * OKLab and by hue instead, so skin can be treated apart from the rest.
  *
  * Each look is baked once into a small table and applied per pixel by the same
  * code for the preview and the print, on every browser.
  */
 
-type Rgb = [number, number, number];
-
-interface Grade {
-  /** Brightens the midtones (negative darkens); black and white stay put. */
-  mid: number;
-  /** S-curve strength: positive adds contrast, negative softens. */
-  contrast: number;
-  /** Output lightness of pure black / pure white (faded film look). */
-  black: number;
-  white: number;
-  /** Color strength outside skin, and on skin. */
-  saturation: number;
-  skinSaturation: number;
-  /** Extra midtone light on skin only. Evens the light; never bleaches. */
-  skinLight: number;
-  /** OKLab [a, b] tint of shadows and highlights (a: green to red, b: blue to yellow). */
-  shadowTint: [number, number];
-  highlightTint: [number, number];
-  /** Black & white first; the tints then tone it. */
-  mono?: boolean;
-}
-
-const GRADES = {
-  cerah: {
-    mid: 0.075, contrast: 0, black: 0, white: 0.99, saturation: 1.1, skinSaturation: 0.88, skinLight: 0.02,
-    shadowTint: [0, 0], highlightTint: [0, 0],
-  },
+/**
+ * Lightroom presets from Emulsion Presets (MIT, (c) 2026 peva3,
+ * https://github.com/peva3/EmulsionPresets); the license ships in
+ * public/licenses/emulsion-presets.txt. Picked on real booth photos: presets
+ * that push orange (Gold 200, Golden Glow) do not suit the booth's light.
+ */
+const PRESETS = {
+  /** Kodak Portra 400, a little less bright and golden: the booth's light is already warm. */
   kelana: {
-    mid: 0.03, contrast: 0.1, black: 0.06, white: 0.97, saturation: 0.98, skinSaturation: 0.92, skinLight: 0.02,
-    shadowTint: [0.01, 0.014], highlightTint: [0.007, 0.036],
+    exposure: 0.35, contrast: -7.5, highlights: -55, shadows: 32, whites: -2, blacks: 12,
+    hue: [0, -8, -12, -15, 0, -5, 0, 0], sat: [0, -14, -8, -22.5, -10, -15, 0, 0],
+    lum: [0, 15, 0, 0, 0, -10, 0, 0], shadowTone: [210, 8], highlightTone: [40, 7],
   },
+  /** Fujifilm Classic Negative. */
   film: {
-    mid: 0.025, contrast: 0.05, black: 0.14, white: 0.96, saturation: 0.74, skinSaturation: 0.84, skinLight: 0.015,
-    shadowTint: [-0.007, -0.006], highlightTint: [0.002, 0.018],
+    exposure: 0.15, contrast: 24, highlights: -38, shadows: 15, blacks: -5, saturation: 5, balance: -19,
+    hue: [24, 0, 0, -19, 10, -19, 0, 0], sat: [-29, -14, -34, -19, -15, -14, 0, 0],
+    lum: [5, 5, 0, -14, 0, 0, 0, 0], shadowTone: [160, 19], highlightTone: [330, 9.5],
   },
-  rose: {
-    mid: 0.045, contrast: 0, black: 0.07, white: 0.98, saturation: 0.86, skinSaturation: 0.9, skinLight: 0.02,
-    shadowTint: [0.013, -0.002], highlightTint: [0.014, 0.002],
+  /** Prohibition Sepia, with the exposure raised from -0.15 for darker skin. */
+  retro: {
+    exposure: 0.1, contrast: 15, highlights: -40, shadows: 20, whites: -5, blacks: -10, saturation: -45,
+    hue: [0, 0, -5, 0, 0, 0, 0, 0], sat: [-35, -10, -30, -55, -50, -60, -40, -45], shadowTone: [35, 18],
+    highlightTone: [38, 15],
   },
+  /** Kodak Tri-X 400. */
   mono: {
-    mid: 0.035, contrast: 0.55, black: 0.01, white: 0.98, saturation: 0, skinSaturation: 0, skinLight: 0,
-    shadowTint: [0, 0], highlightTint: [0, 0], mono: true,
+    contrast: 35, highlights: -13.8, shadows: 25, whites: 15, blacks: -30,
+    gray: [30, 20, -5, -25, 0, -40, 0, -5],
   },
+  /** Sepia Tone. */
   booth: {
-    mid: 0.015, contrast: 1.1, black: 0.1, white: 0.95, saturation: 0, skinSaturation: 0, skinLight: 0,
-    shadowTint: [0.01, 0.016], highlightTint: [0.007, 0.034], mono: true,
+    contrast: 20, highlights: -15, shadows: 15, whites: 10, blacks: -20, balance: 25,
+    gray: [20, 15, 5, -10, -15, -25, -5, 0], shadowTone: [25, 12], highlightTone: [35, 18],
   },
-} satisfies Record<string, Grade>;
+} satisfies Record<string, DevelopPreset>;
 
-export type LookName = keyof typeof GRADES;
+export type LookName = 'cerah' | keyof typeof PRESETS;
 
 /**
  * Looks travel through the same `filter` string as CSS filters, written as
@@ -70,59 +60,7 @@ export const lookFilter = (name: LookName): string => `look(${name})`;
 
 export const parseLook = (filter: string | undefined): LookName | null => {
   const name = /^look\((\w+)\)$/.exec(filter ?? '')?.[1];
-  return name && Object.prototype.hasOwnProperty.call(GRADES, name) ? (name as LookName) : null;
-};
-
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const toGamma = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
-
-/** OKLab, https://bottosson.github.io/posts/oklab/ */
-const rgbToOklab = ([red, green, blue]: Rgb): Rgb => {
-  const r = toLinear(red);
-  const g = toLinear(green);
-  const b = toLinear(blue);
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  return [
-    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-  ];
-};
-
-const oklabToLinear = (L: number, a: number, b: number): Rgb => {
-  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  return [
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ];
-};
-
-/** Out-of-range colors lose saturation, not hue (plain clipping shifts skin to yellow). */
-const oklabToRgb = (L: number, a: number, b: number): Rgb => {
-  const fits = (c: Rgb) => c.every((v) => v >= -0.0005 && v <= 1.0005);
-  let linear = oklabToLinear(L, a, b);
-  if (!fits(linear)) {
-    let low = 0;
-    let high = 1;
-    for (let i = 0; i < 10; i += 1) {
-      const k = (low + high) / 2;
-      if (fits(oklabToLinear(L, a * k, b * k))) low = k;
-      else high = k;
-    }
-    linear = oklabToLinear(L, a * low, b * low);
-  }
-  return [toGamma(clamp01(linear[0])), toGamma(clamp01(linear[1])), toGamma(clamp01(linear[2]))];
-};
-
-const smoothstep = (from: number, to: number, v: number) => {
-  const t = clamp01((v - from) / (to - from));
-  return t * t * (3 - 2 * t);
+  return name && (name === 'cerah' || Object.prototype.hasOwnProperty.call(PRESETS, name)) ? (name as LookName) : null;
 };
 
 /** 0..1: how much a color looks like skin. Every skin tone shares this hue band; only lightness differs. */
@@ -135,26 +73,19 @@ const skinWeight = (a: number, b: number): number => {
   );
 };
 
-const applyGrade = (rgb: Rgb, grade: Grade): Rgb => {
-  let [L, a, b] = rgbToOklab(rgb);
-  L = clamp01(L);
-  const skin = grade.mono ? 0 : skinWeight(a, b);
-  const bump = 4 * L * (1 - L);
-  // Each term is zero at black and white, and the sum keeps rising in between.
+/** Kelana's own bright look: lifts faces and calms orange skin, everything else stays natural. */
+const applyCerah = (rgb: Rgb): Rgb => {
+  const [L0, a, b] = rgbToOklab(rgb);
+  const L = clamp01(L0);
+  const skin = skinWeight(a, b);
   // The lift leans to the darker half, so faces already lit hard keep their detail.
-  let tone = L + (grade.mid + grade.skinLight * skin) * bump * (1.6 - L);
-  tone += grade.contrast * 0.5 * (L - 0.55) * bump * 0.5;
-  tone = grade.black + clamp01(tone) * (grade.white - grade.black);
-
-  const saturation = grade.mono ? 0 : grade.saturation + (grade.skinSaturation - grade.saturation) * skin;
-  // Tints fade out at pure black / white, and are held back on skin.
-  const tint = (1 - 0.6 * skin) * Math.min(1, 6 * L * (1 - L) + 0.15);
-  const shadow = (1 - L) ** 1.5;
-  const highlight = L ** 1.5;
-  a = a * saturation + tint * (grade.shadowTint[0] * shadow + grade.highlightTint[0] * highlight);
-  b = b * saturation + tint * (grade.shadowTint[1] * shadow + grade.highlightTint[1] * highlight);
-  return oklabToRgb(tone, a, b);
+  const tone = L + (0.075 + 0.02 * skin) * 4 * L * (1 - L) * (1.6 - L);
+  const saturation = 1.1 - 0.22 * skin;
+  return oklabToRgb(clamp01(tone) * 0.99, a * saturation, b * saturation);
 };
+
+const applyLook = (rgb: Rgb, name: LookName): Rgb =>
+  name === 'cerah' ? applyCerah(rgb) : applyDevelopPreset(rgb, PRESETS[name]);
 
 const SIZE = 33;
 const tables = new Map<LookName, Float32Array>();
@@ -169,7 +100,7 @@ const getTable = (name: LookName): Float32Array => {
   for (let b = 0; b < SIZE; b += 1) {
     for (let g = 0; g < SIZE; g += 1) {
       for (let r = 0; r < SIZE; r += 1) {
-        const out = applyGrade([r / last, g / last, b / last], GRADES[name]);
+        const out = applyLook([r / last, g / last, b / last], name);
         table[i] = out[0] * 255;
         table[i + 1] = out[1] * 255;
         table[i + 2] = out[2] * 255;

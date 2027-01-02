@@ -18,7 +18,7 @@ export const FILTERS: FilterOption[] = [
   { id: 'look-cerah', name: 'Cerah', className: '', canvasFilter: lookFilter('cerah') },
   { id: 'look-kelana', name: 'Kelana', className: '', canvasFilter: lookFilter('kelana') },
   { id: 'look-film', name: 'Film', className: '', canvasFilter: lookFilter('film') },
-  { id: 'look-rose', name: 'Rosé', className: '', canvasFilter: lookFilter('rose') },
+  { id: 'look-retro', name: 'Retro', className: '', canvasFilter: lookFilter('retro') },
   { id: 'look-mono', name: 'Mono', className: '', canvasFilter: lookFilter('mono') },
   { id: 'look-booth', name: 'Vintage', className: '', canvasFilter: lookFilter('booth') },
 ];
