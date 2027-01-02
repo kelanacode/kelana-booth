@@ -1,0 +1,134 @@
+import { useCallback, useEffect, useState } from 'react';
+import { loadCatalog, loadMe, messageOf, supabase, type Catalog, type Sale, type Staff } from './lib/data';
+import { EventSelect } from './ui';
+import { LoginScreen } from './screens/LoginScreen';
+import { PaidScreen } from './screens/PaidScreen';
+import { ProductsScreen } from './screens/ProductsScreen';
+import { RecapScreen } from './screens/RecapScreen';
+import { SellScreen } from './screens/SellScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
+
+type Tab = 'kasir' | 'rekap' | 'produk' | 'akun';
+const EVENT_KEY = 'kelana-pos.event';
+
+export const App = () => {
+  const [userId, setUserId] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id ?? null));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  if (userId === undefined) return <div className="splash" />;
+  return userId ? <Workspace key={userId} userId={userId} /> : <LoginScreen />;
+};
+
+const Workspace = ({ userId }: { userId: string }) => {
+  const [me, setMe] = useState<Staff | null | undefined>(undefined);
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [error, setError] = useState('');
+  const [tab, setTab] = useState<Tab>('kasir');
+  const [eventId, setEventId] = useState(() => localStorage.getItem(EVENT_KEY));
+  const [paid, setPaid] = useState<Sale | null>(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      const [staff, next] = await Promise.all([loadMe(userId), loadCatalog()]);
+      setMe(staff);
+      setCatalog(next);
+      setError('');
+    } catch (e) {
+      setError(messageOf(e));
+    }
+  }, [userId]);
+
+  // Prices and events are changed on other devices too.
+  useEffect(() => {
+    void refresh();
+    const onVisible = () => document.visibilityState === 'visible' && void refresh();
+    const timer = setInterval(onVisible, 60_000);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [refresh]);
+
+  const active = catalog?.events.filter((e) => e.is_active) ?? [];
+  const known = catalog?.events.find((e) => e.id === eventId);
+  // With one event running there is nothing to choose.
+  const event = known ?? (active.length === 1 ? active[0] : undefined);
+  const chooseEvent = (id: string) => {
+    localStorage.setItem(EVENT_KEY, id);
+    setEventId(id);
+    setPaid(null);
+  };
+
+  if (me === null) {
+    return (
+      <div className="splash">
+        <div className="card narrow">
+          <h1>Belum punya akses</h1>
+          <p>Akun ini belum didaftarkan sebagai kasir, atau sudah dinonaktifkan. Minta admin Kelana untuk mengaktifkannya.</p>
+          <button className="btn primary" onClick={() => void supabase.auth.signOut()}>Keluar</button>
+        </div>
+      </div>
+    );
+  }
+  if (!me || !catalog) {
+    return (
+      <div className="splash">
+        {error ? (
+          <div className="card narrow">
+            <h1>Belum bisa dibuka</h1>
+            <p>{error}</p>
+            <button className="btn primary" onClick={() => void refresh()}>Coba lagi</button>
+          </div>
+        ) : (
+          <p role="status">Membuka kasir…</p>
+        )}
+      </div>
+    );
+  }
+
+  const admin = me.role === 'admin';
+  const tabs: [Tab, string][] = [['kasir', 'Kasir'], ['rekap', 'Rekap'], ...(admin ? ([['produk', 'Produk']] as [Tab, string][]) : []), ['akun', 'Akun']];
+  const choices = tab === 'kasir' ? active : catalog.events;
+  const select = <EventSelect events={choices} value={event && choices.includes(event) ? event.id : ''} onChange={chooseEvent} />;
+
+  return (
+    <div className="app">
+      <header className="top">
+        <img className="logo" src="/kelana-mark.svg" alt="Kelana" />
+        <nav aria-label="Menu utama">
+          {tabs.map(([id, label]) => (
+            <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>{label}</button>
+          ))}
+        </nav>
+        <div className="top-right wide-only">
+          <span>{me.name}</span>
+          {(tab === 'kasir' || tab === 'rekap') && select}
+        </div>
+      </header>
+      {error && <p className="offline" role="status">{error}</p>}
+      {/* Kept mounted so an order in progress survives a look at another tab. */}
+      <div className="view" hidden={tab !== 'kasir'}>
+        {paid ? (
+          tab === 'kasir' && <PaidScreen sale={paid} eventName={catalog.events.find((e) => e.id === paid.event_id)?.name ?? ''} onNew={() => setPaid(null)} />
+        ) : (
+          <SellScreen
+            catalog={catalog}
+            event={event?.is_active ? event : undefined}
+            eventSelect={select}
+            admin={admin}
+            onPaid={setPaid}
+            onRefresh={refresh}
+            onOpenProducts={() => setTab('produk')}
+          />
+        )}
+      </div>
+      {tab === 'rekap' && <RecapScreen event={event} eventSelect={select} admin={admin} />}
+      {tab === 'produk' && admin && <ProductsScreen catalog={catalog} eventId={event?.id} onChanged={refresh} />}
+      {tab === 'akun' && <SettingsScreen me={me} qris={catalog.qris} onChanged={refresh} />}
+    </div>
+  );
+};

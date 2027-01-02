@@ -15,9 +15,17 @@ export const getAdminSession = async (): Promise<AdminSession> => {
 };
 
 export const signInAdmin = async (email: string, password: string): Promise<void> => {
-  const { error } = await requireSupabase().auth.signInWithPassword({ email, password });
+  const client = requireSupabase();
+  const { error } = await client.auth.signInWithPassword({ email, password });
   if (error) {
     throw new Error(error.message);
+  }
+  // POS cashiers have accounts too. The database already refuses them here; this
+  // says so instead of showing an empty dashboard.
+  const { data: isAdmin, error: roleError } = await client.rpc('is_admin');
+  if (!roleError && isAdmin === false) {
+    await client.auth.signOut({ scope: 'local' });
+    throw new Error('This account is a cashier account. Use the POS app instead.');
   }
 };
 

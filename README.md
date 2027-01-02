@@ -102,6 +102,7 @@ PAY → TUTORIAL → LAYOUT → FRAME → READY
 ```
 apps/booth/      Desktop application (main + preload + renderer)
 apps/gallery/    QR gallery Worker + R2
+apps/pos/        Kelana POS for cashiers (static web app, pos.ruangkelana.com)
 packages/types/  Shared TypeScript contracts
 packages/ui/     Shared UI components
 docs/            PROJECT.md (product/status/roadmap) · linux-camera-direct.md
