@@ -10,11 +10,12 @@ import {
   IconSessions,
   IconTemplates,
   IconTicket,
+  IconUsers,
 } from './AdminIcons';
 import { ConfirmModal, Modal } from './Modal';
 import { KelanaMark } from '../brand/KelanaLogo';
 
-export type AdminNavArea = 'dashboard' | 'sesi' | 'templates' | 'print-queue' | 'voucher' | 'gif-frames' | 'appearance';
+export type AdminNavArea = 'dashboard' | 'sesi' | 'templates' | 'print-queue' | 'voucher' | 'gif-frames' | 'appearance' | 'accounts';
 
 interface NavItem {
   area: AdminNavArea;
@@ -42,11 +43,12 @@ const NAV_GROUPS: Array<{ title: string | null; items: NavItem[] }> = [
       { area: 'appearance', label: 'Appearance', Icon: IconPalette },
     ],
   },
+  { title: 'Team', items: [{ area: 'accounts', label: 'Accounts', Icon: IconUsers }] },
 ];
 
 /** The phone's bottom menu: the day-to-day screens, everything else under More. */
 const PHONE_ITEMS = [...NAV_GROUPS[0].items, ...NAV_GROUPS[1].items];
-const PHONE_MORE = NAV_GROUPS[2].items;
+const PHONE_MORE = [...NAV_GROUPS[2].items, ...NAV_GROUPS[3].items];
 
 interface AdminLayoutProps {
   active: AdminNavArea;

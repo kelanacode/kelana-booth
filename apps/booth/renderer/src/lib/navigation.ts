@@ -7,6 +7,7 @@ export type AdminArea =
   | 'voucher'
   | 'gif-frames'
   | 'appearance'
+  | 'accounts'
   | 'frame-fit'
   | 'camera';
 

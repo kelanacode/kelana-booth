@@ -221,3 +221,11 @@ export const IconFilm: React.FC<IconProps> = ({ className }) => (
     <path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" stroke="currentColor" strokeWidth="2" />
   </Icon>
 );
+
+export const IconUsers: React.FC<IconProps> = ({ className }) => (
+  <Icon className={className}>
+    <circle cx="9" cy="8" r="3.5" stroke="currentColor" strokeWidth="2" />
+    <path d="M2.5 20a6.5 6.5 0 0113 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <path d="M16 4.8a3.5 3.5 0 010 6.4M18.5 14.5A6.5 6.5 0 0121.5 20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </Icon>
+);

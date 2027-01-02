@@ -14,6 +14,7 @@ import { AdminAppearanceScreen } from './AdminAppearanceScreen';
 import { PrintQueueScreen } from './PrintQueueScreen';
 import { AdminVouchersScreen } from './AdminVouchersScreen';
 import { AdminGifFramesScreen } from './AdminGifFramesScreen';
+import { AdminAccountsScreen } from './AdminAccountsScreen';
 import { FrameAdminScreen } from '../FrameAdminScreen';
 import { KelanaMark } from '../../components/brand/KelanaLogo';
 
@@ -37,6 +38,7 @@ const parseArea = (): AdminArea => {
     segment === 'voucher' ||
     segment === 'gif-frames' ||
     segment === 'appearance' ||
+    segment === 'accounts' ||
     segment === 'frame-fit'
   ) {
     return segment;
@@ -172,6 +174,7 @@ export const AdminApp: React.FC = () => {
         {area === 'voucher' && <AdminVouchersScreen />}
         {area === 'gif-frames' && <AdminGifFramesScreen />}
         {area === 'appearance' && <AdminAppearanceScreen />}
+        {area === 'accounts' && session && <AdminAccountsScreen userId={session.user.id} />}
       </AdminLayout>
       <EventBackupProgress />
       {snackbar && (
