@@ -4,7 +4,7 @@ import { ConfirmModal, Modal } from '../../components/admin/Modal';
 import { PageHeader } from '../../components/admin/PageHeader';
 import { Snackbar, SnackbarVariant } from '../../components/admin/Snackbar';
 import { BoothEvent, listEvents } from '../../lib/events';
-import { createStaff, listStaff, setStaffActive, setStaffEvents, setStaffPassword, StaffAccount, StaffRole } from '../../lib/staff';
+import { createStaff, listStaff, setStaffActive, setStaffEvents, setStaffPassword, setStaffUsername, StaffAccount, StaffRole } from '../../lib/staff';
 
 const INPUT =
   'mt-1.5 h-11 w-full rounded-xl border border-pbx-ui-line-strong bg-pbx-ui-raised px-3 text-sm text-pbx-ui-ink focus:border-pbx-ui-hi';
@@ -12,9 +12,31 @@ const LABEL = 'block text-sm font-medium text-pbx-ui-ink';
 const PRIMARY =
   'inline-flex h-11 items-center gap-2 rounded-xl bg-pbx-ui-hi px-4 text-sm font-semibold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong disabled:opacity-50';
 const QUIET = 'h-11 rounded-xl px-2 sm:px-3 text-sm font-semibold transition disabled:opacity-40';
-const EMPTY = { name: '', email: '', password: '', role: 'cashier' as StaffRole, eventIds: null as string[] | null };
+const EMPTY = { name: '', email: '', username: '', password: '', role: 'cashier' as StaffRole, eventIds: null as string[] | null };
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : 'That did not work. Try again.');
+
+/** No "@" and no spaces, so it can never be taken for an email. */
+const UsernameField: React.FC<{ value: string; onChange: (value: string) => void; autoFocus?: boolean }> = ({ value, onChange, autoFocus }) => (
+  <label className={LABEL}>
+    Username (optional)
+    <input
+      autoFocus={autoFocus}
+      minLength={3}
+      maxLength={20}
+      autoComplete="off"
+      autoCapitalize="none"
+      autoCorrect="off"
+      spellCheck={false}
+      value={value}
+      onChange={(e) => onChange(e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, ''))}
+      className={INPUT}
+    />
+    <span className="mt-1.5 block text-xs font-normal text-pbx-ui-ink-muted">
+      Signs in with this or the email. Letters, numbers, dots, and underscores.
+    </span>
+  </label>
+);
 
 /** Every event, or only the ticked ones. null = every event. */
 const EventPicker: React.FC<{
@@ -72,6 +94,7 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
   const [form, setForm] = useState(EMPTY);
   const [resetting, setResetting] = useState<StaffAccount | null>(null);
   const [password, setPassword] = useState('');
+  const [username, setUsername] = useState('');
   const [turningOff, setTurningOff] = useState<StaffAccount | null>(null);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
@@ -95,6 +118,7 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
     setAssigning(null);
     setForm(EMPTY);
     setPassword('');
+    setUsername('');
     setFormError('');
   }, []);
 
@@ -174,7 +198,10 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
                   {account.name}
                   {account.user_id === userId && <span className="font-normal text-pbx-ui-ink-muted"> (you)</span>}
                 </p>
-                <p className="truncate text-sm text-pbx-ui-ink-muted">{account.email}</p>
+                <p className="truncate text-sm text-pbx-ui-ink-muted">
+                  {account.username && <span className="font-medium text-pbx-ui-ink-soft">{account.username}, </span>}
+                  {account.email}
+                </p>
                 <p className="break-words text-sm text-pbx-ui-ink-soft">{access(account)}</p>
               </div>
               <span className="mr-auto text-sm font-medium text-pbx-ui-ink-soft sm:mr-0 sm:w-28">
@@ -198,11 +225,14 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => setResetting(account)}
-                aria-label={`Change password for ${account.name}`}
+                onClick={() => {
+                  setUsername(account.username ?? '');
+                  setResetting(account);
+                }}
+                aria-label={`Change sign-in for ${account.name}`}
                 className={`${QUIET} text-pbx-ui-hi hover:bg-pbx-ui-fill`}
               >
-                Password
+                Sign-in
               </button>
               <button
                 type="button"
@@ -241,6 +271,7 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
             Email
             <input required type="email" autoComplete="off" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={INPUT} />
           </label>
+          <UsernameField value={form.username} onChange={(next) => setForm({ ...form, username: next })} />
           <label className={LABEL}>
             Password (at least 8 characters)
             <input required type="password" minLength={8} autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className={INPUT} />
@@ -273,20 +304,29 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
         </form>
       </Modal>
 
-      <Modal open={Boolean(resetting)} title={`Change password: ${resetting?.name ?? ''}`} onClose={closeForms} width="440px">
+      <Modal open={Boolean(resetting)} title={`Sign-in: ${resetting?.name ?? ''}`} onClose={closeForms} width="440px">
         <form
           className="space-y-4"
           onSubmit={(event) => {
             event.preventDefault();
             if (!resetting) return;
-            void run(() => setStaffPassword(resetting.user_id, password), `Password changed for ${resetting.name}`, true);
+            void run(
+              async () => {
+                if (username !== (resetting.username ?? '')) await setStaffUsername(resetting.user_id, username);
+                if (password) await setStaffPassword(resetting.user_id, password);
+              },
+              `Sign-in saved for ${resetting.name}`,
+              true,
+            );
           }}
         >
+          <p className="break-words text-sm text-pbx-ui-ink-soft">Email: {resetting?.email}</p>
+          <UsernameField autoFocus value={username} onChange={setUsername} />
           <label className={LABEL}>
-            New password (at least 8 characters)
-            <input autoFocus required type="password" minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={INPUT} />
+            New password (leave empty to keep the current one)
+            <input type="password" minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={INPUT} />
           </label>
-          {footer('Change password')}
+          {footer('Save', password !== '' || username !== (resetting?.username ?? ''))}
         </form>
       </Modal>
 

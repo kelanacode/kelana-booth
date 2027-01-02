@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { createClient } from '@supabase/supabase-js';
 
 export const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
@@ -130,7 +131,8 @@ export const MESSAGES: Record<string, string> = {
   too_many_uploads: 'Bukti sudah terlalu sering diganti. Hubungi Kelana lewat WhatsApp.',
   slot_full: 'Jam itu baru saja penuh. Pilih jam lain.',
   too_many_orders: 'Masih ada beberapa pesananmu yang belum selesai. Selesaikan dulu pembayarannya.',
-  invalid_credentials: 'Email atau password salah.',
+  invalid_credentials: 'Username, email, atau password salah.',
+  too_many: 'Terlalu banyak percobaan. Tunggu 15 menit, atau masuk pakai email.',
 };
 
 export class PosError extends Error {
@@ -158,9 +160,23 @@ export const unwrap = <T>(result: { data: T; error: RawError | null; status?: nu
 };
 export const messageOf = (error: unknown) => (error instanceof PosError ? error.message : new PosError('unknown').message);
 
-export const signIn = async (email: string, password: string) => {
-  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-  if (error) fail(error, error.status);
+/** `login` is an email when it has an "@", otherwise a username. */
+export const signIn = async (login: string, password: string) => {
+  const name = login.trim();
+  if (name.includes('@')) {
+    const { error } = await supabase.auth.signInWithPassword({ email: name, password });
+    if (error) fail(error, error.status);
+    return;
+  }
+  // The server looks up the email behind a username and never tells us.
+  const { data, error } = await supabase.functions.invoke('staff-login', { body: { username: name, password } });
+  if (error instanceof FunctionsHttpError) {
+    const { status } = error.context as Response;
+    throw new PosError(status === 401 ? 'invalid_credentials' : status === 429 ? 'too_many' : 'offline', status >= 500);
+  }
+  if (error) throw new PosError('offline', true);
+  const { error: sessionError } = await supabase.auth.setSession(data);
+  if (sessionError) fail(sessionError, sessionError.status);
 };
 /** The caller's own staff row, or null when the account has no access. */
 export const loadMe = async (userId: string): Promise<Staff | null> => {

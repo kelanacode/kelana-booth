@@ -20,6 +20,14 @@ const readEvents = (value: unknown): string[] | null | undefined => {
   return valid ? [...new Set(value as string[])] : undefined;
 };
 
+/** Another way to sign in, next to the email. null = none; undefined = not a valid answer. */
+const readUsername = (value: unknown): string | null | undefined => {
+  const username = String(value ?? '').trim().toLowerCase();
+  if (!username) return null;
+  return /^[a-z0-9][a-z0-9._]{2,19}$/.test(username) ? username : undefined;
+};
+const TAKEN = '23505';
+
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (request.method !== 'POST') return reply(405, { error: 'method' });
@@ -45,12 +53,14 @@ Deno.serve(async (request) => {
     if (password.length < 8) return reply(400, { error: 'weak_password' });
     const events = role === 'admin' ? null : readEvents(body.eventIds);
     if (events === undefined) return reply(400, { error: 'bad_events' });
+    const username = readUsername(body.username);
+    if (username === undefined) return reply(400, { error: 'bad_username' });
     const { data, error } = await service.auth.admin.createUser({ email, password, email_confirm: true });
     if (error) return reply(400, { error: error.code === 'email_exists' ? 'email_exists' : error.code ?? 'create_failed' });
-    const { error: staffError } = await service.from('staff').insert({ user_id: data.user.id, name, email, role, event_ids: events });
+    const { error: staffError } = await service.from('staff').insert({ user_id: data.user.id, name, email, username, role, event_ids: events });
     if (staffError) {
       await service.auth.admin.deleteUser(data.user.id);
-      return reply(500, { error: 'create_failed' });
+      return staffError.code === TAKEN ? reply(400, { error: 'username_exists' }) : reply(500, { error: 'create_failed' });
     }
     return reply(200, { ok: true });
   }
@@ -62,6 +72,13 @@ Deno.serve(async (request) => {
     if (password.length < 8) return reply(400, { error: 'weak_password' });
     const { error } = await service.auth.admin.updateUserById(userId, { password });
     return error ? reply(400, { error: error.code ?? 'update_failed' }) : reply(200, { ok: true });
+  }
+  if (body.action === 'username') {
+    const username = readUsername(body.username);
+    if (username === undefined) return reply(400, { error: 'bad_username' });
+    const { error } = await service.from('staff').update({ username }).eq('user_id', userId);
+    if (error) return error.code === TAKEN ? reply(400, { error: 'username_exists' }) : reply(500, { error: 'update_failed' });
+    return reply(200, { ok: true });
   }
   if (body.action === 'active') {
     // An admin cannot lock themselves out, so there is always one left.

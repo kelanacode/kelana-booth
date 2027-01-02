@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { KelanaLogo } from '../../components/brand/KelanaLogo';
-import { signInAdmin } from '../../lib/adminAuth';
+import { lastRefusal, signInAdmin } from '../../lib/adminAuth';
 
 interface AdminLoginScreenProps {
   onAuthenticated?: () => void;
 }
 
 export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({ onAuthenticated }) => {
-  const [email, setEmail] = useState('');
+  const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(lastRefusal);
   const [busy, setBusy] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -19,7 +19,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({ onAuthentica
     setError(null);
     setBusy(true);
     try {
-      await signInAdmin(email.trim(), password);
+      await signInAdmin(login.trim(), password);
       onAuthenticated?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign in failed');
@@ -52,16 +52,18 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({ onAuthentica
           <p className="mt-3 text-base text-pbx-ui-ink-soft">Sign in to manage sessions, frames, and events.</p>
 
           <form onSubmit={handleSubmit} className="mt-8 min-[900px]:mt-10">
-            <label className="sr-only" htmlFor="admin-email">
-              Email
+            <label className="sr-only" htmlFor="admin-login">
+              Username or email
             </label>
             <input
-              id="admin-email"
-              type="email"
+              id="admin-login"
               autoComplete="username"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={login}
+              onChange={(e) => setLogin(e.target.value)}
+              placeholder="Username or email"
               className={field}
             />
             <div className="relative mt-3">
@@ -93,7 +95,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({ onAuthentica
             )}
             <button
               type="submit"
-              disabled={busy || !email.trim() || !password}
+              disabled={busy || !login.trim() || !password}
               className="mt-7 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-pbx-ui-hi px-10 text-base font-bold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong disabled:cursor-not-allowed disabled:opacity-60 min-[900px]:w-auto"
             >
               {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-pbx-ui-hi-fg border-t-transparent" />}

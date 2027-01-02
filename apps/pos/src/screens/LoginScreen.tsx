@@ -3,7 +3,7 @@ import { messageOf, signIn } from '../lib/data';
 import { Problem } from '../ui';
 
 export const LoginScreen = () => {
-  const [email, setEmail] = useState('');
+  const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -13,7 +13,7 @@ export const LoginScreen = () => {
     setBusy(true);
     setError('');
     try {
-      await signIn(email, password);
+      await signIn(login, password);
     } catch (err) {
       setError(messageOf(err));
       setBusy(false);
@@ -28,7 +28,7 @@ export const LoginScreen = () => {
           <h1>Halo,<br />selamat datang lagi</h1>
           <p>Masuk untuk mulai jualan di event hari ini.</p>
           <form onSubmit={submit}>
-            <input type="email" aria-label="Email" placeholder="Email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input aria-label="Username atau email" placeholder="Username atau email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={login} onChange={(e) => setLogin(e.target.value)} />
             <div className="login-password">
               <input type={shown ? 'text' : 'password'} aria-label="Password" placeholder="Password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
               <button type="button" aria-label={shown ? 'Sembunyikan password' : 'Lihat password'} onClick={() => setShown(!shown)}>{shown ? 'Tutup' : 'Lihat'}</button>
