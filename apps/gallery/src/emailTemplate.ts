@@ -220,7 +220,10 @@ export function renderResultEmail(input: ResultEmailInput): { html: string; text
 }
 
 const detailRow = (label: string, value: string) =>
-  `<tr><td style="padding:7px 0;font-family:${SANS};font-size:15px;color:#7A7461;">${label}</td><td align="right" style="padding:7px 0 7px 16px;font-family:${SANS};font-size:15px;font-weight:800;color:${NAVY};">${escapeHtml(value)}</td></tr>`;
+  `<tr><td style="padding:7px 0;white-space:nowrap;font-family:${SANS};font-size:15px;color:#7A7461;">${label}</td><td align="right" style="padding:7px 0 7px 16px;font-family:${SANS};font-size:15px;font-weight:800;color:${NAVY};">${escapeHtml(value)}</td></tr>`;
+
+/** Same words as the POS. */
+const voucherTitle = (index: number, count: number) => (count > 1 ? `Voucher sesi ke-${index + 1}` : 'Voucher sesi foto');
 
 export interface VoucherEmailInput {
   subject: string;
@@ -247,9 +250,10 @@ export function renderVoucherEmail(input: VoucherEmailInput): { html: string; te
       (v, i) => `
     <tr><td align="center" style="padding:10px 28px;background:${CREAM};">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:340px;background:${SAND};border-radius:16px;"><tr><td align="center" style="padding:18px;">
-        <div style="font-family:${SANS};font-weight:800;font-size:15px;color:${NAVY};padding-bottom:12px;">Voucher ${i + 1} dari ${input.vouchers.length}${v.extra ? `, termasuk ${v.extra} cetak ekstra` : ''}</div>
+        <div style="font-family:${SANS};font-weight:800;font-size:15px;color:${NAVY};padding-bottom:12px;">${voucherTitle(i, input.vouchers.length)}${v.extra ? `<br/><span style="font-weight:600;font-size:14px;">Termasuk ${v.extra} cetak ekstra</span>` : ''}</div>
         <img src="cid:${v.cid}" width="220" height="220" alt="QR voucher ${escapeHtml(v.code)}" style="display:block;width:220px;height:220px;border:0;background:#FFFFFF;"/>
-        <div style="font-family:${SANS};font-weight:900;font-size:26px;letter-spacing:1px;color:${NAVY};padding-top:12px;">${escapeHtml(v.code)}</div>
+        <div style="font-family:${SANS};font-size:13px;color:${NAVY};padding-top:12px;">Kode voucher</div>
+        <div style="font-family:${SANS};font-weight:900;font-size:26px;letter-spacing:1px;color:${NAVY};">${escapeHtml(v.code)}</div>
       </td></tr></table>
     </td></tr>`,
     )
@@ -276,10 +280,10 @@ export function renderVoucherEmail(input: VoucherEmailInput): { html: string; te
       <div style="font-family:${SANS};font-weight:900;font-size:36px;line-height:1.05;color:${NAVY};letter-spacing:-0.5px;margin:0;">PESANANMU LUNAS!</div>
     </td></tr>
     <tr><td style="padding:14px 28px 6px 28px;background:${CREAM};font-family:${SANS};font-size:16px;line-height:1.55;color:${INK};">
-      Halo ${escapeHtml(input.name)}, ini voucher fotomu. Satu voucher untuk satu sesi, scan di booth untuk mulai. Hanya berlaku di <b>${escapeHtml(input.event)}</b>.
+      Halo ${escapeHtml(input.name)}, ini voucher fotomu. Tiap voucher dipakai sekali, scan di booth untuk mulai. Hanya berlaku di <b>${escapeHtml(input.event)}</b>.
     </td></tr>
     <tr><td style="padding:10px 28px 12px 28px;background:${CREAM};">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${detailRow('Event', input.event)}${detailRow('Datang', input.when)}${detailRow('Pesanan', input.items)}${detailRow('Total', input.total)}${detailRow('Kode PO', input.orderCode)}</table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${detailRow('Event', input.event)}${detailRow('Datang', input.when)}${detailRow('Pesanan', input.items)}${detailRow('Total', input.total)}${detailRow('Nomor pesanan', input.orderCode)}</table>
     </td></tr>${tickets}
     <tr><td align="center" style="padding:16px 28px 34px 28px;background:${CREAM};font-family:${SANS};font-size:14px;line-height:1.5;color:${INK};">
       QR tidak muncul? <a href="${link}" style="color:${NAVY};font-weight:800;">Buka halaman pesananmu</a>.<br/>Jangan bagikan voucher ini ke orang lain.
@@ -304,10 +308,10 @@ export function renderVoucherEmail(input: VoucherEmailInput): { html: string; te
     `Datang: ${input.when}`,
     `Pesanan: ${input.items}`,
     `Total: ${input.total}`,
-    `Kode PO: ${input.orderCode}`,
+    `Nomor pesanan: ${input.orderCode}`,
     ``,
-    `Kode voucher (1 kode untuk 1 sesi, hanya di ${input.event}):`,
-    ...input.vouchers.map((v) => `${v.code}${v.extra ? ` (termasuk ${v.extra} cetak ekstra)` : ''}`),
+    `Voucher (tiap kode dipakai sekali, hanya di ${input.event}):`,
+    ...input.vouchers.map((v, i) => `${voucherTitle(i, input.vouchers.length)}: ${v.code}${v.extra ? ` (termasuk ${v.extra} cetak ekstra)` : ''}`),
     ``,
     `Lihat QR-nya: ${input.link}`,
     ``,
@@ -408,7 +412,7 @@ const orderRows = (input: Omit<OrderEmailInput, 'holdUntil'>): Notice['rows'] =>
   ['Datang', input.when],
   ['Pesanan', input.items],
   ['Total', input.total],
-  ['Kode PO', input.orderCode],
+  ['Nomor pesanan', input.orderCode],
 ];
 
 /**

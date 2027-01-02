@@ -1,5 +1,5 @@
 import { supabase, unwrap, fail, type Category } from './data';
-import { voucherCode, wibClock, wibDay } from './format';
+import { itemQty, voucherCode, wibClock, wibDay } from './format';
 
 export type OrderStatus = 'unpaid' | 'claimed' | 'paid' | 'rejected' | 'expired' | 'cancelled';
 export interface OrderItem {
@@ -146,11 +146,11 @@ export const savePoSettings = async (eventId: string, settings: PoSettings) => {
   if (error) fail(error, status);
 };
 
-export const orderItems = (items: OrderItem[]) => items.map((i) => `${i.qty} ${i.name}`).join(', ');
+export const orderItems = (items: OrderItem[]) => items.map(itemQty).join(', ');
 /** Opens a chat with Kelana about this order. */
 export const helpLink = (whatsapp: string, o: GuestOrder, total: string) =>
   `https://wa.me/${whatsapp}?text=${encodeURIComponent(
-    `Halo Kelana, saya mau tanya soal PO saya.\nKode: ${o.code}\nNama: ${o.name}\nEvent: ${o.event}\nJam: ${wibDay(o.slot_at)}, ${wibClock(o.slot_at)}\nTotal: ${total}\nLink pesanan: ${window.location.origin}/pesanan/${o.id}`,
+    `Halo Kelana, saya mau tanya soal PO saya.\nNomor pesanan: ${o.code}\nNama: ${o.name}\nEvent: ${o.event}\nJam: ${wibDay(o.slot_at)}, ${wibClock(o.slot_at)}\nTotal: ${total}\nLink pesanan: ${window.location.origin}/pesanan/${o.id}`,
   )}`;
 /** Opens the guest's chat, with their vouchers once the order is paid. */
 export const guestChat = (o: StaffOrder, eventName: string) => {

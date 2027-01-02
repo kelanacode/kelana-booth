@@ -1,6 +1,6 @@
 import { METHOD_LABEL, type Sale } from '../lib/data';
 import { rupiah, voucherCode } from '../lib/format';
-import { sendVouchers, voucherFor } from '../lib/voucher';
+import { sendVouchers, voucherTitle } from '../lib/voucher';
 import { Receipt, useQrs } from '../Receipt';
 
 export const PaidScreen = ({ sale, eventName, onNew }: { sale: Sale; eventName: string; onNew: () => void }) => {
@@ -18,10 +18,10 @@ export const PaidScreen = ({ sale, eventName, onNew }: { sale: Sale; eventName: 
         <div className="tickets">
           {sale.vouchers.map((v, i) => (
             <article className="ticket" key={v.code}>
-              <div className="row-between"><b>Voucher booth</b><b>{i + 1} dari {sale.vouchers.length}</b></div>
+              <div className="row-between"><b>{voucherTitle(i, sale.vouchers.length)}</b>{v.extra_prints ? <b>+{v.extra_prints} cetak ekstra</b> : null}</div>
               <div className="ticket-qr">{qrs[v.code] && <img src={qrs[v.code]} alt={`QR voucher ${voucherCode(v.code)}`} />}</div>
-              <div className="ticket-code">{voucherCode(v.code)}</div>
-              <p><b>Berlaku untuk {voucherFor(v)}</b><br />Scan QR ini di kamera booth untuk mulai</p>
+              <div className="ticket-code"><small>Kode voucher</small>{voucherCode(v.code)}</div>
+              <p>Scan QR ini di kamera booth untuk mulai</p>
             </article>
           ))}
         </div>

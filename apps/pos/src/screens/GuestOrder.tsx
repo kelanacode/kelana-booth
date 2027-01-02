@@ -6,7 +6,7 @@ import { createOrder, helpLink, loadOrder, loadPayment, loadPoEvent, orderItems,
 import { countdown, useSecondsUntil } from '../lib/countdown';
 import { shrinkImage } from '../lib/image';
 import { useSplashUntil } from '../lib/splash';
-import { voucherFor, voucherQr } from '../lib/voucher';
+import { voucherTitle, voucherQr } from '../lib/voucher';
 import { Problem } from '../ui';
 
 const LAST = 'kelana-po.last';
@@ -233,7 +233,7 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
       <li><span>Event</span><b>{order.event}</b></li>
       <li><span>Datang</span><b>{when}</b></li>
       <li><span>Pesanan</span><b>{orderItems(order.items)}</b></li>
-      <li><span>Kode</span><b>{order.code}</b></li>
+      <li><span>Nomor pesanan</span><b>{order.code}</b></li>
     </ul>
   );
   const again = <button className="btn soft tall" onClick={() => go(`/po/${order.event_key}`)}>Pesan lagi</button>;
@@ -271,9 +271,9 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
     return (
       <Shell title="Pesananmu sudah lunas" subtitle={`Sampai ketemu ${when}`} footer={again}>
         {order.vouchers.some((v) => !v.redeemed_at && !v.revoked_at) && <ArrivalCountdown at={order.slot_at} />}
-        <p>Voucher hanya berlaku di <b>{order.event}</b>. Satu voucher untuk satu sesi, scan di booth untuk mulai foto.</p>
+        <p>Voucher hanya berlaku di <b>{order.event}</b>. Tiap voucher dipakai sekali, scan di booth untuk mulai foto.</p>
         <p className="note">{order.email_sent ? `Voucher juga dikirim ke ${order.email}. Cek folder spam kalau belum ada.` : `Voucher sedang dikirim ke ${order.email}.`}</p>
-        {order.vouchers.map((v, i) => <Ticket key={v.code} code={v.code} used={Boolean(v.redeemed_at)} gone={Boolean(v.revoked_at)} title={`Voucher ${i + 1} dari ${order.vouchers.length}`} good={voucherFor(v)} />)}
+        {order.vouchers.map((v, i) => <Ticket key={v.code} code={v.code} used={Boolean(v.redeemed_at)} gone={Boolean(v.revoked_at)} title={voucherTitle(i, order.vouchers.length)} extra={v.extra_prints ?? 0} />)}
         {summary}
       </Shell>
     );
@@ -293,15 +293,14 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
   );
 };
 
-const Ticket = ({ code, title, good, used, gone }: { code: string; title: string; good: string; used: boolean; gone: boolean }) => {
+const Ticket = ({ code, title, extra, used, gone }: { code: string; title: string; extra: number; used: boolean; gone: boolean }) => {
   const [qr, setQr] = useState('');
   useEffect(() => void voucherQr(code).then(setQr), [code]);
   return (
     <article className={`ticket ${used || gone ? 'used' : ''}`}>
-      <div className="row-between"><b>{title}</b>{(used || gone) && <b>{used ? 'Sudah dipakai' : 'Tidak berlaku'}</b>}</div>
+      <div className="row-between"><b>{title}</b>{used || gone ? <b>{used ? 'Sudah dipakai' : 'Tidak berlaku'}</b> : extra ? <b>+{extra} cetak ekstra</b> : null}</div>
       <div className="ticket-qr">{qr && <img src={qr} alt={`QR voucher ${voucherCode(code)}`} />}</div>
-      <div className="ticket-code">{voucherCode(code)}</div>
-      <p><b>{good}</b></p>
+      <div className="ticket-code"><small>Kode voucher</small>{voucherCode(code)}</div>
     </article>
   );
 };

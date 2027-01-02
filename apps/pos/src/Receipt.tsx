@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { METHOD_LABEL, type Sale } from './lib/data';
-import { dayAndClock, rupiah, voucherCode } from './lib/format';
-import { voucherFor, voucherQr } from './lib/voucher';
+import { dayAndClock, itemQty, rupiah, voucherCode } from './lib/format';
+import { voucherQr, voucherTitle } from './lib/voucher';
 
 /** QR pictures for the vouchers of a sale, by code. */
 export const useQrs = (sale: Sale) => {
@@ -29,7 +29,7 @@ export const Receipt = ({ sale, eventName, qrs }: { sale: Sale; eventName: strin
       <table>
         <tbody>
           {sale.pos_sale_items.map((i, n) => (
-            <tr key={n}><td>{i.qty}× {i.name}</td><td>{rupiah(i.price * i.qty)}</td></tr>
+            <tr key={n}><td>{itemQty(i)}</td><td>{rupiah(i.price * i.qty)}</td></tr>
           ))}
           <tr className="sum"><td>Total ({METHOD_LABEL[sale.method]})</td><td>{rupiah(sale.total)}</td></tr>
           {sale.cash_received !== null && (
@@ -40,9 +40,9 @@ export const Receipt = ({ sale, eventName, qrs }: { sale: Sale; eventName: strin
           )}
         </tbody>
       </table>
-      {sale.vouchers.filter((v) => !v.revoked_at && !v.redeemed_at).map((v) => (
+      {sale.vouchers.map((v, i) => !v.revoked_at && !v.redeemed_at && (
         <section key={v.code}>
-          <b>Voucher {voucherFor(v)}</b>
+          <b>{voucherTitle(i, sale.vouchers.length)}</b>{v.extra_prints ? <p>Termasuk {v.extra_prints} cetak ekstra</p> : null}
           {qrs[v.code] && <img src={qrs[v.code]} alt="" />}
           <strong>{voucherCode(v.code)}</strong>
           <p>Scan QR ini di kamera booth untuk mulai</p>

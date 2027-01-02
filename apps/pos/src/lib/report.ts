@@ -1,7 +1,8 @@
 import type { Closing, Sale } from './data';
+import { itemQty } from './format';
 
 export const itemsText = (sale: Sale) =>
-  sale.pos_sale_items.map((i) => `${i.qty > 1 ? `${i.qty}× ` : ''}${i.name}`).join(' + ');
+  sale.pos_sale_items.map(itemQty).join(', ');
 
 export const summarize = (all: Sale[]) => {
   const sales = all.filter((s) => !s.voided_at);

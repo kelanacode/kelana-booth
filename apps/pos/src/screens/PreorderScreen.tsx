@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { messageOf, type PosEvent } from '../lib/data';
 import { dayAndClock, localPhone, rupiah, voucherCode, wibClock, wibDate, wibDay } from '../lib/format';
+import { voucherTitle } from '../lib/voucher';
 import { confirmOrder, guestChat, loadOrders, loadPoSettings, loadProof, orderItems, rejectOrder, savePoSettings, type OrderStatus, type PoSettings, type StaffOrder } from '../lib/preorder';
 import { Dialog, Problem } from '../ui';
 
@@ -137,13 +138,13 @@ const Detail = ({ order: o, eventName, onClose, onChanged }: { order: StaffOrder
         <li><span>Event</span><b>{eventName}</b></li>
         <li><span>Datang</span><b>{wibDay(o.slot_at, 'short')}, {wibClock(o.slot_at)}</b></li>
         {o.items.map((i) => <li key={i.product_id}><span>{i.name}</span><b>{i.qty} × {rupiah(i.price)}</b></li>)}
-        <li><span>Kode</span><b>{o.code}</b></li>
+        <li><span>Nomor pesanan</span><b>{o.code}</b></li>
         <li><span>Email</span><b>{o.email}</b></li>
         <li><span>Status</span><b>{STATUS[o.status]}{o.decided_by && (o.status === 'paid' || o.status === 'rejected') ? ` (${o.decided_by})` : ''}</b></li>
       </ul>
       {o.status === 'paid' && (
         <ul className="plain">
-          {o.sale?.vouchers.map((v) => <li key={v.code}><span className="code">{voucherCode(v.code)}{v.extra_prints ? <small> +{v.extra_prints} cetak</small> : null}</span><b>{v.redeemed_at ? 'Sudah dipakai' : 'Belum dipakai'}</b></li>)}
+          {o.sale?.vouchers.map((v, i, all) => <li key={v.code}><span>{voucherTitle(i, all.length)}<br /><b className="code">{voucherCode(v.code)}</b>{v.extra_prints ? <small> +{v.extra_prints} cetak</small> : null}</span><b>{v.redeemed_at ? 'Sudah dipakai' : 'Belum dipakai'}</b></li>)}
           <li><span>Email voucher</span><b>{o.email_sent_at ? 'Terkirim' : 'Sedang dikirim'}</b></li>
         </ul>
       )}

@@ -58,7 +58,7 @@ export const SessionAddons = ({ session, products, cart, onChange }: { session: 
     <div className="addons">
       {units.filter((unit) => unit.startsWith(`${session.id}:`)).map((unit) => {
         const used = prints.reduce((sum, p) => sum + (cart[`${unit}:${p.id}`] ?? 0), 0);
-        const where = units.length > 1 ? `Sesi ${units.indexOf(unit) + 1}` : '';
+        const where = units.length > 1 ? `Sesi ke-${units.indexOf(unit) + 1}` : '';
         return prints.map((p) => {
           const key = `${unit}:${p.id}`;
           const qty = cart[key] ?? 0;

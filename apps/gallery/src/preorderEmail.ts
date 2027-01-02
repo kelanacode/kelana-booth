@@ -49,7 +49,7 @@ const details = (order: Order, origin: string) => {
   return {
     event: order.event,
     when: `${at.toLocaleDateString('id-ID', { ...WIB, weekday: 'long', day: 'numeric', month: 'long' })}, ${clock(at)}`,
-    items: order.items.map((i) => `${i.qty} ${i.name}`).join(', '),
+    items: order.items.map((i) => `${i.name} ×${i.qty}`).join(', '),
     total: `Rp${String(order.total).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`,
     orderCode: order.code,
     headerUrl: `${origin}/assets/email-header.png`,

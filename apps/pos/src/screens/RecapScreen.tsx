@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { closeDrawer, loadClosings, loadDrawer, loadSales, messageOf, METHOD_LABEL, setFloat, voidSale, type Drawer, type PosEvent, type Sale } from '../lib/data';
-import { clock, dayAndClock, rupiah, voucherCode } from '../lib/format';
+import { clock, dayAndClock, itemQty, rupiah, voucherCode } from '../lib/format';
 import { itemsText, summarize } from '../lib/report';
-import { sendVouchers } from '../lib/voucher';
+import { sendVouchers, voucherTitle } from '../lib/voucher';
 import { Receipt, useQrs } from '../Receipt';
 import { AmountInput, Dialog, Problem, Segmented } from '../ui';
 
@@ -234,13 +234,13 @@ const SaleDialog = ({ sale, eventName, admin, onClose, onChanged }: { sale: Sale
       {sale.voided_at && <Problem>Dibatalkan oleh {sale.voided_by}: {sale.void_reason}</Problem>}
       <ul className="plain">
         {sale.pos_sale_items.map((i, n) => (
-          <li key={n}><span><b>{i.qty}×</b> {i.name}</span><b>{rupiah(i.price * i.qty)}</b></li>
+          <li key={n}><span>{itemQty(i)}</span><b>{rupiah(i.price * i.qty)}</b></li>
         ))}
       </ul>
       {sale.vouchers.length > 0 && (
         <ul className="plain">
-          {sale.vouchers.map((v) => (
-            <li key={v.code}><b className="code">{voucherCode(v.code)}{v.extra_prints ? <small> +{v.extra_prints} cetak</small> : null}</b><span>{v.redeemed_at ? `Dipakai ${clock(v.redeemed_at)}` : v.revoked_at ? 'Dibatalkan' : 'Belum dipakai'}</span></li>
+          {sale.vouchers.map((v, i) => (
+            <li key={v.code}><span>{voucherTitle(i, sale.vouchers.length)}<br /><b className="code">{voucherCode(v.code)}</b>{v.extra_prints ? <small> +{v.extra_prints} cetak</small> : null}</span><span>{v.redeemed_at ? `Dipakai ${clock(v.redeemed_at)}` : v.revoked_at ? 'Dibatalkan' : 'Belum dipakai'}</span></li>
           ))}
         </ul>
       )}

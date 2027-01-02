@@ -3,13 +3,15 @@ import type { Sale, SaleVoucher } from './data';
 import { voucherCode } from './format';
 
 /** What a voucher is good for. */
+/** Tells several vouchers of one purchase apart, in the words of the cart. */
+export const voucherTitle = (index: number, count: number) => (count > 1 ? `Voucher sesi ke-${index + 1}` : 'Voucher sesi foto');
 export const voucherFor = (v: { extra_prints?: number }) => `1 sesi foto${v.extra_prints ? ` + ${v.extra_prints} cetak ekstra` : ''}`;
 
 /** The booth scanner reads the plain code. */
 export const voucherQr = (code: string, width = 560) =>
   QRCode.toDataURL(code, { width, margin: 2, errorCorrectionLevel: 'M', color: { dark: '#1B1B16', light: '#FFFFFF' } });
 
-const voucherPicture = async (voucher: SaleVoucher, eventName: string): Promise<File> => {
+const voucherPicture = async (voucher: SaleVoucher, title: string, eventName: string): Promise<File> => {
   const { code } = voucher;
   const canvas = document.createElement('canvas');
   canvas.width = 720;
@@ -27,11 +29,11 @@ const voucherPicture = async (voucher: SaleVoucher, eventName: string): Promise<
   ctx.textAlign = 'center';
   const family = "'Plus Jakarta Sans Variable', sans-serif";
   ctx.font = `800 40px ${family}`;
-  ctx.fillText('Voucher Kelana', 360, 85);
+  ctx.fillText(title, 360, 85, 640);
   ctx.font = `800 76px ${family}`;
   ctx.fillText(voucherCode(code), 360, 805);
   ctx.font = `600 28px ${family}`;
-  ctx.fillText(`Berlaku untuk ${voucherFor(voucher)}`, 360, 862);
+  ctx.fillText(`Kode voucher${voucher.extra_prints ? `, termasuk ${voucher.extra_prints} cetak ekstra` : ''}`, 360, 862);
   ctx.fillText(eventName, 360, 905, 640);
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
   return new File([blob!], `voucher-${voucherCode(code)}.png`, { type: 'image/png' });
@@ -44,9 +46,9 @@ const voucherPicture = async (voucher: SaleVoucher, eventName: string): Promise<
  */
 export const sendVouchers = async (sale: Sale, eventName: string) => {
   const vouchers = sale.vouchers.filter((v) => !v.revoked_at && !v.redeemed_at);
-  const text = `Voucher foto Kelana (${eventName})\n${vouchers.map((v) => `${voucherCode(v.code)}${v.extra_prints ? ` (+${v.extra_prints} cetak ekstra)` : ''}`).join('\n')}\n\nTiap kode berlaku untuk 1 sesi. Scan atau ketik kodenya di booth.`;
+  const text = `Voucher foto Kelana (${eventName})\n${sale.vouchers.flatMap((v, i) => (vouchers.includes(v) ? [`${voucherTitle(i, sale.vouchers.length)}: ${voucherCode(v.code)}${v.extra_prints ? ` (termasuk ${v.extra_prints} cetak ekstra)` : ''}`] : [])).join('\n')}\n\nTiap voucher dipakai sekali. Scan atau ketik kodenya di booth.`;
   if (navigator.canShare?.({ files: [new File([], 'a.png', { type: 'image/png' })] })) {
-    const files = await Promise.all(vouchers.map((v) => voucherPicture(v, eventName)));
+    const files = await Promise.all(vouchers.map((v) => voucherPicture(v, voucherTitle(sale.vouchers.indexOf(v), sale.vouchers.length), eventName)));
     try {
       await navigator.share({ files, text });
       return;
