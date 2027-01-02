@@ -1,3 +1,5 @@
+import { requireSupabase } from '../lib/supabase';
+
 /**
  * Two-step gallery upload.
  *
@@ -57,10 +59,12 @@ export async function registerGallerySession(endpoint: string, token: string): P
   return response.json();
 }
 
-/** Deletes a session and all of its objects (files + meta marker) from the gallery. */
+/** Deletes a session and all of its objects from the gallery. The gallery only accepts a signed-in admin. */
 export async function deleteGallerySession(endpoint: string, token: string): Promise<void> {
+  const { data } = await requireSupabase().auth.getSession();
   const response = await fetch(`${endpoint}/api/sessions/${encodeURIComponent(token)}`, {
     method: 'DELETE',
+    headers: data.session ? { authorization: `Bearer ${data.session.access_token}` } : {},
   });
 
   if (!response.ok) {

@@ -79,7 +79,7 @@ function guessContentType(name: string): string {
 const corsHeaders = (): Record<string, string> => ({
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
-  'access-control-allow-headers': 'content-type',
+  'access-control-allow-headers': 'content-type, authorization',
 });
 
 function json(data: unknown, init: ResponseInit = {}): Response {
@@ -230,6 +230,34 @@ async function handleList(env: Env, token: string, origin: string): Promise<Resp
     });
 
   return json({ token, exists, files });
+}
+
+/**
+ * Lets a request through only when it carries the login of an active admin.
+ * The guest's link holds the session token, so the token alone proves nothing.
+ * Returns the refusal, or null when allowed.
+ */
+async function refuseUnlessAdmin(request: Request, env: Env): Promise<Response | null> {
+  const login = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1];
+  if (!login) return json({ error: 'Sign in as an admin first' }, { status: 401 });
+  try {
+    const response = await fetch(`${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/rpc/is_admin`, {
+      method: 'POST',
+      headers: {
+        apikey: env.SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${login}`,
+        'content-type': 'application/json',
+      },
+      body: '{}',
+    });
+    if (response.ok) {
+      return (await response.json()) === true ? null : json({ error: 'Only an admin can do this' }, { status: 403 });
+    }
+    if (response.status < 500) return json({ error: 'Your sign-in has expired. Sign in again.' }, { status: 401 });
+  } catch {
+    // Fall through: when the login cannot be checked, nothing is deleted.
+  }
+  return json({ error: 'Could not check the admin login. Try again.' }, { status: 502 });
 }
 
 /** Deletes every object (files + meta marker) belonging to a session. */
@@ -769,13 +797,13 @@ export default {
       return handleMarkReady(env, token);
     }
 
-    // Delete a session and all of its objects (files + meta marker).
+    // Delete a session and all of its objects (files + meta marker). Admins only.
     if (request.method === 'DELETE' && pathname.startsWith('/api/sessions/')) {
       const token = pathname.slice('/api/sessions/'.length).split('/')[0];
       if (!token) {
         return json({ error: 'Missing token' }, { status: 400 });
       }
-      return handleDeleteSession(env, token);
+      return (await refuseUnlessAdmin(request, env)) ?? handleDeleteSession(env, token);
     }
 
     // Gallery file list (consumed by the page's fetch).
