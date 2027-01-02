@@ -9,7 +9,9 @@
  * Effects spec, applied in order with clamping, like the browser does.
  */
 
-import { applyLookToPixels, parseLook } from './looks';
+import { findFaces } from './faces';
+import { applyLookToPixels, parseLook, splitSmoothSkin } from './looks';
+import { smoothSkin } from './smoothSkin';
 
 type Rgb = [number, number, number];
 type Op = (c: Rgb) => Rgb;
@@ -172,8 +174,41 @@ export const applyCssFilterToImage = (
  */
 export const filteredSource = <T extends CanvasImageSource & { width: number; height: number }>(
   source: T,
-  filter: string,
+  requested: string,
 ): { image: T | HTMLCanvasElement; ctxFilter: string } => {
-  if (!filter || filter === 'none' || (!parseLook(filter) && supportsCanvasFilter())) return { image: source, ctxFilter: filter || 'none' };
+  // Smoothing needs the faces first: see `preparePhoto`.
+  const { filter } = splitSmoothSkin(requested);
+  if (filter === 'none' || (!parseLook(filter) && supportsCanvasFilter())) return { image: source, ctxFilter: filter };
   return { image: applyCssFilterToImage(source, filter), ctxFilter: 'none' };
+};
+
+/**
+ * `filteredSource` for a loaded photo, with skin smoothing when the filter asks
+ * for it. If the faces cannot be searched, the photo prints unsmoothed.
+ */
+export const preparePhoto = async (
+  image: HTMLImageElement,
+  filter: string,
+  maxSide = 2400,
+): Promise<{ image: HTMLImageElement | HTMLCanvasElement; ctxFilter: string }> => {
+  const { filter: plain, smooth } = splitSmoothSkin(filter);
+  if (!smooth) return filteredSource(image, plain);
+  try {
+    const faces = await findFaces(image.src, image);
+    if (faces.length === 0) return filteredSource(image, plain);
+    const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return filteredSource(image, plain);
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    smoothSkin(pixels, faces);
+    ctx.putImageData(pixels, 0, 0);
+    return filteredSource<HTMLImageElement | HTMLCanvasElement>(canvas, plain);
+  } catch (error) {
+    console.error('Skin smoothing failed:', error);
+    return filteredSource(image, plain);
+  }
 };

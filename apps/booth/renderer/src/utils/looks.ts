@@ -51,6 +51,16 @@ const PRESETS = {
 
 export type LookName = 'cerah' | keyof typeof PRESETS;
 
+const SMOOTH = ' smooth-skin';
+
+/** Adds (or not) the skin smoothing to a filter; it combines with every look. */
+export const withSmoothSkin = (filter: string, smooth: boolean): string => (smooth ? filter + SMOOTH : filter);
+
+export const splitSmoothSkin = (filter: string | undefined): { filter: string; smooth: boolean } => {
+  const value = filter || 'none';
+  return value.endsWith(SMOOTH) ? { filter: value.slice(0, -SMOOTH.length), smooth: true } : { filter: value, smooth: false };
+};
+
 /**
  * Looks travel through the same `filter` string as CSS filters, written as
  * `look(name)`. Browsers do not know it: draw with `filteredSource` (canvas)
@@ -64,7 +74,7 @@ export const parseLook = (filter: string | undefined): LookName | null => {
 };
 
 /** 0..1: how much a color looks like skin. Every skin tone shares this hue band; only lightness differs. */
-const skinWeight = (a: number, b: number): number => {
+export const skinWeight = (a: number, b: number): number => {
   const chroma = Math.hypot(a, b);
   const hue = (Math.atan2(b, a) * 180) / Math.PI;
   return (

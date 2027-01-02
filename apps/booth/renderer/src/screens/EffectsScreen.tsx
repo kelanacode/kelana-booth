@@ -7,6 +7,7 @@ import { createResultLiveFramed } from '../utils/resultExport';
 import { listActiveGifFrames, resolveGifFrameChoice } from '../lib/gifFrames';
 import { useGlobalBoothSettings } from '../lib/boothSettings';
 import EffectsView, { type EffectsGifFrame } from '../components/booth/EffectsView';
+import { warmFaces } from '../utils/faces';
 import { useDeferredAction } from '../lib/useDeferredAction';
 import { DEFAULT_GIF_ADJUST, isDefaultGifAdjust, type GifAdjust } from '../utils/gifAdjust';
 
@@ -46,6 +47,19 @@ export const EffectsScreen: React.FC = () => {
       alive = false;
     };
   }, []);
+
+  // Find the faces once the screen has settled, so skin smoothing shows at once.
+  useEffect(() => {
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      const urls = getSelectedPhotoUrls(photoSlots).filter((url): url is string => Boolean(url));
+      void warmFaces(urls, () => cancelled);
+    }, 1500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [photoSlots]);
 
   // The live photo is never filtered, so it is rendered once for this screen.
   useEffect(() => {

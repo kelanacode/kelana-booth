@@ -20,7 +20,7 @@ import {
 import { resolveFrameTemplate, resolveObjectPosition } from '../utils/frameConfig';
 import { getFrameTemplate, listFrameTemplates } from '../lib/frames';
 import FilteredImage from '../components/FilteredImage';
-import { FILTERS, getCanvasFilter } from '../utils/filters';
+import { FILTERS, getCanvasFilter, joinFilterId, splitFilterId } from '../utils/filters';
 import { applyPhotoTransform, isIdentityTransform } from '../utils/photoTransform';
 import { listActiveGifFrames, resolveGifFrameChoice } from '../lib/gifFrames';
 import { autoSelectedFrameId, fetchBoothSettings, type GlobalBoothSettings } from '../lib/boothSettings';
@@ -1279,14 +1279,30 @@ export const OrganizeScreen: React.FC<{ token: string }> = ({ token }) => {
       {/* Filter rail (timed flow: the guest picks the look here) */}
       <div className="absolute inset-x-0 bottom-14 z-[90] border-t-2 border-pbx-line bg-pbx-paper/95 backdrop-blur lg:bottom-0">
         <div className="pb-scroll mx-auto flex max-w-5xl gap-3 overflow-x-auto px-3 py-2.5">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={splitFilterId(filterId).smooth}
+            onClick={() => setFilterId((current) => joinFilterId(splitFilterId(current).id, !splitFilterId(current).smooth))}
+            className="flex shrink-0 flex-col items-center gap-1 border-r-2 border-pbx-line pr-3"
+          >
+            <span className="grid h-12 w-12 place-items-center" aria-hidden="true">
+              <span className={`flex h-6 w-11 items-center rounded-full p-0.5 ${splitFilterId(filterId).smooth ? 'bg-pbx-brand' : 'bg-pbx-ink/30'}`}>
+                <span className={`h-5 w-5 rounded-full bg-white transition-transform ${splitFilterId(filterId).smooth ? 'translate-x-5' : ''}`} />
+              </span>
+            </span>
+            <span className={`text-[0.65rem] ${splitFilterId(filterId).smooth ? 'font-black text-pbx-brand-strong' : 'font-bold text-pbx-ink/70'}`}>
+              Haluskan
+            </span>
+          </button>
           {FILTERS.map((option) => {
-            const selected = option.id === filterId;
+            const selected = option.id === splitFilterId(filterId).id;
             const sample = photos[0] ? photoUrlFor(photos[0].name) : undefined;
             return (
               <button
                 key={option.id}
                 type="button"
-                onClick={() => setFilterId(option.id)}
+                onClick={() => setFilterId((current) => joinFilterId(option.id, splitFilterId(current).smooth))}
                 aria-pressed={selected}
                 className="flex shrink-0 flex-col items-center gap-1"
               >

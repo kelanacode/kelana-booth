@@ -4,7 +4,7 @@
  * - Cache-first for static assets (hashed by Vite in production)
  * Bump CACHE_NAME whenever you ship a new build so caches refresh.
  */
-const CACHE_NAME = 'photobooth-v4';
+const CACHE_NAME = 'photobooth-v5';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
@@ -43,7 +43,7 @@ self.addEventListener('fetch', (event) => {
   // paths — otherwise future deploys keep serving the poisoned response.
   // The extension alone is not enough: a rewrite answers /admin/assets/x.js
   // with index.html too, so also reject HTML bodies (cached or fresh).
-  const looksStatic = /\.(js|css|webmanifest|png|ico|gif|jpe?g|svg|woff2?)$/i.test(url.pathname);
+  const looksStatic = /\.(js|css|webmanifest|png|ico|gif|jpe?g|svg|woff2?|wasm|task)$/i.test(url.pathname);
   const isHtml = (response) => (response.headers.get('content-type') || '').includes('text/html');
   event.respondWith(
     caches.match(request).then((cached) => {

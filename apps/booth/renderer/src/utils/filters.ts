@@ -1,4 +1,4 @@
-import { lookFilter } from './looks';
+import { lookFilter, withSmoothSkin } from './looks';
 
 export interface FilterOption {
   id: string;
@@ -44,11 +44,23 @@ const RETIRED_FILTERS: FilterOption[] = [
   { id: 'booth', name: 'Vintage Booth', className: '', canvasFilter: 'grayscale(1) sepia(0.65) saturate(0.9) contrast(1.5) brightness(0.8)' },
 ];
 
-export const getFilterById = (id: string | null | undefined): FilterOption =>
-  [...FILTERS, ...RETIRED_FILTERS].find((filter) => filter.id === id) ?? FILTERS[0];
+/** Smoothing is stored with the filter id, so it reaches every print and reprint the filter does. */
+const SMOOTH_SUFFIX = '+halus';
+
+export const splitFilterId = (id: string | null | undefined): { id: string; smooth: boolean } => {
+  const value = id || 'original';
+  return value.endsWith(SMOOTH_SUFFIX) ? { id: value.slice(0, -SMOOTH_SUFFIX.length), smooth: true } : { id: value, smooth: false };
+};
+
+export const joinFilterId = (id: string, smooth: boolean): string => (smooth ? id + SMOOTH_SUFFIX : id);
+
+export const getFilterById = (id: string | null | undefined): FilterOption => {
+  const plain = splitFilterId(id).id;
+  return [...FILTERS, ...RETIRED_FILTERS].find((filter) => filter.id === plain) ?? FILTERS[0];
+};
 
 export const getFilterClassName = (id: string | null | undefined): string =>
   getFilterById(id).className;
 
 export const getCanvasFilter = (id: string | null | undefined): string =>
-  getFilterById(id).canvasFilter;
+  withSmoothSkin(getFilterById(id).canvasFilter, splitFilterId(id).smooth);

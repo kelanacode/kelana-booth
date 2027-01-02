@@ -2,7 +2,7 @@ import { FrameConfig, FramePhotoPlacement, FrameQRPlacement, FrameTemplateConfig
 import { resolveFrameTemplate, resolveObjectPosition } from './frameConfig';
 import { getSelectedPhotoUrls, getSelectedLiveFrames } from './photoSlots';
 import { getCanvasFilter } from './filters';
-import { filteredSource } from './canvasFilter';
+import { filteredSource, preparePhoto } from './canvasFilter';
 import { downloadBlob, downloadStamp } from './download';
 import { clampGifAdjust, FULL_GIF_WINDOW, gifCanvasAspect, type GifAdjust, type GifWindow } from './gifAdjust';
 import { resolveGifSlot } from '../lib/gifFrames';
@@ -66,6 +66,8 @@ const drawSlotImage = async (
   }
 
   const image = await loadImage(imageUrl);
+  // Pre-filtered copy for looks and where the browser ignores ctx.filter (iPhone Safari).
+  const filtered = await preparePhoto(image, canvasFilter);
   const x = slot.x;
   const y = slot.y;
   const width = slot.width;
@@ -108,8 +110,6 @@ const drawSlotImage = async (
   drawX = x + (width - drawWidth) * position.x;
   drawY = y + (height - drawHeight) * position.y;
 
-  // Pre-filtered copy where the browser ignores ctx.filter (iPhone Safari).
-  const filtered = filteredSource(image, canvasFilter);
   ctx.filter = filtered.ctxFilter;
   const photoScale = Math.max(1, slot.photoScale ?? 1);
   const photoOffsetX = slot.photoOffsetX ?? 0;

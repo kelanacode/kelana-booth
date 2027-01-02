@@ -3,7 +3,7 @@ import type { BoothCopywriting, BoothTheme, FrameConfig } from '@photo-booth/typ
 import FilteredImage from '../FilteredImage';
 import FrameCanvas from '../FrameCanvas';
 import { withAlpha } from '../../lib/appearance';
-import { FILTERS, getCanvasFilter } from '../../utils/filters';
+import { FILTERS, getCanvasFilter, joinFilterId, splitFilterId } from '../../utils/filters';
 import { resolveFrameTemplate } from '../../utils/frameConfig';
 import {
   clampGifAdjust,
@@ -386,6 +386,7 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
   const template = resolveFrameTemplate(frame, photoSlotCount);
   const ratio = template.width / template.height;
   const filter = getCanvasFilter(filterId);
+  const { id: lookId, smooth } = splitFilterId(filterId);
   const photos = photoUrls.filter((url): url is string => Boolean(url));
   const sample = photos[0];
   const gifPhotos = gifPhotoUrls?.length ? gifPhotoUrls : photos;
@@ -567,15 +568,38 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
               )}
             </div>
           </div>
+          <div className="flex justify-center px-3 pb-2">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={smooth}
+              onClick={() => onFilterChange?.(joinFilterId(lookId, !smooth))}
+              className="flex min-h-10 items-center gap-2.5 rounded-full border-2 px-4 text-sm font-black transition"
+              style={
+                smooth
+                  ? { borderColor: theme.deep, backgroundColor: theme.tertiary, color: theme.tertiaryForeground }
+                  : { borderColor: withAlpha(theme.surfaceForeground, 0.35), color: theme.surfaceForeground }
+              }
+            >
+              <span
+                className="flex h-5 w-9 shrink-0 items-center rounded-full p-0.5"
+                style={{ backgroundColor: smooth ? theme.deep : withAlpha(theme.surfaceForeground, 0.35) }}
+                aria-hidden="true"
+              >
+                <span className={`h-4 w-4 rounded-full bg-white transition-transform ${smooth ? 'translate-x-4' : ''}`} />
+              </span>
+              {copy.effectsSmoothLabel}
+            </button>
+          </div>
           <ChipRail theme={theme}>
             {FILTERS.map((option) => {
-              const selected = option.id === filterId;
+              const selected = option.id === lookId;
               const isNone = option.id === 'original';
               return (
                 <button
                   key={option.id}
                   type="button"
-                  onClick={() => onFilterChange?.(option.id)}
+                  onClick={() => onFilterChange?.(joinFilterId(option.id, smooth))}
                   aria-pressed={selected}
                   className="flex shrink-0 flex-col items-center gap-1"
                   style={{ color: theme.cardForeground }}

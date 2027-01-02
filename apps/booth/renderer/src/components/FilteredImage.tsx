@@ -1,40 +1,47 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { applyLookToPixels, parseLook, type LookName } from '../utils/looks';
+import { findFaces } from '../utils/faces';
+import { applyLookToPixels, parseLook, splitSmoothSkin, type LookName } from '../utils/looks';
+import { smoothSkin } from '../utils/smoothSkin';
 
-/** The photo's pixels at preview size, decoded once and shared by every look and slot showing it. */
-const PIXEL_CACHE_SIZE = 12;
+/** The photo's pixels at preview size, decoded (and smoothed) once and shared by every look and slot showing it. */
+const PIXEL_CACHE_SIZE = 16;
 const pixelCache = new Map<string, Promise<ImageData>>();
 
-const loadPixels = (src: string, maxSide: number): Promise<ImageData> => {
-  const key = `${maxSide}|${src}`;
-  let pixels = pixelCache.get(key);
-  if (pixels) {
-    pixelCache.delete(key);
-  } else {
-    pixels = new Promise<ImageData>((resolve, reject) => {
-      const image = new Image();
-      // Reading pixels needs CORS-clean images (gallery photos on the organize page).
-      if (/^https?:/i.test(src)) image.crossOrigin = 'anonymous';
-      image.onload = () => {
-        const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        if (!ctx) return reject(new Error('2D canvas context unavailable'));
-        try {
-          ctx.imageSmoothingQuality = 'high';
-          ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-          resolve(ctx.getImageData(0, 0, canvas.width, canvas.height));
-        } catch (error) {
-          reject(error);
-        }
-      };
-      image.onerror = () => reject(new Error('Failed to load the photo for its look'));
-      image.src = src;
-    });
-    pixels.catch(() => pixelCache.delete(key));
+const readPixels = async (src: string, maxSide: number, smooth: boolean): Promise<ImageData> => {
+  const image = new Image();
+  // Reading pixels needs CORS-clean images (gallery photos on the organize page).
+  if (/^https?:/i.test(src)) image.crossOrigin = 'anonymous';
+  await new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve();
+    image.onerror = () => reject(new Error('Failed to load the photo for its look'));
+    image.src = src;
+  });
+  const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) throw new Error('2D canvas context unavailable');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  if (smooth) {
+    try {
+      smoothSkin(pixels, await findFaces(image.src, image));
+    } catch (error) {
+      // Same as the print: the look still applies, without smoothing.
+      console.error('Skin smoothing failed:', error);
+    }
   }
+  return pixels;
+};
+
+const loadPixels = (src: string, maxSide: number, smooth: boolean): Promise<ImageData> => {
+  const key = `${maxSide}|${smooth}|${src}`;
+  const known = pixelCache.get(key);
+  const pixels = known ?? readPixels(src, maxSide, smooth);
+  if (known) pixelCache.delete(key);
+  else pixels.catch(() => pixelCache.delete(key));
   // Most recently used last; the oldest goes first.
   pixelCache.set(key, pixels);
   if (pixelCache.size > PIXEL_CACHE_SIZE) pixelCache.delete(pixelCache.keys().next().value as string);
@@ -44,7 +51,7 @@ const loadPixels = (src: string, maxSide: number): Promise<ImageData> => {
 interface FilteredImageProps {
   src: string;
   alt: string;
-  /** A CSS filter or a `look(...)`, as returned by `getCanvasFilter`. */
+  /** A CSS filter or a `look(...)`, with or without skin smoothing, as returned by `getCanvasFilter`. */
   filter?: string;
   /** Longest side of the pixels a look is computed on. */
   maxSide?: number;
@@ -52,8 +59,8 @@ interface FilteredImageProps {
   style?: React.CSSProperties;
 }
 
-const LookCanvas: React.FC<Omit<FilteredImageProps, 'filter'> & { look: LookName; maxSide: number }> = ({
-  src, alt, look, maxSide, className, style,
+const LookCanvas: React.FC<Omit<FilteredImageProps, 'filter'> & { look: LookName | null; smooth: boolean; maxSide: number }> = ({
+  src, alt, look, smooth, maxSide, className, style,
 }) => {
   const ref = useRef<HTMLCanvasElement>(null);
   // The photo currently painted: a new look keeps the old one visible until it is ready.
@@ -63,12 +70,12 @@ const LookCanvas: React.FC<Omit<FilteredImageProps, 'filter'> & { look: LookName
   useEffect(() => {
     let alive = true;
     setFailed(false);
-    loadPixels(src, maxSide)
+    loadPixels(src, maxSide, smooth)
       .then((pixels) => {
         const canvas = ref.current;
         if (!alive || !canvas) return;
         const out = new ImageData(new Uint8ClampedArray(pixels.data), pixels.width, pixels.height);
-        applyLookToPixels(out.data, look);
+        if (look) applyLookToPixels(out.data, look);
         canvas.width = pixels.width;
         canvas.height = pixels.height;
         canvas.getContext('2d')?.putImageData(out, 0, 0);
@@ -81,7 +88,7 @@ const LookCanvas: React.FC<Omit<FilteredImageProps, 'filter'> & { look: LookName
     return () => {
       alive = false;
     };
-  }, [src, look, maxSide]);
+  }, [src, look, smooth, maxSide]);
 
   return (
     <>
@@ -100,9 +107,11 @@ const LookCanvas: React.FC<Omit<FilteredImageProps, 'filter'> & { look: LookName
 
 /** An `<img>` that also understands Kelana's looks, with the same colors as the print. */
 export const FilteredImage: React.FC<FilteredImageProps> = ({ filter = 'none', maxSide = 1000, ...rest }) => {
-  const look = parseLook(filter);
-  if (look) return <LookCanvas {...rest} look={look} maxSide={maxSide} />;
-  return <img src={rest.src} alt={rest.alt} draggable={false} className={rest.className} style={{ ...rest.style, filter }} />;
+  const { filter: plain, smooth } = splitSmoothSkin(filter);
+  const look = parseLook(plain);
+  const style = look ? rest.style : { ...rest.style, filter: plain };
+  if (look || smooth) return <LookCanvas {...rest} style={style} look={look} smooth={smooth} maxSide={maxSide} />;
+  return <img src={rest.src} alt={rest.alt} draggable={false} className={rest.className} style={style} />;
 };
 
 export default FilteredImage;

@@ -294,6 +294,7 @@ export interface BoothCopywriting {
   effectsGifLabel: string;
   effectsNone: string;
   effectsTapToZoom: string;
+  effectsSmoothLabel: string;
   effectsNextButton: string;
   effectsNextStepButton: string;
   effectsBackButton: string;
@@ -576,6 +577,7 @@ export const DEFAULT_BOOTH_APPEARANCE: BoothAppearance = {
     effectsGifLabel: 'GIF',
     effectsNone: 'Tanpa',
     effectsTapToZoom: 'Tap untuk perbesar',
+    effectsSmoothLabel: 'Haluskan kulit',
     effectsNextButton: 'Selesai & ambil QR',
     effectsNextStepButton: 'Lanjut: pilih template GIF',
     effectsBackButton: 'Kembali',
@@ -830,6 +832,7 @@ export const BOOTH_COPY_GROUPS: BoothCopyGroup[] = [
       { key: 'effectsGifLabel', label: 'GIF label' },
       { key: 'effectsNone', label: 'No filter / no GIF frame' },
       { key: 'effectsTapToZoom', label: 'Tap to enlarge hint' },
+      { key: 'effectsSmoothLabel', label: 'Skin smoothing switch' },
       { key: 'effectsNextButton', label: 'Next button' },
       { key: 'effectsNextStepButton', label: 'Phone step 1 button (to the GIF step)' },
       { key: 'effectsBackButton', label: 'Phone step 2 back button' },
