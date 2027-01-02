@@ -1,4 +1,4 @@
-import { createClient, FunctionsHttpError } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 
 export const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
 
@@ -109,10 +109,6 @@ const MESSAGES: Record<string, string> = {
   not_enough_cash: 'Uang yang diterima masih kurang.',
   already_void: 'Transaksi ini sudah dibatalkan.',
   drawer_in_use: 'Sudah ada penjualan tunai. Tutup kasir dulu untuk mengganti modal.',
-  email_exists: 'Email itu sudah dipakai akun lain.',
-  weak_password: 'Password minimal 8 karakter.',
-  bad_input: 'Isi nama dan email yang benar.',
-  own_account: 'Anda tidak bisa menonaktifkan akun sendiri.',
   invalid_credentials: 'Email atau password salah.',
 };
 
@@ -240,16 +236,4 @@ export const saveOverride = async (row: Override) => {
 export const saveQris = async (image: string | null) => {
   const { error, status } = await supabase.from('pos_settings').update({ qris_image: image }).eq('id', true);
   if (error) fail(error, status);
-};
-
-export const loadStaff = async () =>
-  unwrap(await supabase.from('staff').select('*').order('created_at')) as Staff[];
-export const staffAction = async (body: Record<string, unknown>) => {
-  const { error } = await supabase.functions.invoke('staff-admin', { body });
-  if (!error) return;
-  if (error instanceof FunctionsHttpError) {
-    const answer = await (error.context as Response).json().catch(() => ({}));
-    throw new PosError(String(answer.error ?? 'unknown'));
-  }
-  throw new PosError('offline', true);
 };
