@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { messageOf, type PosEvent } from '../lib/data';
 import { dayAndClock, localPhone, rupiah, voucherCode, wibClock, wibDate, wibDay } from '../lib/format';
+import { itemRows, itemsLine } from '../lib/items';
 import { voucherTitle } from '../lib/voucher';
-import { confirmOrder, guestChat, loadOrders, loadPoSettings, loadProof, orderItems, rejectOrder, savePoSettings, type OrderStatus, type PoSettings, type StaffOrder } from '../lib/preorder';
+import { confirmOrder, guestChat, loadOrders, loadPoSettings, loadProof, rejectOrder, savePoSettings, type OrderStatus, type PoSettings, type StaffOrder } from '../lib/preorder';
 import { Dialog, Problem } from '../ui';
 
 type Filter = 'check' | 'today' | 'tomorrow' | 'all';
@@ -76,7 +77,7 @@ export const PreorderScreen = ({ event, openOrder, eventSelect, admin, paymentRe
               <li key={o.id}>
                 <button className={o.id === openId ? 'picked' : ''} onClick={() => setOpenId(o.id)}>
                   <time>{wibClock(o.slot_at)}{(filter === 'all' || filter === 'check') && <small>{wibDay(o.slot_at, 'short')}</small>}</time>
-                  <span className="grow">{o.name}<small>{orderItems(o.items)}</small></span>
+                  <span className="grow">{o.name}<small>{itemsLine(o.items)}</small></span>
                   <span className={`po-status ${o.status}`}>{o.status === 'claimed' ? `Cek ${rupiah(o.total)}` : o.status === 'paid' && o.sale?.vouchers.every((v) => v.redeemed_at) ? 'Selesai' : STATUS[o.status]}</span>
                 </button>
               </li>
@@ -137,7 +138,7 @@ const Detail = ({ order: o, eventName, onClose, onChanged }: { order: StaffOrder
       <ul className="plain">
         <li><span>Event</span><b>{eventName}</b></li>
         <li><span>Datang</span><b>{wibDay(o.slot_at, 'short')}, {wibClock(o.slot_at)}</b></li>
-        {o.items.map((i) => <li key={i.product_id}><span>{i.name}</span><b>{i.qty} × {rupiah(i.price)}</b></li>)}
+        {itemRows(o.items).map((i, n) => <li key={n} className={i.addon ? 'sub' : ''}><span>{i.text}</span><b>{rupiah(i.total)}</b></li>)}
         <li><span>Nomor pesanan</span><b>{o.code}</b></li>
         <li><span>Email</span><b>{o.email}</b></li>
         <li><span>Status</span><b>{STATUS[o.status]}{o.decided_by && (o.status === 'paid' || o.status === 'rejected') ? ` (${o.decided_by})` : ''}</b></li>

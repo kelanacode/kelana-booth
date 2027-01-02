@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { closeDrawer, loadClosings, loadDrawer, loadSales, messageOf, METHOD_LABEL, setFloat, voidSale, type Drawer, type PosEvent, type Sale } from '../lib/data';
-import { clock, dayAndClock, itemQty, rupiah, voucherCode } from '../lib/format';
-import { itemsText, summarize } from '../lib/report';
+import { clock, dayAndClock, rupiah, voucherCode } from '../lib/format';
+import { itemRows } from '../lib/items';
+import { itemsText, productLabel, summarize } from '../lib/report';
 import { sendVouchers, voucherTitle } from '../lib/voucher';
 import { Receipt, useQrs } from '../Receipt';
 import { AmountInput, Dialog, Problem, Segmented } from '../ui';
@@ -78,11 +79,11 @@ export const RecapScreen = ({ event, eventSelect, admin }: { event?: PosEvent; e
       </section>
       <section className="recap-main">
         <Problem>{error}</Problem>
-        <h2>Paling laku</h2>
+        <h2>Produk terjual</h2>
         {s.products.length ? (
           <div className="bars">
-            {s.products.slice(0, 5).map((p) => (
-              <div key={p.name}><span>{p.name}</span><span><i style={{ width: `${(p.qty / s.products[0].qty) * 100}%` }} /></span><b>{p.qty}</b></div>
+            {s.products.slice(0, 8).map((p) => (
+              <div key={p.name} className={p.category === 'cetak' ? 'sub' : ''}><span>{productLabel(p)}</span><span><i style={{ width: `${(p.qty / Math.max(...s.products.map((x) => x.qty))) * 100}%` }} /></span><b>{p.qty}</b></div>
             ))}
           </div>
         ) : (
@@ -233,8 +234,8 @@ const SaleDialog = ({ sale, eventName, admin, onClose, onChanged }: { sale: Sale
     <Dialog title={rupiah(sale.total)} subtitle={`${dayAndClock(sale.created_at)} · ${METHOD_LABEL[sale.method]} · ${sale.cashier_name}`} onClose={onClose}>
       {sale.voided_at && <Problem>Dibatalkan oleh {sale.voided_by}: {sale.void_reason}</Problem>}
       <ul className="plain">
-        {sale.pos_sale_items.map((i, n) => (
-          <li key={n}><span>{itemQty(i)}</span><b>{rupiah(i.price * i.qty)}</b></li>
+        {itemRows(sale.pos_sale_items, sale.vouchers).map((i, n) => (
+          <li key={n} className={i.addon ? 'sub' : ''}><span>{i.text}</span><b>{rupiah(i.total)}</b></li>
         ))}
       </ul>
       {sale.vouchers.length > 0 && (

@@ -4,7 +4,7 @@ import boldUrl from '../assets/jakarta-bold.ttf?url';
 import mediumUrl from '../assets/jakarta-medium.ttf?url';
 import { METHOD_LABEL } from './data';
 import { clock, dayAndClock, digits, rupiah, voucherCode } from './format';
-import { C, fileName, itemsText, LOGO_RATIO, logoPicture, summarize, type ReportInput } from './report';
+import { C, fileName, itemsText, LOGO_RATIO, logoPicture, productLabel, summarize, type ReportInput } from './report';
 import { voucherFor } from './voucher';
 
 // A4 in millimetres.
@@ -118,10 +118,10 @@ export const buildPdf = async (input: ReportInput): Promise<jsPDF> => {
   const right = (content: string, styles: Partial<Styles> = {}): CellDef => ({ content, styles: { halign: 'right', ...styles } });
 
   if (s.products.length) {
-    const most = s.products[0].qty;
+    const most = Math.max(...s.products.map((p) => p.qty));
     section('Produk terjual', {
       head: [['Produk', '', right('Terjual'), right('Omzet')]],
-      body: s.products.map((p) => [{ content: p.name, styles: { fontStyle: 'bold' } }, '', right(digits(p.qty)), right(rupiah(p.total))]),
+      body: s.products.map((p) => [{ content: productLabel(p), styles: p.category === 'cetak' ? { cellPadding: { vertical: 2.1, left: 7, right: 2.5 } } : { fontStyle: 'bold' } }, '', right(digits(p.qty)), right(rupiah(p.total))]),
       foot: [['Total', '', right(digits(s.products.reduce((n, p) => n + p.qty, 0))), right(rupiah(s.total))]],
       columnStyles: { 1: { cellWidth: 56 }, 2: { cellWidth: 20 }, 3: { cellWidth: 34 } },
       didDrawCell: ({ section: part, column, row, cell }) => {

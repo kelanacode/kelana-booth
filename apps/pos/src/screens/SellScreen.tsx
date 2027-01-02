@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { CATEGORIES, createSale, findSale, messageOf, PosError, productsFor, type Catalog, type Category, type Method, type PendingSale, type PosEvent, type Sale } from '../lib/data';
 import { cartLines, SessionAddons, setQty, Stepper, toItems, type Cart } from '../addons';
-import { digits, itemQty, rupiah } from '../lib/format';
+import { digits, rupiah } from '../lib/format';
+import { itemRows } from '../lib/items';
 import { ProductArt } from '../ProductArt';
 import { Problem, Segmented } from '../ui';
 
@@ -168,8 +169,8 @@ export const SellScreen = ({ catalog, event, eventSelect, admin, onPaid, onRefre
           <p className="pay-label">Total bayar</p>
           <p className="pay-total">{rupiah(total)}</p>
           <ul>
-            {lines.map((l) => (
-              <li key={l.id}><span>{itemQty(l)}</span><b>{rupiah(l.price * l.qty)}</b></li>
+            {itemRows(lines).map((l, n) => (
+              <li key={n} className={l.addon ? 'sub' : ''}><span>{l.text}</span><b>{rupiah(l.total)}</b></li>
             ))}
           </ul>
         </section>

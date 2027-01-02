@@ -1,19 +1,21 @@
-import type { Closing, Sale } from './data';
-import { itemQty } from './format';
+import type { Category, Closing, Sale } from './data';
+import { itemsLine } from './items';
 
 export const itemsText = (sale: Sale) =>
-  sale.pos_sale_items.map(itemQty).join(', ');
+  itemsLine(sale.pos_sale_items);
 
+const ORDER: Category[] = ['sesi', 'cetak', 'merch'];
+export const productLabel = (p: { name: string; category: Category }) => (p.category === 'cetak' ? `+ ${p.name}` : p.name);
 export const summarize = (all: Sale[]) => {
   const sales = all.filter((s) => !s.voided_at);
   const sum = (rows: Sale[]) => rows.reduce((total, s) => total + s.total, 0);
   const cash = sum(sales.filter((s) => s.method === 'tunai'));
   const total = sum(sales);
   const vouchers = sales.flatMap((s) => s.vouchers);
-  const byName = new Map<string, { name: string; qty: number; total: number }>();
+  const byName = new Map<string, { name: string; qty: number; total: number; category: Category }>();
   for (const item of sales.flatMap((s) => s.pos_sale_items)) {
     const key = item.product_id ?? item.name;
-    const row = byName.get(key) ?? { name: item.name, qty: 0, total: 0 };
+    const row = byName.get(key) ?? { name: item.name, qty: 0, total: 0, category: item.category };
     row.qty += item.qty;
     row.total += item.qty * item.price;
     byName.set(key, row);
@@ -25,7 +27,8 @@ export const summarize = (all: Sale[]) => {
     qris: total - cash,
     voucherCount: vouchers.length,
     voucherUsed: vouchers.filter((v) => v.redeemed_at).length,
-    products: [...byName.values()].sort((a, b) => b.qty - a.qty),
+    // Add-ons come right after the sessions they belong to.
+    products: [...byName.values()].sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category) || b.qty - a.qty),
   };
 };
 

@@ -220,7 +220,7 @@ export function renderResultEmail(input: ResultEmailInput): { html: string; text
 }
 
 const detailRow = (label: string, value: string) =>
-  `<tr><td style="padding:7px 0;white-space:nowrap;font-family:${SANS};font-size:15px;color:#7A7461;">${label}</td><td align="right" style="padding:7px 0 7px 16px;font-family:${SANS};font-size:15px;font-weight:800;color:${NAVY};">${escapeHtml(value)}</td></tr>`;
+  `<tr><td style="padding:7px 0;white-space:nowrap;font-family:${SANS};font-size:15px;color:#7A7461;">${label}</td><td align="right" style="padding:7px 0 7px 16px;font-family:${SANS};font-size:15px;font-weight:800;color:${NAVY};">${escapeHtml(value).replace(/\n(\+[^\n]*)/g, '<br/><span style="font-weight:600;font-size:14px;">$1</span>').replace(/\n/g, '<br/>')}</td></tr>`;
 
 /** Same words as the POS. */
 const voucherTitle = (index: number, count: number) => (count > 1 ? `Voucher sesi ke-${index + 1}` : 'Voucher sesi foto');
@@ -306,7 +306,7 @@ export function renderVoucherEmail(input: VoucherEmailInput): { html: string; te
     `Halo ${input.name}, pesananmu sudah lunas.`,
     `Event: ${input.event}`,
     `Datang: ${input.when}`,
-    `Pesanan: ${input.items}`,
+    `Pesanan: ${input.items.replace(/\n/g, '\n  ')}`,
     `Total: ${input.total}`,
     `Nomor pesanan: ${input.orderCode}`,
     ``,

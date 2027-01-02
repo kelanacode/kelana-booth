@@ -1,5 +1,5 @@
 import { supabase, unwrap, fail, type Category } from './data';
-import { itemQty, voucherCode, wibClock, wibDay } from './format';
+import { voucherCode, wibClock, wibDay } from './format';
 
 export type OrderStatus = 'unpaid' | 'claimed' | 'paid' | 'rejected' | 'expired' | 'cancelled';
 export interface OrderItem {
@@ -8,6 +8,7 @@ export interface OrderItem {
   category: Category;
   price: number;
   qty: number;
+  prints?: number[] | null;
 }
 export interface OrderVoucher {
   code: string;
@@ -146,7 +147,6 @@ export const savePoSettings = async (eventId: string, settings: PoSettings) => {
   if (error) fail(error, status);
 };
 
-export const orderItems = (items: OrderItem[]) => items.map(itemQty).join(', ');
 /** Opens a chat with Kelana about this order. */
 export const helpLink = (whatsapp: string, o: GuestOrder, total: string) =>
   `https://wa.me/${whatsapp}?text=${encodeURIComponent(

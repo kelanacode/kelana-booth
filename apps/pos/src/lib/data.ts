@@ -6,7 +6,7 @@ export type Category = 'sesi' | 'cetak' | 'merch';
 export type Method = 'tunai' | 'qris';
 export const CATEGORIES: [Category, string][] = [
   ['sesi', 'Sesi foto'],
-  ['cetak', 'Cetak ekstra'],
+  ['cetak', 'Add-on sesi'],
   ['merch', 'Merchandise'],
 ];
 export const METHOD_LABEL: Record<Method, string> = { tunai: 'Tunai', qris: 'QRIS' };

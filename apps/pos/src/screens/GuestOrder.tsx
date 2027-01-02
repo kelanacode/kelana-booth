@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { cartLines, SessionAddons, setQty as withQty, Stepper, toItems, type Cart } from '../addons';
 import { messageOf, PosError } from '../lib/data';
 import { rupiah, voucherCode, wibClock, wibDate, wibDay } from '../lib/format';
-import { createOrder, helpLink, loadOrder, loadPayment, loadPoEvent, orderItems, sendProof, type GuestOrder, type PoEvent } from '../lib/preorder';
+import { itemRows } from '../lib/items';
+import { createOrder, helpLink, loadOrder, loadPayment, loadPoEvent, sendProof, type GuestOrder, type PoEvent } from '../lib/preorder';
 import { countdown, useSecondsUntil } from '../lib/countdown';
 import { shrinkImage } from '../lib/image';
 import { useSplashUntil } from '../lib/splash';
@@ -232,7 +233,8 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
     <ul className="plain">
       <li><span>Event</span><b>{order.event}</b></li>
       <li><span>Datang</span><b>{when}</b></li>
-      <li><span>Pesanan</span><b>{orderItems(order.items)}</b></li>
+      {itemRows(order.items).map((i, n) => <li key={n} className={i.addon ? 'sub' : ''}><span>{i.text}</span><b>{rupiah(i.total)}</b></li>)}
+      <li><span>Total</span><b>{rupiah(order.total)}</b></li>
       <li><span>Nomor pesanan</span><b>{order.code}</b></li>
     </ul>
   );

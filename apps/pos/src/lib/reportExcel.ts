@@ -1,7 +1,7 @@
 import writeExcel from 'write-excel-file/browser';
 import { METHOD_LABEL } from './data';
 import { clock, day, dayAndClock, voucherCode } from './format';
-import { C, fileName, itemsText, LOGO_RATIO, logoPicture, summarize, type ReportInput } from './report';
+import { C, fileName, itemsText, LOGO_RATIO, logoPicture, productLabel, summarize, type ReportInput } from './report';
 import { voucherFor } from './voucher';
 
 type Value = string | number | null;
@@ -89,7 +89,7 @@ export const buildExcel = async (input: ReportInput) => {
     ],
   };
   const tables: Table[] = [
-    { name: 'Produk', head: ['Produk', 'Terjual', 'Omzet'], money: [2], body: s.products.map((p) => [p.name, p.qty, p.total]) },
+    { name: 'Produk', head: ['Produk', 'Terjual', 'Omzet'], money: [2], body: s.products.map((p) => [productLabel(p), p.qty, p.total]) },
     {
       name: 'Transaksi',
       head: ['Tanggal', 'Jam', 'Isi', 'Bayar', 'Total', 'Kasir', 'Status'],

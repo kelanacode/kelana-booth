@@ -21,6 +21,20 @@ export const ProductsScreen = ({ catalog, eventId, onChanged }: { catalog: Catal
     setError('');
     setSaved('');
   };
+  const list = (category: Category) => {
+    const rows = products.filter((p) => p.category === category);
+    return rows.length ? (
+      <div className="product-list">
+        {rows.map((p) => (
+          <button key={p.id} className={`${draft?.id === p.id ? 'picked' : ''} ${p.is_active ? '' : 'off'}`} onClick={() => edit(p)}>
+            <ProductArt product={p} />
+            <span className="grow"><span>{p.name}</span><b>{rupiah(p.price)}</b>{p.price !== p.basePrice && <small>Biasanya {rupiah(p.basePrice)}</small>}</span>
+            <em>{p.is_active ? 'Ubah' : 'Disembunyikan'}</em>
+          </button>
+        ))}
+      </div>
+    ) : null;
+  };
   const put = (patch: Partial<Draft>) => draft && edit({ ...draft, ...patch });
 
   const save = async () => {
@@ -80,19 +94,18 @@ export const ProductsScreen = ({ catalog, eventId, onChanged }: { catalog: Catal
         {saved && <p className="note" role="status">{saved}</p>}
         {!products.length && <p className="empty">Belum ada produk. Tekan Tambah produk untuk mulai.</p>}
         {CATEGORIES.map(([category, label]) => {
-          const rows = products.filter((p) => p.category === category);
-          return rows.length ? (
+          const addons = category === 'sesi' ? list('cetak') : null;
+          const rows = list(category);
+          return category !== 'cetak' && (rows || addons) ? (
             <section key={category}>
               <h2>{label}</h2>
-              <div className="product-list">
-                {rows.map((p) => (
-                  <button key={p.id} className={`${draft?.id === p.id ? 'picked' : ''} ${p.is_active ? '' : 'off'}`} onClick={() => edit(p)}>
-                    <ProductArt product={p} />
-                    <span className="grow"><span>{p.name}</span><b>{rupiah(p.price)}</b>{p.price !== p.basePrice && <small>Biasanya {rupiah(p.basePrice)}</small>}</span>
-                    <em>{p.is_active ? 'Ubah' : 'Disembunyikan'}</em>
-                  </button>
-                ))}
-              </div>
+              {rows}
+              {category === 'sesi' && (
+                <div className="sub-products">
+                  <div className="row-between"><h3>Add-on untuk tiap sesi</h3><button className="btn small white" onClick={() => edit({ ...NEW, category: 'cetak' })}>Tambah add-on</button></div>
+                  {addons ?? <p className="muted">Belum ada. Contohnya cetak ekstra.</p>}
+                </div>
+              )}
             </section>
           ) : null;
         })}
@@ -117,7 +130,7 @@ export const ProductsScreen = ({ catalog, eventId, onChanged }: { catalog: Catal
           </div>
           <div className="field">Kategori<Segmented options={CATEGORIES} value={draft.category} onChange={(category: Category) => put({ category })} /></div>
           {draft.category === 'sesi' && <p className="note">Tiap 1 terjual, dibuat 1 voucher booth</p>}
-          {draft.category === 'cetak' && <p className="note">Dijual sebagai tambahan di tiap sesi foto, tidak bisa dibeli sendiri</p>}
+          {draft.category === 'cetak' && <p className="note">Muncul di bawah tiap sesi foto, tidak bisa dibeli sendiri. Tiap 1 terjual, booth mencetak 1 lembar lebih banyak</p>}
           <button type="button" role="switch" aria-checked={draft.is_active} className="switch" onClick={() => put({ is_active: !draft.is_active })}>
             <span><b>Tampil di kasir</b><small>{draft.id && scopeName ? `Hanya untuk ${scopeName}` : 'Matikan kalau stok habis'}</small></span><i />
           </button>

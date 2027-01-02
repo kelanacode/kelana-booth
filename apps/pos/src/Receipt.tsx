@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { METHOD_LABEL, type Sale } from './lib/data';
-import { dayAndClock, itemQty, rupiah, voucherCode } from './lib/format';
+import { dayAndClock, rupiah, voucherCode } from './lib/format';
+import { itemRows } from './lib/items';
 import { voucherQr, voucherTitle } from './lib/voucher';
 
 /** QR pictures for the vouchers of a sale, by code. */
@@ -28,8 +29,8 @@ export const Receipt = ({ sale, eventName, qrs }: { sale: Sale; eventName: strin
       <p>{eventName}<br />{dayAndClock(sale.created_at)} · {sale.cashier_name}</p>
       <table>
         <tbody>
-          {sale.pos_sale_items.map((i, n) => (
-            <tr key={n}><td>{itemQty(i)}</td><td>{rupiah(i.price * i.qty)}</td></tr>
+          {itemRows(sale.pos_sale_items, sale.vouchers).map((i, n) => (
+            <tr key={n} className={i.addon ? 'sub' : ''}><td>{i.addon && '+ '}{i.text}</td><td>{rupiah(i.total)}</td></tr>
           ))}
           <tr className="sum"><td>Total ({METHOD_LABEL[sale.method]})</td><td>{rupiah(sale.total)}</td></tr>
           {sale.cash_received !== null && (

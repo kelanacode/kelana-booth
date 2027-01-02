@@ -14,7 +14,7 @@ interface Order {
   slot_at: string;
   expires_at: string;
   total: number;
-  items: { name: string; qty: number }[];
+  items: { name: string; qty: number; category?: string; prints?: number[] | null }[];
 }
 export interface OrderMail extends Order {
   mail: 'link' | 'voucher';
@@ -43,13 +43,35 @@ const WIB = { timeZone: 'Asia/Jakarta' } as const;
 const clock = (date: Date) => date.toLocaleTimeString('id-ID', { ...WIB, hour: '2-digit', minute: '2-digit' });
 const oneLine = (value: string) => value.replace(/\s+/g, ' ');
 
+/** One line per item, with each add-on below its session and marked with "+". */
+const itemsText = (items: Order['items']) => {
+  const sessions = items.filter((i) => i.category === 'sesi');
+  const count = sessions.reduce((sum, i) => sum + i.qty, 0);
+  let first = 0;
+  const addons = items.filter((i) => i.category === 'cetak');
+  const lines = sessions.flatMap((s) => {
+    const from = first;
+    first += s.qty;
+    return [
+      `${s.name} ×${s.qty}`,
+      ...Array.from({ length: s.qty }, (_, n) => from + n).flatMap((n) =>
+        addons.flatMap((a) => {
+          const qty = (a.prints ?? [a.qty])[n];
+          return qty ? [`+ ${a.name} ×${qty}${count > 1 ? `, sesi ke-${n + 1}` : ''}`] : [];
+        }),
+      ),
+    ];
+  });
+  return [...lines, ...items.filter((i) => i.category !== 'sesi' && i.category !== 'cetak').map((i) => `${i.name} ×${i.qty}`)].map(oneLine).join('\n');
+};
+
 /** What every order email shows. */
 const details = (order: Order, origin: string) => {
   const at = new Date(order.slot_at);
   return {
     event: order.event,
     when: `${at.toLocaleDateString('id-ID', { ...WIB, weekday: 'long', day: 'numeric', month: 'long' })}, ${clock(at)}`,
-    items: order.items.map((i) => `${i.name} ×${i.qty}`).join(', '),
+    items: itemsText(order.items),
     total: `Rp${String(order.total).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`,
     orderCode: order.code,
     headerUrl: `${origin}/assets/email-header.png`,
