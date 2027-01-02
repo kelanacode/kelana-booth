@@ -25,22 +25,22 @@ const PRESETS = {
     hue: [0, -8, -12, -15, 0, -5, 0, 0], sat: [0, -14, -8, -22.5, -10, -15, 0, 0],
     lum: [0, 15, 0, 0, 0, -10, 0, 0], shadowTone: [210, 8], highlightTone: [40, 7],
   },
-  /** Fujifilm Classic Negative. */
+  /** Fujifilm Classic Negative, with softer highlights for faces under the booth's hard light. */
   film: {
-    exposure: 0.15, contrast: 24, highlights: -38, shadows: 15, blacks: -5, saturation: 5, balance: -19,
+    exposure: 0, contrast: 18, highlights: -75, whites: -15, shadows: 15, blacks: -5, saturation: 5, balance: -19,
     hue: [24, 0, 0, -19, 10, -19, 0, 0], sat: [-29, -14, -34, -19, -15, -14, 0, 0],
     lum: [5, 5, 0, -14, 0, 0, 0, 0], shadowTone: [160, 19], highlightTone: [330, 9.5],
   },
-  /** Prohibition Sepia, with the exposure raised from -0.15 for darker skin. */
+  /** Prohibition Sepia, brighter for darker skin, and keeping the warm colors so faces are not plain sepia. */
   retro: {
     exposure: 0.1, contrast: 15, highlights: -40, shadows: 20, whites: -5, blacks: -10, saturation: -45,
-    hue: [0, 0, -5, 0, 0, 0, 0, 0], sat: [-35, -10, -30, -55, -50, -60, -40, -45], shadowTone: [35, 18],
+    hue: [0, 0, -5, 0, 0, 0, 0, 0], sat: [0, 15, -12, -55, -50, -60, -40, -45], shadowTone: [35, 18],
     highlightTone: [38, 15],
   },
-  /** Kodak Tri-X 400. */
+  /** Kodak Tri-X 400, with less lift on skin and softer highlights so bright faces keep their detail. */
   mono: {
-    contrast: 35, highlights: -13.8, shadows: 25, whites: 15, blacks: -30,
-    gray: [30, 20, -5, -25, 0, -40, 0, -5],
+    contrast: 26, highlights: -65, shadows: 25, whites: -15, blacks: -30,
+    gray: [10, -5, -5, -25, 0, -40, 0, -5],
   },
   /** Sepia Tone. */
   booth: {

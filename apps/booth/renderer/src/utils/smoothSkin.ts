@@ -3,11 +3,11 @@ import { rgbToOklab } from './oklab';
 import { skinWeight } from './looks';
 
 /** How much of the blemishes and uneven patches goes away. Kept low: skin must still look like skin. */
-const STRENGTH = 0.6;
+const STRENGTH = 0.8;
 /** How much of the finest texture (pores) is put back. */
-const TEXTURE = 0.5;
+const TEXTURE = 0.45;
 /** Tone steps (0..255) larger than about this are features, not blemishes, and stay. */
-const EDGE = 16;
+const EDGE = 19;
 
 /** Mean over a (2r+1) square, clamped at the borders; cost does not depend on r. */
 const boxBlur = (src: Float32Array, w: number, h: number, r: number): Float32Array => {
