@@ -3,21 +3,70 @@ import { IconPlus } from '../../components/admin/AdminIcons';
 import { ConfirmModal, Modal } from '../../components/admin/Modal';
 import { PageHeader } from '../../components/admin/PageHeader';
 import { Snackbar, SnackbarVariant } from '../../components/admin/Snackbar';
-import { createStaff, listStaff, setStaffActive, setStaffPassword, StaffAccount, StaffRole } from '../../lib/staff';
+import { BoothEvent, listEvents } from '../../lib/events';
+import { createStaff, listStaff, setStaffActive, setStaffEvents, setStaffPassword, StaffAccount, StaffRole } from '../../lib/staff';
 
 const INPUT =
   'mt-1.5 h-11 w-full rounded-xl border border-pbx-ui-line-strong bg-pbx-ui-raised px-3 text-sm text-pbx-ui-ink focus:border-pbx-ui-hi';
 const LABEL = 'block text-sm font-medium text-pbx-ui-ink';
 const PRIMARY =
   'inline-flex h-11 items-center gap-2 rounded-xl bg-pbx-ui-hi px-4 text-sm font-semibold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong disabled:opacity-50';
-const QUIET = 'h-11 rounded-xl px-3 text-sm font-semibold transition disabled:opacity-40';
-const EMPTY = { name: '', email: '', password: '', role: 'cashier' as StaffRole };
+const QUIET = 'h-11 rounded-xl px-2 sm:px-3 text-sm font-semibold transition disabled:opacity-40';
+const EMPTY = { name: '', email: '', password: '', role: 'cashier' as StaffRole, eventIds: null as string[] | null };
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : 'That did not work. Try again.');
+
+/** Every event, or only the ticked ones. null = every event. */
+const EventPicker: React.FC<{
+  events: BoothEvent[];
+  value: string[] | null;
+  onChange: (value: string[] | null) => void;
+}> = ({ events, value, onChange }) => (
+  <fieldset>
+    <legend className="text-sm font-medium text-pbx-ui-ink">Events this cashier can use</legend>
+    {[
+      { label: 'Every event', all: true },
+      { label: 'Only certain events', all: false },
+    ].map(({ label, all }) => (
+      <label key={label} className="flex min-h-[44px] cursor-pointer items-center gap-3 text-sm text-pbx-ui-ink">
+        <input
+          type="radio"
+          name="event-access"
+          checked={(value === null) === all}
+          onChange={() => onChange(all ? null : [])}
+          className="h-5 w-5 accent-pbx-ui-hi"
+        />
+        {label}
+      </label>
+    ))}
+    {value !== null && (
+      <div className="max-h-52 overflow-y-auto rounded-xl bg-pbx-ui-fill px-3 py-1">
+        {events.length === 0 && <p className="py-2 text-sm text-pbx-ui-ink-soft">No events yet. Add one from Sessions, Events.</p>}
+        {events.map((event) => (
+          <label key={event.id} className="flex min-h-[44px] cursor-pointer items-center gap-3 text-sm text-pbx-ui-ink">
+            <input
+              type="checkbox"
+              checked={value.includes(event.id)}
+              onChange={(e) => onChange(e.target.checked ? [...value, event.id] : value.filter((id) => id !== event.id))}
+              className="h-5 w-5 shrink-0 accent-pbx-ui-hi"
+            />
+            <span className="min-w-0 break-words">
+              {event.name}
+              {event.is_active && <span className="text-pbx-ui-ink-muted"> (active)</span>}
+            </span>
+          </label>
+        ))}
+      </div>
+    )}
+  </fieldset>
+);
 
 /** Logins for the booth admin and the POS. The server enforces who may change them. */
 export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) => {
   const [accounts, setAccounts] = useState<StaffAccount[] | null>(null);
+  const [events, setEvents] = useState<BoothEvent[]>([]);
+  const [assigning, setAssigning] = useState<StaffAccount | null>(null);
+  const [eventIds, setEventIds] = useState<string[] | null>(null);
   const [loadError, setLoadError] = useState('');
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState(EMPTY);
@@ -30,7 +79,9 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
 
   const load = useCallback(async () => {
     try {
-      setAccounts(await listStaff());
+      const [staff, list] = await Promise.all([listStaff(), listEvents()]);
+      setAccounts(staff);
+      setEvents(list);
       setLoadError('');
     } catch (error) {
       setLoadError(messageOf(error));
@@ -41,6 +92,7 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
   const closeForms = useCallback(() => {
     setAdding(false);
     setResetting(null);
+    setAssigning(null);
     setForm(EMPTY);
     setPassword('');
     setFormError('');
@@ -63,8 +115,13 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
     }
   };
 
+  const access = (account: StaffAccount): string => {
+    if (account.role === 'admin' || account.event_ids === null) return 'Every event';
+    const names = events.filter((event) => account.event_ids?.includes(event.id)).map((event) => event.name);
+    return names.length > 0 ? names.join(', ') : 'No event';
+  };
   const isAdmin = accounts?.some((a) => a.user_id === userId && a.role === 'admin' && a.active) ?? false;
-  const footer = (label: string) => (
+  const footer = (label: string, ready = true) => (
     <>
       {formError && (
         <p role="alert" className="text-sm font-medium text-pbx-ui-danger">
@@ -75,7 +132,7 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
         <button type="button" onClick={closeForms} disabled={busy} className={`${QUIET} text-pbx-ui-ink-soft hover:bg-pbx-ui-fill`}>
           Cancel
         </button>
-        <button type="submit" disabled={busy} className={PRIMARY}>
+        <button type="submit" disabled={busy || !ready} className={PRIMARY}>
           {busy ? 'Saving…' : label}
         </button>
       </div>
@@ -86,7 +143,7 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
     <div>
       <PageHeader
         title="Accounts"
-        description="Cashiers can only sell in the POS. Admins can also open this dashboard and change prices."
+        description="Cashiers can only sell in the POS, at every event or only the ones you choose. Admins can also open this dashboard and change prices."
         actions={
           isAdmin && (
             <button type="button" onClick={() => setAdding(true)} className={PRIMARY}>
@@ -111,18 +168,33 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
       ) : (
         <ul className="divide-y divide-pbx-ui-line rounded-2xl bg-pbx-ui-raised px-4 md:px-6">
           {accounts.map((account) => (
-            <li key={account.user_id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+            <li key={account.user_id} className="flex flex-wrap items-center gap-x-1 gap-y-1 py-3 sm:gap-x-4">
               <div className={`min-w-0 basis-full sm:flex-1 sm:basis-0 ${account.active ? '' : 'opacity-60'}`}>
                 <p className="truncate font-semibold text-pbx-ui-ink">
                   {account.name}
                   {account.user_id === userId && <span className="font-normal text-pbx-ui-ink-muted"> (you)</span>}
                 </p>
                 <p className="truncate text-sm text-pbx-ui-ink-muted">{account.email}</p>
+                <p className="break-words text-sm text-pbx-ui-ink-soft">{access(account)}</p>
               </div>
               <span className="mr-auto text-sm font-medium text-pbx-ui-ink-soft sm:mr-0 sm:w-28">
                 {account.role === 'admin' ? 'Admin' : 'Cashier'}
                 {!account.active && ', off'}
               </span>
+              {account.role === 'cashier' && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setEventIds(account.event_ids?.filter((id) => events.some((event) => event.id === id)) ?? null);
+                    setAssigning(account);
+                  }}
+                  aria-label={`Choose events for ${account.name}`}
+                  className={`${QUIET} text-pbx-ui-hi hover:bg-pbx-ui-fill`}
+                >
+                  Events
+                </button>
+              )}
               <button
                 type="button"
                 disabled={busy}
@@ -130,7 +202,7 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
                 aria-label={`Change password for ${account.name}`}
                 className={`${QUIET} text-pbx-ui-hi hover:bg-pbx-ui-fill`}
               >
-                Change password
+                Password
               </button>
               <button
                 type="button"
@@ -142,7 +214,7 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
                     : void run(() => setStaffActive(account.user_id, true), `${account.name} can sign in again`, false)
                 }
                 aria-label={`Turn ${account.active ? 'off' : 'on'} ${account.name}`}
-                className={`${QUIET} w-20 ${
+                className={`${QUIET} sm:w-20 ${
                   account.active ? 'text-pbx-ui-danger hover:bg-pbx-ui-danger/10' : 'text-pbx-ui-hi hover:bg-pbx-ui-fill'
                 }`}
               >
@@ -180,7 +252,24 @@ export const AdminAccountsScreen: React.FC<{ userId: string }> = ({ userId }) =>
               <option value="admin">Admin: everything</option>
             </select>
           </label>
-          {footer('Add account')}
+          {form.role === 'cashier' && (
+            <EventPicker events={events} value={form.eventIds} onChange={(next) => setForm({ ...form, eventIds: next })} />
+          )}
+          {footer('Add account', form.role === 'admin' || form.eventIds === null || form.eventIds.length > 0)}
+        </form>
+      </Modal>
+
+      <Modal open={Boolean(assigning)} title={`Events: ${assigning?.name ?? ''}`} onClose={closeForms} width="440px">
+        <form
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!assigning) return;
+            void run(() => setStaffEvents(assigning.user_id, eventIds), `Events saved for ${assigning.name}`, true);
+          }}
+        >
+          <EventPicker events={events} value={eventIds} onChange={setEventIds} />
+          {footer('Save', eventIds === null || eventIds.length > 0)}
         </form>
       </Modal>
 

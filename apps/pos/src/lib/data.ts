@@ -17,6 +17,8 @@ export interface Staff {
   email: string;
   role: 'admin' | 'cashier';
   active: boolean;
+  /** Events a cashier is tied to; null = every event. */
+  event_ids?: string[] | null;
 }
 export interface PosEvent {
   id: string;
@@ -102,6 +104,7 @@ export interface PendingSale {
 const MESSAGES: Record<string, string> = {
   not_staff: 'Akun ini tidak punya akses kasir.',
   not_admin: 'Hanya admin yang bisa melakukan ini.',
+  event_not_assigned: 'Akun ini tidak ditugaskan di event itu. Minta admin mengaturnya.',
   event_inactive: 'Event ini sudah tidak aktif. Pilih event lain.',
   product_unavailable: 'Ada produk yang baru saja disembunyikan. Cek lagi pesanannya.',
   price_changed: 'Harga baru saja diubah. Cek lagi totalnya sebelum menerima uang.',

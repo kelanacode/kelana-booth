@@ -151,7 +151,7 @@ export const SellScreen = ({ catalog, event, eventSelect, admin, onPaid, onRefre
               {eventSelect}
             </>
           ) : (
-            <p>Belum ada event yang aktif. Aktifkan event di dashboard admin booth, menu Sessions, tombol Events.</p>
+            <p>{admin ? 'Belum ada event yang aktif. Aktifkan event di dashboard admin booth, menu Sessions, tombol Events.' : 'Belum ada event aktif untuk akun Anda. Hubungi admin Kelana.'}</p>
           )}
         </div>
       </div>
