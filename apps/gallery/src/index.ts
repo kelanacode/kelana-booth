@@ -2,6 +2,7 @@ import { DEFAULT_BOOTH_APPEARANCE, type BoothTheme } from '@photo-booth/types';
 import { renderGallery } from './gallery';
 import { qrSvgDataUrl } from './qr';
 import { EMAIL_HEADER_PNG_BASE64 } from './emailAssets';
+import { EMAIL_LOGO_PNG_BASE64 } from './emailLogo';
 import { sendCheckMail, sendOrderMail, type CheckMail, type OrderMail } from './preorderEmail';
 import { renderQueuePage } from './queue';
 import {
@@ -744,8 +745,8 @@ export default {
       });
     }
     // Banner used by the "your turn is near" email (mail clients can't render SVG).
-    if (request.method === 'GET' && pathname === '/assets/email-header.png') {
-      const bytes = Uint8Array.from(atob(EMAIL_HEADER_PNG_BASE64), (c) => c.charCodeAt(0));
+    if (request.method === 'GET' && (pathname === '/assets/email-header.png' || pathname === '/assets/email-logo.png')) {
+      const bytes = Uint8Array.from(atob(pathname.endsWith('logo.png') ? EMAIL_LOGO_PNG_BASE64 : EMAIL_HEADER_PNG_BASE64), (c) => c.charCodeAt(0));
       return new Response(bytes, {
         headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' },
       });
