@@ -79,3 +79,22 @@ export const usePlannedSessions = (): PlannedSession[] => {
   }, []);
   return list;
 };
+
+const EXTRA_PRINTS_KEY = 'pb-extra-prints';
+const readExtraPrints = (): [token: string, extra: number][] => {
+  try {
+    const list = JSON.parse(localStorage.getItem(EXTRA_PRINTS_KEY) ?? '[]');
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+};
+/** Extra copies paid with a voucher, for sessions the guest arranges later on their phone. */
+export const rememberExtraPrints = (token: string, extra: number): void => {
+  try {
+    localStorage.setItem(EXTRA_PRINTS_KEY, JSON.stringify([...readExtraPrints().filter(([t]) => t !== token), [token, extra]].slice(-200)));
+  } catch {
+    // Non-fatal: the job then gets the usual number of copies.
+  }
+};
+export const extraPrintsOf = (token: string): number => readExtraPrints().find(([t]) => t === token)?.[1] ?? 0;

@@ -117,6 +117,7 @@ export const ProductsScreen = ({ catalog, eventId, onChanged }: { catalog: Catal
           </div>
           <div className="field">Kategori<Segmented options={CATEGORIES} value={draft.category} onChange={(category: Category) => put({ category })} /></div>
           {draft.category === 'sesi' && <p className="note">Tiap 1 terjual, dibuat 1 voucher booth</p>}
+          {draft.category === 'cetak' && <p className="note">Dijual sebagai tambahan di tiap sesi foto, tidak bisa dibeli sendiri</p>}
           <button type="button" role="switch" aria-checked={draft.is_active} className="switch" onClick={() => put({ is_active: !draft.is_active })}>
             <span><b>Tampil di kasir</b><small>{draft.id && scopeName ? `Hanya untuk ${scopeName}` : 'Matikan kalau stok habis'}</small></span><i />
           </button>

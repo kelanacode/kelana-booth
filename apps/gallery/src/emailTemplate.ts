@@ -232,7 +232,7 @@ export interface VoucherEmailInput {
   total: string;
   orderCode: string;
   /** Voucher codes with the content id of their QR picture. */
-  vouchers: { code: string; cid: string }[];
+  vouchers: { code: string; cid: string; extra: number }[];
   /** The guest's order page. */
   link: string;
   headerUrl: string;
@@ -247,7 +247,7 @@ export function renderVoucherEmail(input: VoucherEmailInput): { html: string; te
       (v, i) => `
     <tr><td align="center" style="padding:10px 28px;background:${CREAM};">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:340px;background:${SAND};border-radius:16px;"><tr><td align="center" style="padding:18px;">
-        <div style="font-family:${SANS};font-weight:800;font-size:15px;color:${NAVY};padding-bottom:12px;">Voucher ${i + 1} dari ${input.vouchers.length}</div>
+        <div style="font-family:${SANS};font-weight:800;font-size:15px;color:${NAVY};padding-bottom:12px;">Voucher ${i + 1} dari ${input.vouchers.length}${v.extra ? `, termasuk ${v.extra} cetak ekstra` : ''}</div>
         <img src="cid:${v.cid}" width="220" height="220" alt="QR voucher ${escapeHtml(v.code)}" style="display:block;width:220px;height:220px;border:0;background:#FFFFFF;"/>
         <div style="font-family:${SANS};font-weight:900;font-size:26px;letter-spacing:1px;color:${NAVY};padding-top:12px;">${escapeHtml(v.code)}</div>
       </td></tr></table>
@@ -307,7 +307,7 @@ export function renderVoucherEmail(input: VoucherEmailInput): { html: string; te
     `Kode PO: ${input.orderCode}`,
     ``,
     `Kode voucher (1 kode untuk 1 sesi, hanya di ${input.event}):`,
-    ...input.vouchers.map((v) => v.code),
+    ...input.vouchers.map((v) => `${v.code}${v.extra ? ` (termasuk ${v.extra} cetak ekstra)` : ''}`),
     ``,
     `Lihat QR-nya: ${input.link}`,
     ``,

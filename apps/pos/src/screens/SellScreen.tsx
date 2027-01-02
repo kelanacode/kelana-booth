@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { CATEGORIES, createSale, findSale, messageOf, PosError, productsFor, type Catalog, type Category, type Method, type PendingSale, type PosEvent, type Sale } from '../lib/data';
+import { cartLines, SessionAddons, setQty, Stepper, toItems, type Cart } from '../addons';
 import { digits, rupiah } from '../lib/format';
 import { ProductArt } from '../ProductArt';
 import { Problem, Segmented } from '../ui';
@@ -25,7 +26,7 @@ interface Props {
 }
 
 export const SellScreen = ({ catalog, event, eventSelect, admin, onPaid, onRefresh, onOpenProducts }: Props) => {
-  const [cart, setCart] = useState<Record<string, number>>({});
+  const [cart, setCart] = useState<Cart>({});
   const [category, setCategory] = useState<Category | 'all'>('all');
   const [cartOpen, setCartOpen] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -37,7 +38,7 @@ export const SellScreen = ({ catalog, event, eventSelect, admin, onPaid, onRefre
   const [pending, setPending] = useState(readPending);
 
   const products = productsFor(catalog, event?.id ?? null).filter((p) => p.is_active);
-  const lines = products.filter((p) => cart[p.id]).map((p) => ({ ...p, qty: cart[p.id] }));
+  const lines = cartLines(products, cart);
   const total = lines.reduce((sum, l) => sum + l.price * l.qty, 0);
   const count = lines.reduce((sum, l) => sum + l.qty, 0);
   const sessions = lines.reduce((sum, l) => sum + (l.category === 'sesi' ? l.qty : 0), 0);
@@ -48,20 +49,14 @@ export const SellScreen = ({ catalog, event, eventSelect, admin, onPaid, onRefre
     setError('');
   }, [event?.id]);
 
-  const change = (id: string, step: number) => {
+  const change = (id: string, qty: number) => {
     setError('');
     const product = products.find((p) => p.id === id);
-    if (step > 0 && product?.category === 'sesi' && sessions >= MAX_SESSIONS) {
+    if (product?.category === 'sesi' && qty > (cart[id] ?? 0) && sessions >= MAX_SESSIONS) {
       setError(`Maksimal ${MAX_SESSIONS} sesi foto dalam satu transaksi.`);
       return;
     }
-    setCart((current) => {
-      const next = { ...current };
-      const qty = Math.min(99, (next[id] ?? 0) + step);
-      if (qty > 0) next[id] = qty;
-      else delete next[id];
-      return next;
-    });
+    setCart((current) => setQty(current, id, Math.min(99, qty)));
   };
   const keepPending = (sale: PendingSale | null) => {
     if (sale) localStorage.setItem(PENDING_KEY, JSON.stringify(sale));
@@ -103,7 +98,7 @@ export const SellScreen = ({ catalog, event, eventSelect, admin, onPaid, onRefre
     event && send({
       id: crypto.randomUUID(),
       event: event.id,
-      items: lines.map((l) => ({ product_id: l.id, qty: l.qty })),
+      items: toItems(lines),
       method,
       total,
       cash: method === 'tunai' ? cash : null,
@@ -216,20 +211,21 @@ export const SellScreen = ({ catalog, event, eventSelect, admin, onPaid, onRefre
     );
   }
 
-  const shown = products.filter((p) => category === 'all' || p.category === category);
+  const shown = products.filter((p) => p.category !== 'cetak' && (category === 'all' || p.category === category));
+  const hasPrints = products.some((p) => p.category === 'cetak');
   return (
     <div className={`sell ${cartOpen ? 'cart-open' : ''}`}>
       <main className="sell-main">
         <div className="narrow-only event-row">{eventSelect}</div>
         <div className="chips">
-          {([['all', 'Semua'], ...CATEGORIES] as [Category | 'all', string][]).map(([id, label]) => (
+          {([['all', 'Semua'], ...CATEGORIES.filter(([id]) => id !== 'cetak')] as [Category | 'all', string][]).map(([id, label]) => (
             <button key={id} aria-pressed={category === id} onClick={() => setCategory(id)}>{label}</button>
           ))}
         </div>
         {shown.length ? (
           <div className="tiles">
             {shown.map((p) => (
-              <button key={p.id} className={`tile ${cart[p.id] ? 'picked' : ''}`} onClick={() => change(p.id, 1)}>
+              <button key={p.id} className={`tile ${cart[p.id] ? 'picked' : ''}`} onClick={() => change(p.id, (cart[p.id] ?? 0) + 1)}>
                 <ProductArt product={p} />
                 <span className="tile-text"><span>{p.name}</span><b>{rupiah(p.price)}</b></span>
                 {cart[p.id] ? <span className="badge" aria-label={`${cart[p.id]} di pesanan`}>{cart[p.id]}</span> : null}
@@ -243,6 +239,7 @@ export const SellScreen = ({ catalog, event, eventSelect, admin, onPaid, onRefre
           </div>
         )}
         <div className="cart-bar narrow-only">
+          {hasPrints && sessions > 0 && <p className="muted center">Cetak ekstra ditambah di dalam pesanan</p>}
           <button className="btn primary tall spread" disabled={empty} onClick={() => setCartOpen(true)}>
             <span>Lihat pesanan ({count})</span><span>{rupiah(total)}</span>
           </button>
@@ -258,17 +255,14 @@ export const SellScreen = ({ catalog, event, eventSelect, admin, onPaid, onRefre
         </div>
         <div className="cart-lines">
           {empty && <p className="muted center">Belum ada pesanan.<br />Ketuk produk untuk menambah.</p>}
-          {lines.map((l) => (
+          {lines.filter((l) => l.category !== 'cetak').map((l) => (
             <div className="cart-line" key={l.id}>
               <div className="row-between"><b>{l.name}</b><b>{rupiah(l.price * l.qty)}</b></div>
               <div className="row-between">
                 <span className="muted">{rupiah(l.price)} per item</span>
-                <div className="stepper">
-                  <button aria-label={`Kurangi ${l.name}`} onClick={() => change(l.id, -1)}>−</button>
-                  <b>{l.qty}</b>
-                  <button aria-label={`Tambah ${l.name}`} onClick={() => change(l.id, 1)}>+</button>
-                </div>
+                <Stepper name={l.name} qty={l.qty} onChange={(qty) => change(l.id, qty)} />
               </div>
+              {l.category === 'sesi' && <SessionAddons session={l} products={products} cart={cart} onChange={setCart} />}
             </div>
           ))}
         </div>

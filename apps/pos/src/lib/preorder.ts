@@ -13,6 +13,7 @@ export interface OrderVoucher {
   code: string;
   redeemed_at: string | null;
   revoked_at: string | null;
+  extra_prints?: number;
 }
 /** An order as the guest sees it. */
 export interface GuestOrder {
@@ -45,7 +46,7 @@ export interface NewOrder {
   id: string;
   event: string;
   slot: string;
-  items: { product_id: string; qty: number }[];
+  items: { product_id: string; qty: number; prints?: number[] }[];
   name: string;
   phone: string;
   email: string;
@@ -105,10 +106,11 @@ export const loadOrders = async (eventId: string): Promise<StaffOrder[]> => {
     const rows = unwrap(
       await supabase
         .from('pos_orders')
-        .select('id,code,name,phone,email,email_sent_at,slot_at,sessions,items,total,status,expires_at,claimed_at,decided_by,sale:pos_sales(voided_at,vouchers(code,redeemed_at,revoked_at))')
+        .select('id,code,name,phone,email,email_sent_at,slot_at,sessions,items,total,status,expires_at,claimed_at,decided_by,sale:pos_sales(voided_at,vouchers(code,redeemed_at,revoked_at,session_no,extra_prints))')
         .eq('event_id', eventId)
         .order('slot_at')
         .order('id')
+        .order('session_no', { referencedTable: 'sale.vouchers' })
         .range(all.length, all.length + 499),
     ) as unknown as StaffOrder[];
     all.push(...rows);
@@ -152,7 +154,7 @@ export const helpLink = (whatsapp: string, o: GuestOrder, total: string) =>
   )}`;
 /** Opens the guest's chat, with their vouchers once the order is paid. */
 export const guestChat = (o: StaffOrder, eventName: string) => {
-  const codes = o.status === 'paid' ? (o.sale?.vouchers ?? []).filter((v) => !v.revoked_at && !v.redeemed_at).map((v) => voucherCode(v.code)) : [];
+  const codes = o.status === 'paid' ? (o.sale?.vouchers ?? []).filter((v) => !v.revoked_at && !v.redeemed_at).map((v) => `${voucherCode(v.code)}${v.extra_prints ? ` (+${v.extra_prints} cetak)` : ''}`) : [];
   const text = codes.length
     ? `Halo ${o.name}, PO ${o.code} di ${eventName} sudah lunas.\nKode voucher: ${codes.join(', ')}\nLihat QR-nya: ${window.location.origin}/pesanan/${o.id}`
     : `Halo ${o.name}, ini dari Kelana soal PO ${o.code} di ${eventName}.`;

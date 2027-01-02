@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { cartLines, SessionAddons, setQty as withQty, Stepper, toItems, type Cart } from '../addons';
 import { messageOf, PosError } from '../lib/data';
 import { rupiah, voucherCode, wibClock, wibDate, wibDay } from '../lib/format';
 import { createOrder, helpLink, loadOrder, loadPayment, loadPoEvent, orderItems, sendProof, type GuestOrder, type PoEvent } from '../lib/preorder';
 import { countdown, useSecondsUntil } from '../lib/countdown';
 import { shrinkImage } from '../lib/image';
 import { useSplashUntil } from '../lib/splash';
-import { voucherQr } from '../lib/voucher';
+import { voucherFor, voucherQr } from '../lib/voucher';
 import { Problem } from '../ui';
 
 const LAST = 'kelana-po.last';
@@ -43,7 +44,7 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
   const [event, setEvent] = useState<PoEvent | null | undefined>(undefined);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [qty, setQty] = useState<Record<string, number>>({});
+  const [qty, setQty] = useState<Cart>({});
   const [day, setDay] = useState('');
   const [slot, setSlot] = useState('');
   const [name, setName] = useState('');
@@ -74,9 +75,9 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
   // Without a photo session on sale there is nothing to book.
   if (!event.open || !event.products.some((p) => p.category === 'sesi')) return <Shell title="Pemesanan ditutup" subtitle={event.name}><p>Pemesanan online untuk event ini belum dibuka atau sudah ditutup. Kamu masih bisa datang langsung ke booth Kelana.</p>{lastLink}</Shell>;
 
-  const lines = event.products.filter((p) => qty[p.id]);
-  const total = lines.reduce((n, p) => n + p.price * qty[p.id], 0);
-  const sessions = lines.reduce((n, p) => n + (p.category === 'sesi' ? qty[p.id] : 0), 0);
+  const lines = cartLines(event.products, qty);
+  const total = lines.reduce((n, p) => n + p.price * p.qty, 0);
+  const sessions = lines.reduce((n, p) => n + (p.category === 'sesi' ? p.qty : 0), 0);
   const slotsOf = (d: string) => event.slots.filter((s) => wibDate(s.at) === d);
   const shownDay = days.some(([d]) => d === day) ? day : (days.find(([d]) => slotsOf(d).some((s) => s.left >= Math.max(1, sessions)))?.[0] ?? days[0]?.[0] ?? '');
   const chosen = event.slots.find((s) => s.at === slot && s.left >= sessions);
@@ -85,7 +86,7 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
     setError('');
     if (!sessions) return setError('Pilih minimal 1 sesi foto.');
     if (!chosen) return setError('Pilih jam datang dulu.');
-    const order = { event: event.id, slot: chosen.at, items: lines.map((p) => ({ product_id: p.id, qty: qty[p.id] })), name, phone, email, total };
+    const order = { event: event.id, slot: chosen.at, items: toItems(lines), name, phone, email, total };
     const content = JSON.stringify(order);
     if (sent.current.content !== content) sent.current = { id: crypto.randomUUID(), content };
     setBusy(true);
@@ -100,7 +101,6 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
       setBusy(false);
     }
   };
-  const step = (id: string, by: number) => setQty((q) => ({ ...q, [id]: Math.min(30, Math.max(0, (q[id] ?? 0) + by)) }));
 
   return (
     <form noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }}>
@@ -117,14 +117,11 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
         <section>
           <h2>Mau berapa sesi?</h2>
           <ul className="po-items">
-            {event.products.map((p) => (
+            {event.products.filter((p) => p.category !== 'cetak').map((p) => (
               <li key={p.id}>
                 <span className="grow">{p.name}<small>{rupiah(p.price)}</small></span>
-                <div className="stepper">
-                  <button type="button" aria-label={`Kurangi ${p.name}`} onClick={() => step(p.id, -1)}>−</button>
-                  <b aria-live="polite">{qty[p.id] ?? 0}</b>
-                  <button type="button" aria-label={`Tambah ${p.name}`} onClick={() => step(p.id, 1)}>+</button>
-                </div>
+                <Stepper name={p.name} qty={qty[p.id] ?? 0} max={30} onChange={(n) => setQty((q) => withQty(q, p.id, n))} />
+                {p.category === 'sesi' && <SessionAddons session={p} products={event.products} cart={qty} onChange={setQty} />}
               </li>
             ))}
           </ul>
@@ -276,7 +273,7 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
         {order.vouchers.some((v) => !v.redeemed_at && !v.revoked_at) && <ArrivalCountdown at={order.slot_at} />}
         <p>Voucher hanya berlaku di <b>{order.event}</b>. Satu voucher untuk satu sesi, scan di booth untuk mulai foto.</p>
         <p className="note">{order.email_sent ? `Voucher juga dikirim ke ${order.email}. Cek folder spam kalau belum ada.` : `Voucher sedang dikirim ke ${order.email}.`}</p>
-        {order.vouchers.map((v, i) => <Ticket key={v.code} code={v.code} used={Boolean(v.redeemed_at)} gone={Boolean(v.revoked_at)} title={`Voucher ${i + 1} dari ${order.vouchers.length}`} />)}
+        {order.vouchers.map((v, i) => <Ticket key={v.code} code={v.code} used={Boolean(v.redeemed_at)} gone={Boolean(v.revoked_at)} title={`Voucher ${i + 1} dari ${order.vouchers.length}`} good={voucherFor(v)} />)}
         {summary}
       </Shell>
     );
@@ -296,7 +293,7 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
   );
 };
 
-const Ticket = ({ code, title, used, gone }: { code: string; title: string; used: boolean; gone: boolean }) => {
+const Ticket = ({ code, title, good, used, gone }: { code: string; title: string; good: string; used: boolean; gone: boolean }) => {
   const [qr, setQr] = useState('');
   useEffect(() => void voucherQr(code).then(setQr), [code]);
   return (
@@ -304,6 +301,7 @@ const Ticket = ({ code, title, used, gone }: { code: string; title: string; used
       <div className="row-between"><b>{title}</b>{(used || gone) && <b>{used ? 'Sudah dipakai' : 'Tidak berlaku'}</b>}</div>
       <div className="ticket-qr">{qr && <img src={qr} alt={`QR voucher ${voucherCode(code)}`} />}</div>
       <div className="ticket-code">{voucherCode(code)}</div>
+      <p><b>{good}</b></p>
     </article>
   );
 };

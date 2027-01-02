@@ -1,12 +1,16 @@
 import QRCode from 'qrcode';
-import type { Sale } from './data';
+import type { Sale, SaleVoucher } from './data';
 import { voucherCode } from './format';
+
+/** What a voucher is good for. */
+export const voucherFor = (v: { extra_prints?: number }) => `1 sesi foto${v.extra_prints ? ` + ${v.extra_prints} cetak ekstra` : ''}`;
 
 /** The booth scanner reads the plain code. */
 export const voucherQr = (code: string, width = 560) =>
   QRCode.toDataURL(code, { width, margin: 2, errorCorrectionLevel: 'M', color: { dark: '#1B1B16', light: '#FFFFFF' } });
 
-const voucherPicture = async (code: string, eventName: string): Promise<File> => {
+const voucherPicture = async (voucher: SaleVoucher, eventName: string): Promise<File> => {
+  const { code } = voucher;
   const canvas = document.createElement('canvas');
   canvas.width = 720;
   canvas.height = 960;
@@ -27,7 +31,7 @@ const voucherPicture = async (code: string, eventName: string): Promise<File> =>
   ctx.font = `800 76px ${family}`;
   ctx.fillText(voucherCode(code), 360, 805);
   ctx.font = `600 28px ${family}`;
-  ctx.fillText('Berlaku untuk 1 sesi foto', 360, 862);
+  ctx.fillText(`Berlaku untuk ${voucherFor(voucher)}`, 360, 862);
   ctx.fillText(eventName, 360, 905, 640);
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
   return new File([blob!], `voucher-${voucherCode(code)}.png`, { type: 'image/png' });
@@ -39,10 +43,10 @@ const voucherPicture = async (code: string, eventName: string): Promise<File> =>
  * WhatsApp with the codes as text, which guests can type at the booth.
  */
 export const sendVouchers = async (sale: Sale, eventName: string) => {
-  const codes = sale.vouchers.filter((v) => !v.revoked_at && !v.redeemed_at).map((v) => v.code);
-  const text = `Voucher foto Kelana (${eventName})\n${codes.map(voucherCode).join('\n')}\n\nTiap kode berlaku untuk 1 sesi. Scan atau ketik kodenya di booth.`;
+  const vouchers = sale.vouchers.filter((v) => !v.revoked_at && !v.redeemed_at);
+  const text = `Voucher foto Kelana (${eventName})\n${vouchers.map((v) => `${voucherCode(v.code)}${v.extra_prints ? ` (+${v.extra_prints} cetak ekstra)` : ''}`).join('\n')}\n\nTiap kode berlaku untuk 1 sesi. Scan atau ketik kodenya di booth.`;
   if (navigator.canShare?.({ files: [new File([], 'a.png', { type: 'image/png' })] })) {
-    const files = await Promise.all(codes.map((code) => voucherPicture(code, eventName)));
+    const files = await Promise.all(vouchers.map((v) => voucherPicture(v, eventName)));
     try {
       await navigator.share({ files, text });
       return;

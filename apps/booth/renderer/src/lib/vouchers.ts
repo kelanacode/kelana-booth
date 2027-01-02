@@ -48,7 +48,7 @@ export const generateVoucherCode = (): string => {
 };
 
 export type RedeemFailure = 'invalid' | 'used' | 'expired' | 'wrong_event' | 'rate_limited' | 'offline';
-export type RedeemResult = { ok: true; voucherId: string } | { ok: false; reason: RedeemFailure };
+export type RedeemResult = { ok: true; voucherId: string; extraPrints: number } | { ok: false; reason: RedeemFailure };
 
 /** Validates and consumes a voucher. Never throws. */
 export const redeemVoucher = async (rawCode: string): Promise<RedeemResult> => {
@@ -62,8 +62,8 @@ export const redeemVoucher = async (rawCode: string): Promise<RedeemResult> => {
       ...(eventId ? { p_event: eventId } : {}),
     });
     if (error) return { ok: false, reason: 'offline' };
-    const result = data as { ok?: boolean; voucher_id?: string; reason?: string } | null;
-    if (result?.ok && result.voucher_id) return { ok: true, voucherId: result.voucher_id };
+    const result = data as { ok?: boolean; voucher_id?: string; extra_prints?: number; reason?: string } | null;
+    if (result?.ok && result.voucher_id) return { ok: true, voucherId: result.voucher_id, extraPrints: result.extra_prints ?? 0 };
     const reason = result?.reason;
     return {
       ok: false,

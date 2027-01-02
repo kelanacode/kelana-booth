@@ -62,6 +62,9 @@ export interface SaleVoucher {
   code: string;
   redeemed_at: string | null;
   revoked_at: string | null;
+  session_no?: number | null;
+  /** Extra prints the booth makes for this session. */
+  extra_prints?: number;
 }
 export interface Sale {
   id: string;
@@ -97,7 +100,7 @@ export interface Closing {
 export interface PendingSale {
   id: string;
   event: string;
-  items: { product_id: string; qty: number }[];
+  items: { product_id: string; qty: number; prints?: number[] }[];
   method: Method;
   total: number;
   cash: number | null;
@@ -111,6 +114,8 @@ export const MESSAGES: Record<string, string> = {
   product_unavailable: 'Ada pilihan yang baru saja tidak tersedia. Cek lagi pesanannya.',
   price_changed: 'Harga baru saja diubah. Cek lagi totalnya.',
   too_many_sessions: 'Maksimal 30 sesi foto dalam satu transaksi.',
+  print_needs_session: 'Cetak ekstra harus dipilih untuk sesi fotonya. Cek lagi pesanannya.',
+  too_many_prints: 'Maksimal 9 cetak ekstra untuk satu sesi.',
   not_enough_cash: 'Uang yang diterima masih kurang.',
   already_void: 'Transaksi ini sudah dibatalkan.',
   drawer_in_use: 'Sudah ada penjualan tunai. Tutup kasir dulu untuk mengganti modal.',
@@ -199,7 +204,7 @@ export const createSale = async (sale: PendingSale) =>
     }),
   ) as Sale;
 
-const SALE_COLUMNS = '*,pos_sale_items(product_id,name,category,price,qty,line),vouchers(code,redeemed_at,revoked_at)';
+const SALE_COLUMNS = '*,pos_sale_items(product_id,name,category,price,qty,line),vouchers(code,redeemed_at,revoked_at,session_no,extra_prints)';
 const PAGE = 500;
 
 export const loadSales = async (eventId: string, since: Date | null): Promise<Sale[]> => {
@@ -208,14 +213,14 @@ export const loadSales = async (eventId: string, since: Date | null): Promise<Sa
     let query = supabase.from('pos_sales').select(SALE_COLUMNS).eq('event_id', eventId);
     if (since) query = query.gte('created_at', since.toISOString());
     const rows = unwrap(
-      await query.order('created_at', { ascending: false }).order('id').range(all.length, all.length + PAGE - 1),
+      await query.order('created_at', { ascending: false }).order('id').order('session_no', { referencedTable: 'vouchers' }).range(all.length, all.length + PAGE - 1),
     ) as unknown as Sale[];
     all.push(...rows);
     if (rows.length < PAGE) return all;
   }
 };
 export const findSale = async (id: string): Promise<Sale | null> => {
-  const result = await supabase.from('pos_sales').select(SALE_COLUMNS).eq('id', id).maybeSingle();
+  const result = await supabase.from('pos_sales').select(SALE_COLUMNS).eq('id', id).order('session_no', { referencedTable: 'vouchers' }).maybeSingle();
   if (result.error) fail(result.error, result.status);
   return result.data as unknown as Sale | null;
 };

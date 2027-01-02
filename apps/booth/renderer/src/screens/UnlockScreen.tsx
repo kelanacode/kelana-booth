@@ -110,7 +110,7 @@ export const UnlockScreen: React.FC = () => {
       const result = await redeemVoucher(raw);
       if (result.ok) {
         setStatus('success');
-        window.setTimeout(() => unlockWithVoucher(result.voucherId), 1100);
+        window.setTimeout(() => unlockWithVoucher(result.voucherId, result.extraPrints), 1100);
         return;
       }
       busyRef.current = false;

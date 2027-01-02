@@ -143,7 +143,7 @@ const Detail = ({ order: o, eventName, onClose, onChanged }: { order: StaffOrder
       </ul>
       {o.status === 'paid' && (
         <ul className="plain">
-          {o.sale?.vouchers.map((v) => <li key={v.code}><span className="code">{voucherCode(v.code)}</span><b>{v.redeemed_at ? 'Sudah dipakai' : 'Belum dipakai'}</b></li>)}
+          {o.sale?.vouchers.map((v) => <li key={v.code}><span className="code">{voucherCode(v.code)}{v.extra_prints ? <small> +{v.extra_prints} cetak</small> : null}</span><b>{v.redeemed_at ? 'Sudah dipakai' : 'Belum dipakai'}</b></li>)}
           <li><span>Email voucher</span><b>{o.email_sent_at ? 'Terkirim' : 'Sedang dikirim'}</b></li>
         </ul>
       )}

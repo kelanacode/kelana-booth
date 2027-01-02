@@ -229,7 +229,7 @@ const SaleDialog = ({ sale, eventName, admin, onClose, onChanged }: { sale: Sale
       {sale.vouchers.length > 0 && (
         <ul className="plain">
           {sale.vouchers.map((v) => (
-            <li key={v.code}><b className="code">{voucherCode(v.code)}</b><span>{v.redeemed_at ? `Dipakai ${clock(v.redeemed_at)}` : v.revoked_at ? 'Dibatalkan' : 'Belum dipakai'}</span></li>
+            <li key={v.code}><b className="code">{voucherCode(v.code)}{v.extra_prints ? <small> +{v.extra_prints} cetak</small> : null}</b><span>{v.redeemed_at ? `Dipakai ${clock(v.redeemed_at)}` : v.revoked_at ? 'Dibatalkan' : 'Belum dipakai'}</span></li>
           ))}
         </ul>
       )}

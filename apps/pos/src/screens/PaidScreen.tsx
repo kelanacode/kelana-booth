@@ -1,6 +1,6 @@
 import { METHOD_LABEL, type Sale } from '../lib/data';
 import { rupiah, voucherCode } from '../lib/format';
-import { sendVouchers } from '../lib/voucher';
+import { sendVouchers, voucherFor } from '../lib/voucher';
 import { Receipt, useQrs } from '../Receipt';
 
 export const PaidScreen = ({ sale, eventName, onNew }: { sale: Sale; eventName: string; onNew: () => void }) => {
@@ -21,7 +21,7 @@ export const PaidScreen = ({ sale, eventName, onNew }: { sale: Sale; eventName: 
               <div className="row-between"><b>Voucher booth</b><b>{i + 1} dari {sale.vouchers.length}</b></div>
               <div className="ticket-qr">{qrs[v.code] && <img src={qrs[v.code]} alt={`QR voucher ${voucherCode(v.code)}`} />}</div>
               <div className="ticket-code">{voucherCode(v.code)}</div>
-              <p><b>Berlaku untuk 1 sesi foto</b><br />Scan QR ini di kamera booth untuk mulai</p>
+              <p><b>Berlaku untuk {voucherFor(v)}</b><br />Scan QR ini di kamera booth untuk mulai</p>
             </article>
           ))}
         </div>

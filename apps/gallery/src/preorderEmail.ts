@@ -19,7 +19,7 @@ interface Order {
 export interface OrderMail extends Order {
   mail: 'link' | 'voucher';
   email: string;
-  vouchers: { code: string; redeemed_at: string | null; revoked_at: string | null }[];
+  vouchers: { code: string; redeemed_at: string | null; revoked_at: string | null; extra_prints?: number }[];
 }
 export interface CheckMail extends Order {
   to: string[];
@@ -81,7 +81,7 @@ export async function sendOrderMail(env: MailEnv, origin: string, order: OrderMa
     return send(env, key, { to: [order.email], subject, ...renderOrderEmail({ ...shared, subject, holdUntil: clock(new Date(order.expires_at)) }) });
   }
   const subject = `Voucher foto kamu di ${event}`;
-  const vouchers = order.vouchers.filter((v) => !v.revoked_at).map((v, i) => ({ raw: v.code, code: `${v.code.slice(0, 4)}-${v.code.slice(4)}`, cid: `voucher-${i + 1}` }));
+  const vouchers = order.vouchers.filter((v) => !v.revoked_at).map((v, i) => ({ raw: v.code, code: `${v.code.slice(0, 4)}-${v.code.slice(4)}`, cid: `voucher-${i + 1}`, extra: v.extra_prints ?? 0 }));
   return send(env, key, {
     to: [order.email],
     subject,

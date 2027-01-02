@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { METHOD_LABEL, type Sale } from './lib/data';
 import { dayAndClock, rupiah, voucherCode } from './lib/format';
-import { voucherQr } from './lib/voucher';
+import { voucherFor, voucherQr } from './lib/voucher';
 
 /** QR pictures for the vouchers of a sale, by code. */
 export const useQrs = (sale: Sale) => {
@@ -42,7 +42,7 @@ export const Receipt = ({ sale, eventName, qrs }: { sale: Sale; eventName: strin
       </table>
       {sale.vouchers.filter((v) => !v.revoked_at && !v.redeemed_at).map((v) => (
         <section key={v.code}>
-          <b>Voucher 1 sesi foto</b>
+          <b>Voucher {voucherFor(v)}</b>
           {qrs[v.code] && <img src={qrs[v.code]} alt="" />}
           <strong>{voucherCode(v.code)}</strong>
           <p>Scan QR ini di kamera booth untuk mulai</p>

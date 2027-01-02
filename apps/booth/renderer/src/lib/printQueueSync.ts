@@ -1,3 +1,4 @@
+import { extraPrintsOf } from './plannedSessions';
 import {
   BoothPrintStatus,
   SessionPrintStatus,
@@ -221,7 +222,7 @@ export const startAutoQueueSync = () => {
             fileName: 'framed.png',
             queueName: printer.queueName,
             // Latest saved default: the admin may have changed it in the other window.
-            copies: savedPrinterSettings().copies,
+            copies: (savedPrinterSettings().copies || 1) + extraPrintsOf(token),
             paperSize: printer.paperSize,
             mediaType: printer.mediaType,
             quality: printer.quality,

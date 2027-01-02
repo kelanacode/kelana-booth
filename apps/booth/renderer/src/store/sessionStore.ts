@@ -6,7 +6,7 @@ import {
 } from '@photo-booth/types';
 import { BoothPrintStatus, SessionFileState, normalizePrintStatus, normalizeUploadStatus, updateSessionRecord } from '../lib/sessions';
 import { savedPrinterSettings, useBoothConfig } from './boothConfigStore';
-import { takePlannedSession } from '../lib/plannedSessions';
+import { rememberExtraPrints, takePlannedSession } from '../lib/plannedSessions';
 import { GALLERY_URL } from '../config';
 import { getSelectedPhotoUrls } from '../utils/photoSlots';
 import { MAX_WORKING_EDGE, shrinkPhotoUrl, transformPhotoUrl, type PhotoTransform } from '../utils/photoTransform';
@@ -42,6 +42,8 @@ export interface SessionStore {
   paymentConfirmed: boolean;
   /** Voucher redeemed to start this session (voucher-locked booths only). */
   voucherId: string | null;
+  /** Extra copies paid for with that voucher, on top of the usual number. */
+  extraPrints: number;
   /**
    * Prints for this session, locked when it starts (the guest taps Start /
    * redeems a voucher): the admin's planned session for this queue number or
@@ -112,7 +114,7 @@ export interface SessionStore {
   /** Session unlocked: a queued guest with a frame goes straight to shooting, else past the (skipped) tutorial. */
   _enterSession: () => void;
   /** A voucher was redeemed on the unlock screen: start the session. */
-  unlockWithVoucher: (voucherId: string) => void;
+  unlockWithVoucher: (voucherId: string, extraPrints?: number) => void;
   selectFrame: (frame: FrameConfig) => void;
   selectFilter: (filterId: string) => void;
   /** Replaces the frame with one carrying the guest's photo move/zoom edits. */
@@ -156,6 +158,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   photoSlots: [],
   paymentConfirmed: false,
   voucherId: null,
+  extraPrints: 0,
   printCopies: 1,
   queueTicketNumber: null,
   queueTicketId: null,
@@ -186,6 +189,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
       photoSlots: [],
       paymentConfirmed: true,
       voucherId: null,
+  extraPrints: 0,
       queueTicketNumber: null,
       queueTicketId: null,
       queueFrameId: null,
@@ -216,6 +220,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
       photoSlots: [],
       paymentConfirmed: false,
       voucherId: null,
+  extraPrints: 0,
       queueTicketNumber: null,
       queueTicketId: null,
       queueFrameId: null,
@@ -243,7 +248,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   _enterSession: () => {
     // The session starts here: lock in its print count.
     const planned = takePlannedSession(get().queueTicketNumber);
-    set({ printCopies: planned?.copies ?? (savedPrinterSettings().copies || 1) });
+    set({ printCopies: (planned?.copies ?? (savedPrinterSettings().copies || 1)) + get().extraPrints });
     const { queueFrameId, sessionId } = get();
     // With the admin's auto-selected default frame everyone gets that frame
     // (the queue page stops offering a choice), so a phone pick is ignored.
@@ -287,8 +292,8 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     get().requestStart();
   },
 
-  unlockWithVoucher: (voucherId) => {
-    set({ voucherId, paymentConfirmed: true });
+  unlockWithVoucher: (voucherId, extraPrints = 0) => {
+    set({ voucherId, extraPrints, paymentConfirmed: true });
     get()._enterSession();
   },
 
@@ -667,6 +672,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   setSessionToken: (token) => {
     set({ sessionToken: token });
     get()._syncSessionRow();
+    if (token && get().extraPrints) rememberExtraPrints(token, get().extraPrints);
     // The framed image is cached/uploaded after the token exists, so the print
     // job is enqueued here (the queue resolves the image just-in-time).
     if (token && get().printManagedByQueue && !get().printJobId) {
