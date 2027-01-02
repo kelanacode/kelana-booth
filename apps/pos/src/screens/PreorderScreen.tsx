@@ -207,18 +207,45 @@ const timesProblem = (times: PoTime[], open: boolean) => {
   return '';
 };
 
+/** A time typed as digits, always shown in 24 hours. Browsers' own time fields differ too much in width and format. */
+const TimeField = ({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) => {
+  const [text, setText] = useState(value.replace(':', '.'));
+  const show = (digits: string) => (digits.length > 2 ? `${digits.slice(0, 2)}.${digits.slice(2)}` : digits);
+  const emit = (shown: string) => onChange(/^([01]\d|2[0-3])\.[0-5]\d$/.test(shown) ? shown.replace('.', ':') : '');
+  const change = (raw: string) => {
+    const shown = show(raw.replace(/\D/g, '').slice(0, 4));
+    setText(shown);
+    emit(shown);
+  };
+  // "9" becomes 09.00 and "930" becomes 09.30.
+  const complete = () => {
+    let digits = text.replace('.', '');
+    if (!digits || digits.length === 4) return;
+    if (digits.length === 1 || Number(digits.slice(0, 2)) > 23) digits = `0${digits}`;
+    change(digits.padEnd(4, '0'));
+  };
+  return <label>{label}<input inputMode="numeric" placeholder="00.00" value={text} onChange={(e) => change(e.target.value)} onBlur={complete} /></label>;
+};
+const timeLabel = (t: PoTime) => (t.start && t.end ? `${t.start}–${t.end}`.replaceAll(':', '.') : 'Jam belum diisi');
+
 const SetupDialog = ({ event, setup, onClose, onSaved }: { event: PosEvent; setup: Setup; onClose: () => void; onSaved: () => Promise<void> }) => {
   const today = wibDate(new Date());
   const [s, setS] = useState<PoSettings>(() => setup.settings ?? {
     is_open: true, starts_on: setup.starts_on ?? today, ends_on: setup.ends_on ?? setup.starts_on ?? today, slots: [{ name: '', start: '10:00', end: '12:00', max: 10 }],
   });
+  // The one time being edited; the others show as one line.
+  const [editing, setEditing] = useState<number | null>(setup.settings ? null : 0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const set = (part: Partial<PoSettings>) => setS((old) => ({ ...old, ...part }));
+  const set = (part: Partial<PoSettings>) => {
+    setError('');
+    setS((old) => ({ ...old, ...part }));
+  };
   const setTime = (index: number, part: Partial<PoTime>) => set({ slots: s.slots.map((t, i) => (i === index ? { ...t, ...part } : t)) });
   const addTime = () => {
     const last = s.slots.at(-1);
     set({ slots: [...s.slots, last ? nextTime(last) : { name: '', start: '10:00', end: '12:00', max: 10 }] });
+    setEditing(s.slots.length);
   };
   const save = async () => {
     const slots = s.slots.map((t) => ({ ...t, name: t.name.trim() })).sort((a, b) => a.start.localeCompare(b.start));
@@ -246,22 +273,35 @@ const SetupDialog = ({ event, setup, onClose, onSaved }: { event: PosEvent; setu
         <fieldset className="times">
           <legend>Jam yang bisa dipesan</legend>
           <p className="muted">Berlaku untuk setiap tanggal di atas. Kuota adalah jumlah sesi foto yang bisa dipesan di jam itu.</p>
-          {s.slots.map((t, i) => (
-            <div className="time-row" key={i}>
-              <input className="wide" aria-label={`Nama, jam ke-${i + 1}`} placeholder="Nama, misalnya Sesi Pagi" maxLength={30} value={t.name} onChange={(e) => setTime(i, { name: e.target.value })} />
-              <label>Mulai<input type="time" aria-label={`Mulai, jam ke-${i + 1}`} value={t.start} onChange={(e) => setTime(i, { start: e.target.value })} /></label>
-              <label>Selesai<input type="time" aria-label={`Selesai, jam ke-${i + 1}`} value={t.end} onChange={(e) => setTime(i, { end: e.target.value })} /></label>
-              <label>Kuota<input inputMode="numeric" aria-label={`Kuota, jam ke-${i + 1}`} value={t.max || ''} onChange={(e) => setTime(i, { max: Number(e.target.value.replace(/\D/g, '').slice(0, 3)) })} /></label>
-              <button type="button" aria-label={`Hapus jam ke-${i + 1}`} onClick={() => set({ slots: s.slots.filter((_, n) => n !== i) })}>Hapus</button>
-            </div>
-          ))}
           <div className="row-between">
             <button type="button" className="btn soft" onClick={addTime}>Tambah jam</button>
-            {s.slots.length > 3 && <button type="button" className="btn soft" onClick={() => set({ slots: [] })}>Kosongkan semua</button>}
+            {s.slots.length > 1 && <button type="button" className="btn soft danger" onClick={() => { set({ slots: [] }); setEditing(null); }}>Hapus semua</button>}
           </div>
+          {s.slots.map((t, i) =>
+            i === editing ? (
+              <div className="time-row" key={i}>
+                <label className="wide">Nama sesi<input placeholder="Misalnya Sesi Pagi" maxLength={30} value={t.name} onChange={(e) => setTime(i, { name: e.target.value })} /></label>
+                <TimeField label="Mulai" value={t.start} onChange={(start) => setTime(i, { start })} />
+                <TimeField label="Selesai" value={t.end} onChange={(end) => setTime(i, { end })} />
+                <label>Kuota<input inputMode="numeric" value={t.max || ''} onChange={(e) => setTime(i, { max: Number(e.target.value.replace(/\D/g, '').slice(0, 3)) })} /></label>
+                <div className="wide two">
+                  <button type="button" className="btn white danger" onClick={() => { set({ slots: s.slots.filter((_, n) => n !== i) }); setEditing(null); }}>Hapus jam</button>
+                  <button type="button" className="btn white" onClick={() => setEditing(null)}>Oke</button>
+                </div>
+              </div>
+            ) : (
+              <button type="button" className="time-line" key={i} onClick={() => setEditing(i)}>
+                <span className="grow"><b>{t.name.trim() || timeLabel(t)}</b>{t.name.trim() && <small>{timeLabel(t)}</small>}</span>
+                <span>Kuota {t.max || '-'}</span>
+                <em>Ubah</em>
+              </button>
+            ),
+          )}
         </fieldset>
-        <Problem>{error}</Problem>
-        <button className="btn primary tall" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan'}</button>
+        <div className="dialog-foot">
+          <Problem>{error}</Problem>
+          <button className="btn primary tall" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan'}</button>
+        </div>
       </form>
     </Dialog>
   );
