@@ -16,7 +16,7 @@ export interface FilterOption {
 export const FILTERS: FilterOption[] = [
   { id: 'original', name: 'Original', className: '', canvasFilter: 'none' },
   { id: 'auto', name: 'Auto', className: '', canvasFilter: AUTO_GRADE },
-  { id: 'look-cerah', name: 'Cerah', className: '', canvasFilter: lookFilter('cerah') },
+  { id: 'look-pink', name: 'Pink', className: '', canvasFilter: lookFilter('pink') },
   { id: 'look-kelana', name: 'Kelana', className: '', canvasFilter: lookFilter('kelana') },
   { id: 'look-film', name: 'Film', className: '', canvasFilter: lookFilter('film') },
   { id: 'look-retro', name: 'Retro', className: '', canvasFilter: lookFilter('retro') },

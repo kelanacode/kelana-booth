@@ -20,7 +20,7 @@ const MEASURE_SIDE = 320;
 const BALANCE_STRENGTH = 0.75;
 /** Natural skin under neutral light, in OKLab: hue in degrees, and chroma. */
 const SKIN_HUE = [48, 60] as const;
-const SKIN_CHROMA = [0.045, 0.066] as const;
+const SKIN_CHROMA = [0.045, 0.076] as const;
 /** Brightness (0..1) the middle of the lit faces may have without being corrected. */
 const FACE_BRIGHTNESS = [0.56, 0.75] as const;
 
@@ -172,7 +172,7 @@ const measure = (image: ImageData, faces: FaceOutline[]): Measured => {
   const light = areas.map((v) => {
     const away = middle - v;
     // Lit side down; shade up, but the darkest areas stay dark (backdrop, black clothes).
-    const change = away < 0 ? Math.max(-0.55, away * 0.35) : Math.min(0.45, away * 0.28) * (1 - smoothstep(2, 4.5, away));
+    const change = away < 0 ? Math.max(-0.55, away * 0.35) : Math.min(0.35, away * 0.2) * (1 - smoothstep(2, 4.5, away));
     return exposure + change;
   });
 
@@ -216,10 +216,10 @@ export const autoGrade = (image: ImageData, faces: FaceOutline[]): void => {
       const luma = 0.299 * out[0] + 0.587 * out[1] + 0.114 * out[2];
       const spread = Math.max(out[0], out[1], out[2]) - Math.min(out[0], out[1], out[2]);
       // Dull colors gain most; strong ones and skin hardly change.
-      const color = (1 + 0.12 * (1 - smoothstep(0.1, 0.4, spread))) * (1 - 0.3 * (1 - trust));
+      const color = (1 + 0.12 * (1 - smoothstep(0.1, 0.4, spread))) * (1 - 0.18 * (1 - trust));
       // A soft S-curve gives back the contrast the light correction took.
       const clear = (luma - haze) * stretch;
-      const level = clear + 0.3 * clear * (1 - clear) * (clear - 0.35);
+      const level = clear + 0.22 * clear * (1 - clear) * (clear - 0.35);
       // Only the brightness is stretched: doing it per channel would make skin more orange again.
       for (let c = 0; c < 3; c += 1) data[p + c] = (level + (out[c] - luma) * color) * 255;
     }

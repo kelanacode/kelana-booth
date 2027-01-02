@@ -1,5 +1,5 @@
 import { applyDevelopPreset, type DevelopPreset } from './developPreset';
-import { clamp01, oklabToRgb, rgbToOklab, smoothstep, type Rgb } from './oklab';
+import { smoothstep, type Rgb } from './oklab';
 
 /**
  * Kelana's photo looks, as 3D color tables (LUTs).
@@ -13,43 +13,52 @@ import { clamp01, oklabToRgb, rgbToOklab, smoothstep, type Rgb } from './oklab';
  */
 
 /**
- * Lightroom presets from Emulsion Presets (MIT, (c) 2026 peva3,
- * https://github.com/peva3/EmulsionPresets); the license ships in
- * public/licenses/emulsion-presets.txt. Picked on real booth photos: presets
- * that push orange (Gold 200, Golden Glow) do not suit the booth's light.
+ * Every look must be told from the others at thumbnail size, so each turns the
+ * backdrop its own color: lilac, burgundy, teal, olive, gray, brown. None lifts
+ * the dark areas much, which would show the camera's noise.
+ *
+ * Film, Retro, Mono and Vintage start from Lightroom presets of Emulsion
+ * Presets (MIT, (c) 2026 peva3, https://github.com/peva3/EmulsionPresets); the
+ * license ships in public/licenses/emulsion-presets.txt.
  */
 const PRESETS = {
-  /** Kodak Portra 400, a little less bright and golden: the booth's light is already warm. */
+  /** Kelana's own: rosy faces and a lilac backdrop. */
+  pink: {
+    exposure: 0.12, contrast: 8, highlights: -20, blacks: -12, balance: 10,
+    hue: [-10, -14, 0, 0, 0, 40, 0, 0], sat: [-10, -34, -20, -30, -45, -55, -10, 0],
+    lum: [5, 30, 10, 0, 0, 5, 0, 0], shadowTone: [296, 44], highlightTone: [338, 20],
+  },
+  /** Kelana's own golden hour: gold light and burgundy shadows. */
   kelana: {
-    exposure: 0.35, contrast: -7.5, highlights: -55, shadows: 32, whites: -2, blacks: 12,
-    hue: [0, -8, -12, -15, 0, -5, 0, 0], sat: [0, -14, -8, -22.5, -10, -15, 0, 0],
-    lum: [0, 15, 0, 0, 0, -10, 0, 0], shadowTone: [210, 8], highlightTone: [40, 7],
+    exposure: 0.1, contrast: 14, highlights: -45, blacks: -8, balance: 10,
+    hue: [0, 10, 0, 0, 0, 60, 0, 0], sat: [-5, -30, -10, -20, -50, -72, 0, 0],
+    lum: [0, 14, 5, 0, 0, 0, 0, 0], shadowTone: [350, 34], highlightTone: [44, 26],
   },
   /** Fujifilm Classic Negative, with softer highlights for faces under the booth's hard light. */
   film: {
     exposure: 0, contrast: 18, highlights: -75, whites: -15, shadows: 15, blacks: -5, saturation: 5, balance: -19,
-    hue: [24, 0, 0, -19, 10, -19, 0, 0], sat: [-29, -14, -34, -19, -15, -14, 0, 0],
-    lum: [5, 5, 0, -14, 0, 0, 0, 0], shadowTone: [160, 19], highlightTone: [330, 9.5],
+    hue: [24, 0, 0, -19, 0, -25, 0, 0], sat: [-29, -14, -34, -19, -25, -58, 0, 0],
+    lum: [5, 5, 0, -14, 0, 0, 0, 0], shadowTone: [184, 42], highlightTone: [330, 9.5],
   },
   /** Prohibition Sepia, brighter for darker skin, and keeping the warm colors so faces are not plain sepia. */
   retro: {
     exposure: 0.1, contrast: 15, highlights: -40, shadows: 20, whites: -5, blacks: -10, saturation: -45,
-    hue: [0, 0, -5, 0, 0, 0, 0, 0], sat: [0, 15, -12, -55, -50, -60, -40, -45], shadowTone: [35, 18],
-    highlightTone: [38, 15],
+    hue: [0, 0, -5, 0, 0, 0, 0, 0], sat: [0, 15, -12, -55, -50, -60, -40, -45], shadowTone: [58, 24],
+    highlightTone: [48, 18],
   },
   /** Kodak Tri-X 400, with less lift on skin and softer highlights so bright faces keep their detail. */
   mono: {
     contrast: 26, highlights: -65, shadows: 25, whites: -15, blacks: -30,
-    gray: [10, -5, -5, -25, 0, -40, 0, -5],
+    gray: [10, -5, -5, -15, 0, -20, 0, -5],
   },
-  /** Sepia Tone. */
+  /** Sepia Tone, with a stronger brown so it is not taken for Mono. */
   booth: {
-    contrast: 20, highlights: -15, shadows: 15, whites: 10, blacks: -20, balance: 25,
-    gray: [20, 15, 5, -10, -15, -25, -5, 0], shadowTone: [25, 12], highlightTone: [35, 18],
+    contrast: 20, highlights: -30, shadows: 10, whites: 0, blacks: -20, balance: 10,
+    gray: [20, 10, 5, -10, -15, -25, -5, 0], shadowTone: [26, 38], highlightTone: [36, 42],
   },
 } satisfies Record<string, DevelopPreset>;
 
-export type LookName = 'cerah' | keyof typeof PRESETS;
+export type LookName = keyof typeof PRESETS;
 
 const SMOOTH = ' smooth-skin';
 
@@ -78,7 +87,7 @@ export const lookFilter = (name: LookName): string => `look(${name})`;
 
 export const parseLook = (filter: string | undefined): LookName | null => {
   const name = /^look\((\w+)\)$/.exec(filter ?? '')?.[1];
-  return name && (name === 'cerah' || Object.prototype.hasOwnProperty.call(PRESETS, name)) ? (name as LookName) : null;
+  return name && Object.prototype.hasOwnProperty.call(PRESETS, name) ? (name as LookName) : null;
 };
 
 /** 0..1: how much a color looks like skin. Every skin tone shares this hue band; only lightness differs. */
@@ -91,19 +100,7 @@ export const skinWeight = (a: number, b: number): number => {
   );
 };
 
-/** Kelana's own bright look: lifts faces and calms orange skin, everything else stays natural. */
-const applyCerah = (rgb: Rgb): Rgb => {
-  const [L0, a, b] = rgbToOklab(rgb);
-  const L = clamp01(L0);
-  const skin = skinWeight(a, b);
-  // The lift leans to the darker half, so faces already lit hard keep their detail.
-  const tone = L + (0.075 + 0.02 * skin) * 4 * L * (1 - L) * (1.6 - L);
-  const saturation = 1.1 - 0.22 * skin;
-  return oklabToRgb(clamp01(tone) * 0.99, a * saturation, b * saturation);
-};
-
-const applyLook = (rgb: Rgb, name: LookName): Rgb =>
-  name === 'cerah' ? applyCerah(rgb) : applyDevelopPreset(rgb, PRESETS[name]);
+const applyLook = (rgb: Rgb, name: LookName): Rgb => applyDevelopPreset(rgb, PRESETS[name]);
 
 const SIZE = 33;
 const tables = new Map<LookName, Float32Array>();
