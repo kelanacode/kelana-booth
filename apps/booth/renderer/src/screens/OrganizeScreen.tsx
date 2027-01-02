@@ -19,6 +19,7 @@ import {
 } from '../lib/organize';
 import { resolveFrameTemplate, resolveObjectPosition } from '../utils/frameConfig';
 import { getFrameTemplate, listFrameTemplates } from '../lib/frames';
+import FilteredImage from '../components/FilteredImage';
 import { FILTERS, getCanvasFilter } from '../utils/filters';
 import { applyPhotoTransform, isIdentityTransform } from '../utils/photoTransform';
 import { listActiveGifFrames, resolveGifFrameChoice } from '../lib/gifFrames';
@@ -1292,7 +1293,7 @@ export const OrganizeScreen: React.FC<{ token: string }> = ({ token }) => {
                 <span
                   className={`block h-12 w-12 overflow-hidden rounded-full border-[3px] bg-pbx-ink ${selected ? 'border-pbx-brand' : 'border-transparent'}`}
                 >
-                  {sample && <img src={sample} alt="" className="h-full w-full object-cover" style={{ filter: option.canvasFilter }} />}
+                  {sample && <FilteredImage src={sample} alt="" filter={option.canvasFilter} maxSide={240} className="h-full w-full object-cover" />}
                 </span>
                 <span className={`text-[0.65rem] ${selected ? 'font-black text-pbx-brand-strong' : 'font-bold text-pbx-ink/70'}`}>{option.name}</span>
               </button>
