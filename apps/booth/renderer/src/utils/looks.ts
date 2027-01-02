@@ -34,28 +34,28 @@ interface Grade {
 
 const GRADES = {
   cerah: {
-    mid: 0.065, contrast: 0.45, black: 0, white: 1, saturation: 1.16, skinSaturation: 0.96, skinLight: 0.02,
-    shadowTint: [0, 0], highlightTint: [-0.001, -0.003],
+    mid: 0.075, contrast: 0, black: 0, white: 0.99, saturation: 1.1, skinSaturation: 0.88, skinLight: 0.02,
+    shadowTint: [0, 0], highlightTint: [0, 0],
   },
   kelana: {
-    mid: 0.015, contrast: 0.55, black: 0.05, white: 0.98, saturation: 1.06, skinSaturation: 1.03, skinLight: 0.02,
-    shadowTint: [0.012, 0.016], highlightTint: [0.008, 0.042],
+    mid: 0.03, contrast: 0.1, black: 0.06, white: 0.97, saturation: 0.98, skinSaturation: 0.92, skinLight: 0.02,
+    shadowTint: [0.01, 0.014], highlightTint: [0.007, 0.036],
   },
   film: {
-    mid: 0.025, contrast: 0.1, black: 0.14, white: 0.96, saturation: 0.76, skinSaturation: 0.9, skinLight: 0.01,
-    shadowTint: [-0.012, -0.006], highlightTint: [0.001, 0.022],
+    mid: 0.025, contrast: 0.05, black: 0.14, white: 0.96, saturation: 0.74, skinSaturation: 0.84, skinLight: 0.015,
+    shadowTint: [-0.007, -0.006], highlightTint: [0.002, 0.018],
   },
   rose: {
-    mid: 0.045, contrast: 0.02, black: 0.07, white: 0.985, saturation: 0.92, skinSaturation: 0.98, skinLight: 0.02,
-    shadowTint: [0.02, -0.012], highlightTint: [0.014, 0.001],
+    mid: 0.045, contrast: 0, black: 0.07, white: 0.98, saturation: 0.86, skinSaturation: 0.9, skinLight: 0.02,
+    shadowTint: [0.013, -0.002], highlightTint: [0.014, 0.002],
   },
   mono: {
-    mid: 0.04, contrast: 1, black: 0.01, white: 1, saturation: 0, skinSaturation: 0, skinLight: 0,
+    mid: 0.035, contrast: 0.55, black: 0.01, white: 0.98, saturation: 0, skinSaturation: 0, skinLight: 0,
     shadowTint: [0, 0], highlightTint: [0, 0], mono: true,
   },
   booth: {
-    mid: 0.02, contrast: 1.7, black: 0.1, white: 0.97, saturation: 0, skinSaturation: 0, skinLight: 0,
-    shadowTint: [0.018, 0.03], highlightTint: [0.008, 0.042], mono: true,
+    mid: 0.015, contrast: 1.1, black: 0.1, white: 0.95, saturation: 0, skinSaturation: 0, skinLight: 0,
+    shadowTint: [0.01, 0.016], highlightTint: [0.007, 0.034], mono: true,
   },
 } satisfies Record<string, Grade>;
 
@@ -141,7 +141,8 @@ const applyGrade = (rgb: Rgb, grade: Grade): Rgb => {
   const skin = grade.mono ? 0 : skinWeight(a, b);
   const bump = 4 * L * (1 - L);
   // Each term is zero at black and white, and the sum keeps rising in between.
-  let tone = L + (grade.mid + grade.skinLight * skin) * bump;
+  // The lift leans to the darker half, so faces already lit hard keep their detail.
+  let tone = L + (grade.mid + grade.skinLight * skin) * bump * (1.6 - L);
   tone += grade.contrast * 0.5 * (L - 0.55) * bump * 0.5;
   tone = grade.black + clamp01(tone) * (grade.white - grade.black);
 
