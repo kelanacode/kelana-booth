@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { BoothCopywriting, BoothTheme, FrameConfig } from '@photo-booth/types';
+import FilteredImage from '../FilteredImage';
 import FrameCanvas from '../FrameCanvas';
 import { withAlpha } from '../../lib/appearance';
 import { FILTERS, getCanvasFilter } from '../../utils/filters';
@@ -591,7 +592,7 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
                     {isNone ? (
                       NoneIcon
                     ) : sample ? (
-                      <img src={sample} alt="" className="h-full w-full object-cover" style={{ filter: option.canvasFilter }} draggable={false} />
+                      <FilteredImage src={sample} alt="" filter={option.canvasFilter} maxSide={240} className="h-full w-full object-cover" />
                     ) : null}
                   </span>
                   <span className={chipLabel} style={{ fontWeight: selected ? 900 : 600 }}>

@@ -205,7 +205,7 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
           photoSlotCount={photoSlots.length}
           surfaceStyle={appearanceSurfaceStyle(appearance, theme.background)}
           gifFrames={[]}
-          filterId="kelana"
+          filterId="look-kelana"
           gifFrameId={null}
         />
       ),
@@ -223,7 +223,7 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
           frame={frame}
           photoUrls={samplePhotos}
           photoSlotCount={photoSlots.length}
-          filterStyle={getCanvasFilter('kelana')}
+          filterStyle={getCanvasFilter('look-kelana')}
           qrDataUrl={null}
           printState={isTimed ? 'off' : 'queued'}
           uploadState="done"
