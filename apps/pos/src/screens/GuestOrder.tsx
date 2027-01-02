@@ -12,8 +12,8 @@ import { SleepingCamera } from '../SleepingCamera';
 import { Problem } from '../ui';
 
 const LAST = 'kelana-po.last';
-const Shell = ({ title, subtitle, children, footer }: { title: string; subtitle?: string; children?: ReactNode; footer?: ReactNode }) => (
-  <div className="guest">
+const Shell = ({ title, subtitle, children, footer, centered }: { centered?: boolean; title: string; subtitle?: string; children?: ReactNode; footer?: ReactNode }) => (
+  <div className={`guest ${centered ? 'centered' : ''}`}>
     <header><div><img className="logo" src="/kelana-logo.svg" alt="Kelana" /><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div></header>
     <main>{children}</main>
     {footer && <footer><div>{footer}</div></footer>}
@@ -77,7 +77,7 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
   // Without a photo session on sale there is nothing to book.
   if (!event.open || !event.products.some((p) => p.category === 'sesi')) {
     return (
-      <Shell title="Pemesanan ditutup" subtitle={event.name}>
+      <Shell centered title="Pemesanan ditutup" subtitle={event.name}>
         <div className="closed">
           <SleepingCamera />
           <h2>Ssst, kameranya lagi tidur</h2>

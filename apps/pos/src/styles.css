@@ -250,7 +250,7 @@ dialog.leaving { pointer-events: none; animation: sink .14s ease-in forwards; } 
   .po-open aside, .cart-open .cart, .product-form { animation: from-right .24s cubic-bezier(.2,.8,.3,1) backwards; }
   @keyframes pop { from { transform: translateY(100%); } } @keyframes sink { to { transform: translateY(100%); } }
 }
-.closed { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; } .guest .closed h2 { margin-top: 8px; font-size: 22px; } .closed p { max-width: 40ch; text-wrap: pretty; }
+.guest.centered header { text-align: center; } .guest.centered header img { margin-inline: auto; } .closed { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; } .guest .closed h2 { margin-top: 8px; font-size: 22px; } .closed p { max-width: 40ch; text-wrap: pretty; }
 .sleeper { width: 100%; max-width: 340px; height: auto; }
 .sleeper .breathe { transform-origin: 200px 280px; animation: breathe 3.6s ease-in-out infinite alternate; }
 .sleeper .cap { transform-origin: 200px 114px; animation: nod 3.6s ease-in-out infinite alternate; }
