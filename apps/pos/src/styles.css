@@ -158,6 +158,34 @@ select { height: 44px; max-width: 100%; padding: 0 10px; border: 2px solid var(-
 .settings { flex: 1; overflow-y: auto; padding: 24px 20px; display: flex; flex-direction: column; align-items: center; gap: 16px; } .settings .card { flex: none; width: min(640px, 100%); } .settings label.btn { align-self: flex-start; position: relative; }
 .qris-preview { max-width: 220px; border-radius: 10px; border: 1px solid var(--line); }
 
+.po { flex: 1; min-height: 0; display: flex; }
+.po main { flex: 1; min-width: 0; overflow-y: auto; padding: 20px 32px 28px; display: flex; flex-direction: column; gap: 16px; } .po main > * { flex: none; }
+.po aside { flex: none; width: 400px; overflow-y: auto; padding: 24px; background: #fff; display: flex; flex-direction: column; gap: 16px; }
+.po-tools { display: flex; gap: 10px; } .po .chips { margin: 0 -32px; padding: 0 32px; }
+.po a.btn, .po-actions a.btn { align-self: stretch; }
+.po-list { display: flex; flex-direction: column; gap: 8px; }
+.po-list button { width: 100%; min-height: 72px; padding: 12px 18px; border-radius: 14px; background: #fff; display: flex; align-items: center; gap: 18px; text-align: left; font-weight: 700; } .po-list .picked { box-shadow: 0 0 0 3px var(--blue); }
+.po-list time { flex: none; min-width: 62px; font-size: 18px; font-weight: 800; color: var(--blue); } .po-list small { color: var(--muted); }
+.po-status { flex: none; padding: 5px 12px; border-radius: 8px; background: var(--cream); font-size: 14px; font-weight: 700; } .po-status.claimed { background: #f3e4bf; color: #4b3d17; } .po-status.paid { background: #dcdfcb; color: #353a26; } .po-status.rejected, .po-status.cancelled { background: #f6ddd6; color: #7c2a1e; }
+.po-actions { margin-top: auto; display: flex; flex-direction: column; gap: 12px; } .plain b { text-align: right; overflow-wrap: anywhere; }
+.po-link { padding: 14px; border-radius: 12px; background: var(--cream); font-weight: 700; overflow-wrap: anywhere; }
+.inline { padding: 4px 0; background: none; text-decoration: underline; font-weight: 800; }
+.field select { display: block; width: 100%; height: 52px; margin-top: 6px; border-radius: 12px; }
+
+.guest { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.guest header { background: var(--blue); color: #fff; } .guest header p { color: #d5e1eb; } .guest h1 { margin-top: 12px; font-size: 26px; }
+.guest header > div, .guest main, .guest footer > div { width: 100%; max-width: 520px; margin: 0 auto; padding: 20px; }
+.guest main { flex: 1; display: flex; flex-direction: column; gap: 24px; } .guest main h2 { font-size: 18px; color: var(--blue); }
+.guest section > h2, .guest section > .row-between { margin-bottom: 10px; }
+.guest footer { position: sticky; bottom: 0; background: #fff; box-shadow: 0 -1px 0 var(--line); } .guest footer > div { padding-bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; } .guest footer a.btn { align-self: stretch; } .guest footer a.primary { color: #fff; }
+.po-items { display: flex; flex-direction: column; gap: 8px; } .po-items li { padding: 12px 14px; border-radius: 14px; background: #fff; display: flex; align-items: center; gap: 12px; font-weight: 700; }
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .slots button { min-height: 60px; border-radius: 12px; background: #fff; font-weight: 800; } .slots small { font-size: 13px; color: var(--muted); }
+.slots button[aria-pressed='true'] { background: var(--blue); color: #fff; } .slots [aria-pressed='true'] small { color: #d5e1eb; } .slots button:disabled { background: #ede4d3; color: #6b6555; }
+.guest .field small { margin-top: 6px; }
+.guest-amount { display: block; font-size: 38px; line-height: 1.15; color: var(--blue); } .guest-qris { width: 100%; max-height: 60vh; object-fit: contain; }
+.guest-steps { display: flex; flex-direction: column; gap: 16px; } .guest-steps li { display: flex; gap: 12px; } .guest-steps i { flex: none; width: 28px; height: 28px; border-radius: 14px; background: #ece6d9; font-style: normal; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; } .guest-steps .done i { background: var(--blue); color: #fff; } .guest-steps small { color: var(--muted); }
+.guest .ticket { width: 100%; max-width: 360px; } .ticket.used .ticket-qr { opacity: 0.25; }
+
 dialog { width: min(500px, 100%); max-width: 100%; max-height: 100%; padding: 0; border: 0; border-radius: 22px; color: inherit; } dialog::backdrop { background: rgba(30, 32, 24, 0.6); }
 .dialog-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; } .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; } .dialog-head p { margin-top: 4px; color: var(--muted); }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .code { letter-spacing: 0.04em; }
@@ -165,6 +193,7 @@ dialog { width: min(500px, 100%); max-width: 100%; max-height: 100%; padding: 0;
 .narrow-only { display: none; } .wide-only { display: flex; } .receipt { display: none; }
 
 @media (max-width: 819px) {
+  .po aside { display: none; width: 100%; } .po-open aside { display: flex; } .po-open main { display: none; } .po main { padding: 16px 20px 24px; } .po .chips { margin: 0 -20px; padding: 0 20px; } .po-head { flex-wrap: wrap; } .po-tools .btn { padding: 0 14px; } .po-list button { padding: 12px 14px; gap: 12px; }
   .narrow-only { display: block; } .btn.narrow-only { display: inline-flex; } .wide-only { display: none; }
   .top { gap: 8px; padding-inline: 12px; } .top nav { flex: 1; justify-content: space-between; } .top nav button { padding: 0 11px; }
   .event-select { width: 100%; } .event-row { flex: none; padding: 12px 20px 0; }
@@ -176,6 +205,10 @@ dialog { width: min(500px, 100%); max-width: 100%; max-height: 100%; padding: 0;
   .products main { padding: 20px; } .editing main { display: none; } .product-form { width: 100%; }
   dialog { margin: auto 0 0; width: 100%; border-radius: 22px 22px 0 0; }
 }
+@media (max-width: 430px) {
+  .top nav { gap: 0; } .top nav button { padding: 0 8px; font-size: 15px; } .top .logo { width: 34px; }
+}
+
 @media print {
   @page { margin: 3mm; }
   #root { display: none; } html, body { height: auto; background: #fff; }

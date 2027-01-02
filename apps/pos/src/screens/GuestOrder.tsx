@@ -1,0 +1,278 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { messageOf, PosError } from '../lib/data';
+import { rupiah, voucherCode, wibClock, wibDate, wibDay } from '../lib/format';
+import { claimOrder, createOrder, loadOrder, loadPayment, loadPoEvent, orderItems, proofLink, type GuestOrder, type PoEvent } from '../lib/preorder';
+import { voucherQr } from '../lib/voucher';
+import { Problem } from '../ui';
+
+const LAST = 'kelana-po.last';
+const Shell = ({ title, subtitle, children, footer }: { title: string; subtitle?: string; children?: ReactNode; footer?: ReactNode }) => (
+  <div className="guest">
+    <header><div><img className="logo" src="/kelana-mark.svg" alt="Kelana" /><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div></header>
+    <main>{children}</main>
+    {footer && <footer><div>{footer}</div></footer>}
+  </div>
+);
+
+/** Public pages: /po/<event> to order, /pesanan/<id> for one order. */
+export default function GuestPages() {
+  const [path, setPath] = useState(window.location.pathname);
+  const go = (next: string) => {
+    window.history.pushState(null, '', next);
+    setPath(next);
+    window.scrollTo(0, 0);
+  };
+  useEffect(() => {
+    document.title = 'Pesan sesi foto Kelana';
+    const back = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
+  const [, kind, key = ''] = path.split('/');
+  return kind === 'pesanan' ? <OrderPage key={key} id={key} go={go} /> : <OrderForm key={key} eventKey={decodeURIComponent(key)} go={go} />;
+}
+
+const Retry = ({ error, onRetry }: { error: string; onRetry: () => void }) => (
+  <Shell title={error ? 'Belum bisa dibuka' : 'Sebentar…'} subtitle={error || undefined} footer={error && <button className="btn primary tall" onClick={onRetry}>Coba lagi</button>} />
+);
+
+const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => void }) => {
+  const [event, setEvent] = useState<PoEvent | null | undefined>(undefined);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [qty, setQty] = useState<Record<string, number>>({});
+  const [day, setDay] = useState('');
+  const [slot, setSlot] = useState('');
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  // Same id when the same order is sent again after a lost connection.
+  const sent = useRef({ id: '', content: '' });
+
+  const load = useCallback(async () => {
+    try {
+      const next = await loadPoEvent(eventKey);
+      setEvent(next);
+      setError('');
+      const first = next?.products.find((p) => p.category === 'sesi');
+      if (first) setQty((q) => (Object.keys(q).length ? q : { [first.id]: 1 }));
+    } catch (e) {
+      setError(messageOf(e));
+    }
+  }, [eventKey]);
+  useEffect(() => void load(), [load]);
+
+  const days = useMemo(() => [...new Map((event?.slots ?? []).map((s) => [wibDate(s.at), s.at]))], [event]);
+  if (event === undefined) return <Retry error={error} onRetry={() => void load()} />;
+  if (event === null) return <Shell title="Link tidak ditemukan" subtitle="Cek lagi link-nya, atau minta link baru ke Kelana." />;
+  const last = localStorage.getItem(LAST)?.split('|');
+  const lastLink = last?.[0] === event.id && <button className="btn white" onClick={() => go(`/pesanan/${last[1]}`)}>Lihat pesanan terakhirku</button>;
+  // Without a photo session on sale there is nothing to book.
+  if (!event.open || !event.products.some((p) => p.category === 'sesi')) return <Shell title="Pemesanan ditutup" subtitle={event.name}><p>Pemesanan online untuk event ini belum dibuka atau sudah ditutup. Kamu masih bisa datang langsung ke booth Kelana.</p>{lastLink}</Shell>;
+
+  const lines = event.products.filter((p) => qty[p.id]);
+  const total = lines.reduce((n, p) => n + p.price * qty[p.id], 0);
+  const sessions = lines.reduce((n, p) => n + (p.category === 'sesi' ? qty[p.id] : 0), 0);
+  const slotsOf = (d: string) => event.slots.filter((s) => wibDate(s.at) === d);
+  const shownDay = days.some(([d]) => d === day) ? day : (days.find(([d]) => slotsOf(d).some((s) => s.left >= Math.max(1, sessions)))?.[0] ?? days[0]?.[0] ?? '');
+  const chosen = event.slots.find((s) => s.at === slot && s.left >= sessions);
+
+  const submit = async () => {
+    setError('');
+    if (!sessions) return setError('Pilih minimal 1 sesi foto.');
+    if (!chosen) return setError('Pilih jam datang dulu.');
+    const order = { event: event.id, slot: chosen.at, items: lines.map((p) => ({ product_id: p.id, qty: qty[p.id] })), name, phone, email, total };
+    const content = JSON.stringify(order);
+    if (sent.current.content !== content) sent.current = { id: crypto.randomUUID(), content };
+    setBusy(true);
+    try {
+      const made = await createOrder({ id: sent.current.id, ...order });
+      localStorage.setItem(LAST, `${event.id}|${made!.id}`);
+      go(`/pesanan/${made!.id}`);
+    } catch (e) {
+      // Places or prices moved on: show the new ones next to the message.
+      if (e instanceof PosError && ['slot_full', 'price_changed', 'product_unavailable', 'po_closed'].includes(e.code)) await load();
+      setError(messageOf(e));
+      setBusy(false);
+    }
+  };
+  const step = (id: string, by: number) => setQty((q) => ({ ...q, [id]: Math.min(30, Math.max(0, (q[id] ?? 0) + by)) }));
+
+  return (
+    <form noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+      <Shell
+        title="Pesan sesi foto"
+        subtitle={event.name}
+        footer={<>
+          <Problem>{error}</Problem>
+          <div className="row-between"><b>Total</b><strong className="total">{rupiah(total)}</strong></div>
+          <button className="btn primary tall" disabled={busy}>{busy ? 'Menyimpan…' : 'Lanjut bayar'}</button>
+        </>}
+      >
+        {lastLink}
+        <section>
+          <h2>Mau berapa sesi?</h2>
+          <ul className="po-items">
+            {event.products.map((p) => (
+              <li key={p.id}>
+                <span className="grow">{p.name}<small>{rupiah(p.price)}</small></span>
+                <div className="stepper">
+                  <button type="button" aria-label={`Kurangi ${p.name}`} onClick={() => step(p.id, -1)}>−</button>
+                  <b aria-live="polite">{qty[p.id] ?? 0}</b>
+                  <button type="button" aria-label={`Tambah ${p.name}`} onClick={() => step(p.id, 1)}>+</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <div className="row-between">
+            <h2>Datang jam berapa?</h2>
+            {days.length > 0 && <select aria-label="Tanggal" value={shownDay} onChange={(e) => { setDay(e.target.value); setSlot(''); }}>{days.map(([d, at]) => <option key={d} value={d}>{wibDay(at, 'short')}</option>)}</select>}
+          </div>
+          {days.length ? (
+            <div className="slots">
+              {slotsOf(shownDay).map((s) => (
+                <button type="button" key={s.at} aria-pressed={chosen?.at === s.at} disabled={s.left < Math.max(1, sessions)} onClick={() => { setSlot(s.at); setError(''); }}>
+                  {wibClock(s.at)}<small>{s.left ? `sisa ${s.left}` : 'penuh'}</small>
+                </button>
+              ))}
+            </div>
+          ) : <p>Belum ada jam yang bisa dipesan.</p>}
+        </section>
+        <section className="stack">
+          <label className="field">Nama<input autoComplete="name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
+          <label className="field">No. WhatsApp<input type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+          <label className="field">Email (boleh kosong)<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /><small className="muted">Voucher dikirim ke sini setelah lunas.</small></label>
+        </section>
+      </Shell>
+    </form>
+  );
+};
+
+const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
+  const [order, setOrder] = useState<GuestOrder | null | undefined>(undefined);
+  const [payment, setPayment] = useState<{ qris: string | null; whatsapp: string | null } | null>(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    try {
+      setOrder(await loadOrder(id));
+      setError('');
+    } catch (e) {
+      // A mistyped link is not a connection problem.
+      if (e instanceof PosError && !e.offline) setOrder(null);
+      else setError(messageOf(e));
+    }
+  }, [id]);
+  const status = order?.status;
+  const waiting = status !== undefined && status !== 'cancelled' && !(status === 'paid' && (!order?.email || order.email_sent));
+  useEffect(() => {
+    void load();
+    void loadPayment().then(setPayment, () => undefined);
+  }, [load]);
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => document.visibilityState === 'visible' && void load(), status === 'claimed' ? 8_000 : 20_000);
+    const onVisible = () => document.visibilityState === 'visible' && void load();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [waiting, status, load]);
+
+  if (order === undefined) return <Retry error={error} onRetry={() => void load()} />;
+  if (order === null) return <Shell title="Pesanan tidak ditemukan" subtitle="Cek lagi link-nya, atau hubungi Kelana." />;
+
+  const when = `${wibDay(order.slot_at)} jam ${wibClock(order.slot_at)}`;
+  const claim = async () => {
+    setBusy(true);
+    try {
+      setOrder(await claimOrder(id));
+      setError('');
+      window.scrollTo(0, 0);
+    } catch (e) {
+      setError(e instanceof PosError && e.code === 'slot_full' ? 'Jam ini sudah diambil orang lain. Kalau kamu sudah bayar, hubungi Kelana lewat WhatsApp.' : messageOf(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const chat = (label: string, main = false) => payment?.whatsapp && (
+    <a className={`btn tall ${main ? 'primary' : 'soft'}`} href={proofLink(payment.whatsapp, order, rupiah(order.total))} target="_blank" rel="noreferrer">{label}</a>
+  );
+  const summary = (
+    <ul className="plain">
+      <li><span>Event</span><b>{order.event}</b></li>
+      <li><span>Datang</span><b>{when}</b></li>
+      <li><span>Pesanan</span><b>{orderItems(order.items)}</b></li>
+      <li><span>Kode</span><b>{order.code}</b></li>
+    </ul>
+  );
+  const again = <button className="btn soft tall" onClick={() => go(`/po/${order.event_key}`)}>Pesan lagi</button>;
+
+  if (status === 'unpaid') {
+    return (
+      <Shell title="Bayar pakai QRIS" subtitle={`Jam ${wibClock(order.slot_at)} disimpan untukmu sampai ${wibClock(order.expires_at)}`}
+        footer={<><Problem>{error}</Problem><button className="btn primary tall" disabled={busy || !payment?.qris} onClick={() => void claim()}>Saya sudah bayar</button></>}>
+        <div className="card">
+          <p><span className="muted">Nominal yang harus dibayar</span><strong className="guest-amount">{rupiah(order.total)}</strong></p>
+          {payment?.qris ? <><img className="guest-qris" src={payment.qris} alt="QRIS Kelana" /><a className="btn soft" style={{ alignSelf: 'stretch' }} href={payment.qris} download="qris-kelana">Simpan gambar QRIS</a></> : <p className="muted">Memuat QRIS…</p>}
+        </div>
+        <p>Isi nominalnya persis {rupiah(order.total)}. Setelah berhasil, simpan bukti bayarnya lalu tekan tombol di bawah.</p>
+        {summary}
+      </Shell>
+    );
+  }
+  if (status === 'claimed') {
+    return (
+      <Shell title="Kirim bukti bayarmu" subtitle="Kasir akan mengecek uang yang masuk" footer={chat('Kirim bukti lewat WhatsApp', true)}>
+        <div className="card">
+          <ul className="guest-steps">
+            <li className="done"><i>1</i><span><b>Pesanan diterima</b><small>{when}</small></span></li>
+            <li className="done"><i>2</i><span><b>Kirim bukti bayar {rupiah(order.total)}</b><small>Lewat tombol WhatsApp di bawah</small></span></li>
+            <li><i>3</i><span><b>Kasir mengecek uang masuk</b><small>Voucher muncul di halaman ini{order.email ? ' dan dikirim ke email' : ''}</small></span></li>
+          </ul>
+        </div>
+        <p className="note">Simpan link halaman ini untuk melihat voucher nanti.</p>
+        <Problem>{error}</Problem>
+        {summary}
+      </Shell>
+    );
+  }
+  if (status === 'paid') {
+    return (
+      <Shell title="Pesananmu sudah lunas" subtitle={`Sampai ketemu ${when}`} footer={again}>
+        <p>Voucher hanya berlaku di <b>{order.event}</b>. Satu voucher untuk satu sesi, scan di booth untuk mulai foto.</p>
+        {order.email && <p className="note">{order.email_sent ? `Voucher juga dikirim ke ${order.email}. Cek folder spam kalau belum ada.` : `Voucher sedang dikirim ke ${order.email}.`}</p>}
+        {order.vouchers.map((v, i) => <Ticket key={v.code} code={v.code} used={Boolean(v.redeemed_at)} gone={Boolean(v.revoked_at)} title={`Voucher ${i + 1} dari ${order.vouchers.length}`} />)}
+        {summary}
+      </Shell>
+    );
+  }
+  if (status === 'expired') {
+    return (
+      <Shell title="Waktu bayar habis" subtitle={`Jam ${wibClock(order.slot_at)} dibuka lagi untuk orang lain`} footer={<><Problem>{error}</Problem>{error && chat('Hubungi lewat WhatsApp', true)}<button className="btn primary tall" onClick={() => go(`/po/${order.event_key}`)}>Pesan lagi</button><button className="btn soft tall" disabled={busy} onClick={() => void claim()}>Saya sudah terlanjur bayar</button></>}>
+        {summary}
+      </Shell>
+    );
+  }
+  return (
+    <Shell title={status === 'rejected' ? 'Pembayaran belum ditemukan' : 'Pesanan dibatalkan'} subtitle={status === 'rejected' ? 'Kasir belum menemukan uang masuk untuk pesanan ini' : order.event} footer={<>{chat('Hubungi lewat WhatsApp', true)}{again}</>}>
+      {status === 'rejected' && <p>Kalau kamu sudah bayar, kirim buktinya lewat WhatsApp supaya dicek lagi.</p>}
+      {summary}
+    </Shell>
+  );
+};
+
+const Ticket = ({ code, title, used, gone }: { code: string; title: string; used: boolean; gone: boolean }) => {
+  const [qr, setQr] = useState('');
+  useEffect(() => void voucherQr(code).then(setQr), [code]);
+  return (
+    <article className={`ticket ${used || gone ? 'used' : ''}`}>
+      <div className="row-between"><b>{title}</b>{(used || gone) && <b>{used ? 'Sudah dipakai' : 'Tidak berlaku'}</b>}</div>
+      <div className="ticket-qr">{qr && <img src={qr} alt={`QR voucher ${voucherCode(code)}`} />}</div>
+      <div className="ticket-code">{voucherCode(code)}</div>
+    </article>
+  );
+};

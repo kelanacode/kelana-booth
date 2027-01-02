@@ -1,0 +1,205 @@
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { messageOf, type PosEvent } from '../lib/data';
+import { localPhone, rupiah, voucherCode, wibClock, wibDate, wibDay } from '../lib/format';
+import { confirmOrder, guestChat, loadOrders, loadPoSettings, orderItems, rejectOrder, savePoSettings, type OrderStatus, type PoSettings, type StaffOrder } from '../lib/preorder';
+import { Dialog, Problem } from '../ui';
+
+type Filter = 'check' | 'today' | 'tomorrow' | 'all';
+const STATUS: Record<OrderStatus, string> = { unpaid: 'Belum bayar', claimed: 'Perlu dicek', paid: 'Lunas', rejected: 'Ditolak', expired: 'Waktu habis', cancelled: 'Dibatalkan' };
+type Setup = Awaited<ReturnType<typeof loadPoSettings>>;
+
+export const PreorderScreen = ({ event, eventSelect, admin, paymentReady, hasSessions, onOpen }: { event?: PosEvent; eventSelect: ReactNode; admin: boolean; paymentReady: boolean; hasSessions: boolean; onOpen: (tab: 'akun' | 'produk') => void }) => {
+  const [orders, setOrders] = useState<StaffOrder[] | null>(null);
+  const [setup, setSetup] = useState<Setup | null>(null);
+  const [filter, setFilter] = useState<Filter>('check');
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<'setup' | 'link' | null>(null);
+  const [error, setError] = useState('');
+  const eventId = event?.id;
+  const refresh = useCallback(async () => {
+    if (!eventId) return;
+    try {
+      const [rows, next] = await Promise.all([loadOrders(eventId), loadPoSettings(eventId)]);
+      setOrders(rows);
+      setSetup(next);
+      setError('');
+    } catch (e) {
+      setError(messageOf(e));
+    }
+  }, [eventId]);
+  useEffect(() => {
+    void refresh();
+    const timer = setInterval(() => document.visibilityState === 'visible' && void refresh(), 15_000);
+    return () => clearInterval(timer);
+  }, [refresh]);
+
+  if (!event) return <div className="splash"><div className="card narrow"><h1>Pilih event</h1><p>PO dicatat terpisah untuk tiap event.</p>{eventSelect}</div></div>;
+
+  const now = Date.now();
+  const coming = (date: string) => (orders ?? []).filter((o) => o.status === 'paid' && wibDate(o.slot_at) === date);
+  const lists: Record<Filter, StaffOrder[]> = {
+    check: (orders ?? []).filter((o) => o.status === 'claimed'),
+    today: coming(wibDate(new Date(now))),
+    tomorrow: coming(wibDate(new Date(now + 86_400_000))),
+    all: orders ?? [],
+  };
+  const labels: [Filter, string][] = [['check', 'Perlu dicek'], ['today', 'Hari ini'], ['tomorrow', 'Besok'], ['all', 'Semua']];
+  const shown = lists[filter];
+  const open = orders?.find((o) => o.id === openId);
+  // The first thing that keeps guests from ordering, and where an admin fixes it.
+  const blocker: [string, string, () => void] | null = !setup?.settings?.is_open
+    ? ['PO untuk event ini masih ditutup.', 'Buka PO', () => setDialog('setup')]
+    : !paymentReady
+      ? ['PO belum bisa dipakai tamu: gambar QRIS atau nomor WhatsApp belum diisi.', 'Isi di Akun', () => onOpen('akun')]
+      : !hasSessions
+        ? ['PO belum bisa dipakai tamu: belum ada produk Sesi foto di event ini.', 'Buka Produk', () => onOpen('produk')]
+        : null;
+
+  return (
+    <div className={`po ${open ? 'po-open' : ''}`}>
+      <main>
+        <div className="narrow-only">{eventSelect}</div>
+        <div className="row-between po-head">
+          <h1>PO</h1>
+          <div className="po-tools">
+            {admin && <button className="btn white" disabled={!setup} onClick={() => setDialog('setup')}>Atur PO</button>}
+            <button className="btn primary" disabled={!setup || Boolean(blocker)} onClick={() => setDialog('link')}>Bagikan link PO</button>
+          </div>
+        </div>
+        <Problem>{error}</Problem>
+        {setup && blocker && <p className="note">{blocker[0]} {admin && <button className="inline" onClick={blocker[2]}>{blocker[1]}</button>}</p>}
+        <div className="chips">{labels.map(([id, label]) => <button key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}{orders && id !== 'all' ? ` (${lists[id].length})` : ''}</button>)}</div>
+        {shown.length ? (
+          <ul className="po-list">
+            {shown.map((o) => (
+              <li key={o.id}>
+                <button className={o.id === openId ? 'picked' : ''} onClick={() => setOpenId(o.id)}>
+                  <time>{wibClock(o.slot_at)}{(filter === 'all' || filter === 'check') && <small>{wibDay(o.slot_at, 'short')}</small>}</time>
+                  <span className="grow">{o.name}<small>{orderItems(o.items)}</small></span>
+                  <span className={`po-status ${o.status}`}>{o.status === 'claimed' ? `Cek ${rupiah(o.total)}` : o.status === 'paid' && o.sale?.vouchers.every((v) => v.redeemed_at) ? 'Selesai' : STATUS[o.status]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="empty">{!orders ? 'Memuat…' : filter === 'check' ? 'Tidak ada pembayaran yang perlu dicek.' : 'Belum ada PO di sini.'}</p>}
+      </main>
+      <aside>{open ? <Detail key={open.id} order={open} eventName={event.name} onClose={() => setOpenId(null)} onChanged={refresh} /> : <p className="empty">Pilih pesanan untuk melihat detailnya.</p>}</aside>
+      {dialog === 'setup' && setup && <SetupDialog event={event} setup={setup} onClose={() => setDialog(null)} onSaved={async () => { await refresh(); setDialog(null); }} />}
+      {dialog === 'link' && setup && <LinkDialog event={event} url={`${window.location.origin}/po/${setup.slug}`} onClose={() => setDialog(null)} />}
+    </div>
+  );
+};
+
+const Detail = ({ order: o, eventName, onClose, onChanged }: { order: StaffOrder; eventName: string; onClose: () => void; onChanged: () => Promise<void> }) => {
+  const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [error, setError] = useState('');
+  const run = async (action: (id: string) => Promise<unknown>) => {
+    setBusy(true);
+    setError('');
+    try {
+      await action(o.id);
+      await onChanged();
+      setAsking(false);
+    } catch (e) {
+      setError(messageOf(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const undecided = o.status !== 'paid' && o.status !== 'cancelled';
+  return (
+    <>
+      <button className="btn soft narrow-only" style={{ alignSelf: 'flex-start' }} onClick={onClose}>Kembali</button>
+      <div><h2>{o.name}</h2><p className="muted">{localPhone(o.phone)}</p></div>
+      <ul className="plain">
+        <li><span>Event</span><b>{eventName}</b></li>
+        <li><span>Datang</span><b>{wibDay(o.slot_at, 'short')}, {wibClock(o.slot_at)}</b></li>
+        {o.items.map((i) => <li key={i.product_id}><span>{i.name}</span><b>{i.qty} × {rupiah(i.price)}</b></li>)}
+        <li><span>Kode</span><b>{o.code}</b></li>
+        {o.email && <li><span>Email</span><b>{o.email}</b></li>}
+        <li><span>Status</span><b>{STATUS[o.status]}{o.decided_by && (o.status === 'paid' || o.status === 'rejected') ? ` (${o.decided_by})` : ''}</b></li>
+      </ul>
+      {o.status === 'paid' && (
+        <ul className="plain">
+          {o.sale?.vouchers.map((v) => <li key={v.code}><span className="code">{voucherCode(v.code)}</span><b>{v.redeemed_at ? 'Sudah dipakai' : 'Belum dipakai'}</b></li>)}
+          {o.email && <li><span>Email voucher</span><b>{o.email_sent_at ? 'Terkirim' : 'Sedang dikirim'}</b></li>}
+        </ul>
+      )}
+      <div className="po-actions">
+        {undecided && <p className="note">Cek notifikasi QRIS: uang harus sudah masuk, bukan hanya ada fotonya.</p>}
+        {(o.status === 'expired' || o.status === 'rejected') && <p className="muted">Jam ini mungkin sudah dipesan orang lain.</p>}
+        <div className="row-between"><b>{undecided ? 'Harus masuk' : 'Total'}</b><strong className="total">{rupiah(o.total)}</strong></div>
+        <Problem>{error}</Problem>
+        {undecided && <button className="btn primary tall" disabled={busy} onClick={() => void run(confirmOrder)}>{busy ? 'Menyimpan…' : 'Uang sudah masuk'}</button>}
+        <div className={undecided && o.status !== 'rejected' ? 'two' : ''}>
+          <a className="btn soft" style={{ width: '100%' }} href={guestChat(o, eventName)} target="_blank" rel="noreferrer">{o.status === 'paid' ? 'Kirim voucher lewat WhatsApp' : 'Buka WhatsApp'}</a>
+          {undecided && o.status !== 'rejected' && <button className="btn soft danger" disabled={busy} onClick={() => setAsking(true)}>Tolak</button>}
+        </div>
+        {o.status === 'paid' && <p className="muted">Untuk membatalkan, buka transaksinya di Rekap.</p>}
+      </div>
+      {asking && (
+        <Dialog title="Tolak pesanan ini?" subtitle={`${o.name}, ${rupiah(o.total)}`} closeLabel="Batal" onClose={() => setAsking(false)}>
+          <p>Jamnya dibuka lagi untuk tamu lain. Kalau uangnya ternyata masuk, pesanan ini masih bisa diterima dari daftar Semua.</p>
+          <Problem>{error}</Problem>
+          <button className="btn danger-solid" disabled={busy} onClick={() => void run(rejectOrder)}>Tolak pesanan</button>
+        </Dialog>
+      )}
+    </>
+  );
+};
+
+const LinkDialog = ({ event, url, onClose }: { event: PosEvent; url: string; onClose: () => void }) => {
+  const [copied, setCopied] = useState(false);
+  const text = `Pesan sesi foto Kelana di ${event.name}: ${url}`;
+  return (
+    <Dialog title="Link PO" subtitle={`Khusus ${event.name}`} onClose={onClose}>
+      <p className="po-link">{url}</p>
+      <div className="two">
+        <button className="btn primary" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true), () => undefined)}>{copied ? 'Tersalin' : 'Salin link'}</button>
+        <a className="btn soft" style={{ alignSelf: 'stretch' }} href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">Kirim WhatsApp</a>
+      </div>
+    </Dialog>
+  );
+};
+
+const SetupDialog = ({ event, setup, onClose, onSaved }: { event: PosEvent; setup: Setup; onClose: () => void; onSaved: () => Promise<void> }) => {
+  const today = wibDate(new Date());
+  const [s, setS] = useState<PoSettings>(() => setup.settings ?? {
+    is_open: true, starts_on: setup.starts_on ?? today, ends_on: setup.ends_on ?? setup.starts_on ?? today, opens_at: '10:00', closes_at: '20:00', slot_minutes: 30, slot_capacity: 4,
+  });
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (part: Partial<PoSettings>) => setS((old) => ({ ...old, ...part }));
+  const save = async () => {
+    if (!s.starts_on || !s.ends_on || s.ends_on < s.starts_on) return setError('Tanggal selesai harus sama atau setelah tanggal mulai.');
+    if (Date.parse(s.ends_on) - Date.parse(s.starts_on) > 31 * 86_400_000) return setError('PO paling lama 31 hari.');
+    if (!s.opens_at || !s.closes_at || s.closes_at <= s.opens_at) return setError('Jam tutup harus setelah jam buka.');
+    if (!(s.slot_capacity >= 1 && s.slot_capacity <= 100)) return setError('Jumlah sesi per jam harus 1 sampai 100.');
+    setBusy(true);
+    try {
+      await savePoSettings(event.id, s);
+      await onSaved();
+    } catch (e) {
+      setError(messageOf(e));
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog title="Atur PO" subtitle={`Khusus ${event.name}`} closeLabel="Batal" onClose={onClose}>
+      <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); void save(); }}>
+        <button type="button" role="switch" aria-checked={s.is_open} className="switch" onClick={() => set({ is_open: !s.is_open })}><span><b>Terima PO</b><small>Matikan untuk menutup pemesanan. PO yang sudah ada tetap tersimpan.</small></span><i /></button>
+        <div className="two">
+          <label className="field">Dari tanggal<input type="date" value={s.starts_on} onChange={(e) => set({ starts_on: e.target.value })} /></label>
+          <label className="field">Sampai tanggal<input type="date" value={s.ends_on} onChange={(e) => set({ ends_on: e.target.value })} /></label>
+          <label className="field">Buka jam<input type="time" value={s.opens_at.slice(0, 5)} onChange={(e) => set({ opens_at: e.target.value })} /></label>
+          <label className="field">Tutup jam<input type="time" value={s.closes_at.slice(0, 5)} onChange={(e) => set({ closes_at: e.target.value })} /></label>
+          <label className="field">Jarak antar jam<select value={s.slot_minutes} onChange={(e) => set({ slot_minutes: Number(e.target.value) })}>{[...new Set([10, 15, 20, 30, 60, s.slot_minutes])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} menit</option>)}</select></label>
+          <label className="field">Sesi tiap jam datang<input inputMode="numeric" value={s.slot_capacity || ''} onChange={(e) => set({ slot_capacity: Number(e.target.value.replace(/\D/g, '').slice(0, 3)) })} /></label>
+        </div>
+        <Problem>{error}</Problem>
+        <button className="btn primary tall" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan'}</button>
+      </form>
+    </Dialog>
+  );
+};

@@ -48,6 +48,8 @@ export interface Catalog {
   products: Product[];
   overrides: Override[];
   qris: string | null;
+  /** Where guests send proof of payment, as 62... */
+  whatsapp: string | null;
 }
 export interface SaleItem {
   product_id: string | null;
@@ -101,17 +103,26 @@ export interface PendingSale {
   cash: number | null;
 }
 
-const MESSAGES: Record<string, string> = {
+export const MESSAGES: Record<string, string> = {
   not_staff: 'Akun ini tidak punya akses kasir.',
   not_admin: 'Hanya admin yang bisa melakukan ini.',
   event_not_assigned: 'Akun ini tidak ditugaskan di event itu. Minta admin mengaturnya.',
   event_inactive: 'Event ini sudah tidak aktif. Pilih event lain.',
-  product_unavailable: 'Ada produk yang baru saja disembunyikan. Cek lagi pesanannya.',
-  price_changed: 'Harga baru saja diubah. Cek lagi totalnya sebelum menerima uang.',
+  product_unavailable: 'Ada pilihan yang baru saja tidak tersedia. Cek lagi pesanannya.',
+  price_changed: 'Harga baru saja diubah. Cek lagi totalnya.',
   too_many_sessions: 'Maksimal 30 sesi foto dalam satu transaksi.',
   not_enough_cash: 'Uang yang diterima masih kurang.',
   already_void: 'Transaksi ini sudah dibatalkan.',
   drawer_in_use: 'Sudah ada penjualan tunai. Tutup kasir dulu untuk mengganti modal.',
+  not_found: 'Pesanan ini tidak ditemukan.',
+  already_paid: 'Pesanan ini sudah lunas. Batalkan transaksinya dari Rekap.',
+  po_closed: 'Pemesanan untuk event ini sedang ditutup.',
+  bad_name: 'Isi nama dulu.',
+  bad_phone: 'Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.',
+  bad_email: 'Alamat email belum benar. Cek lagi atau kosongkan saja.',
+  no_session: 'Pilih 1 sampai 30 sesi foto.',
+  slot_full: 'Jam itu baru saja penuh. Pilih jam lain.',
+  too_many_orders: 'Masih ada beberapa pesananmu yang belum selesai. Selesaikan dulu pembayarannya.',
   invalid_credentials: 'Email atau password salah.',
 };
 
@@ -129,12 +140,12 @@ interface RawError {
   message: string;
   code?: string;
 }
-const fail = (error: RawError, status?: number): never => {
+export const fail = (error: RawError, status?: number): never => {
   // supabase-js reports a failed fetch as status 0; 5xx may come after the work was done.
   if (status === 0 || (status ?? 0) >= 500 || /fetch|network|load failed/i.test(error.message)) throw new PosError('offline', true);
   throw new PosError(MESSAGES[error.message] ? error.message : error.code && MESSAGES[error.code] ? error.code : error.message);
 };
-const unwrap = <T>(result: { data: T; error: RawError | null; status?: number }) => {
+export const unwrap = <T>(result: { data: T; error: RawError | null; status?: number }) => {
   if (result.error) fail(result.error, result.status);
   return result.data as NonNullable<T>;
 };
@@ -156,13 +167,14 @@ export const loadCatalog = async (): Promise<Catalog> => {
     supabase.from('events').select('id,name,is_active').order('created_at', { ascending: false }),
     supabase.from('pos_products').select('id,name,category,price,is_active,image').order('created_at'),
     supabase.from('pos_event_products').select('*'),
-    supabase.from('pos_settings').select('qris_image').maybeSingle(),
+    supabase.from('pos_settings').select('qris_image,whatsapp').maybeSingle(),
   ]);
   return {
     events: unwrap(events),
     products: unwrap(products) as Product[],
     overrides: unwrap(overrides),
     qris: settings.error ? fail(settings.error, settings.status) : settings.data?.qris_image ?? null,
+    whatsapp: settings.data?.whatsapp ?? null,
   };
 };
 
@@ -238,5 +250,9 @@ export const saveOverride = async (row: Override) => {
 };
 export const saveQris = async (image: string | null) => {
   const { error, status } = await supabase.from('pos_settings').update({ qris_image: image }).eq('id', true);
+  if (error) fail(error, status);
+};
+export const saveWhatsapp = async (whatsapp: string | null) => {
+  const { error, status } = await supabase.from('pos_settings').update({ whatsapp }).eq('id', true);
   if (error) fail(error, status);
 };

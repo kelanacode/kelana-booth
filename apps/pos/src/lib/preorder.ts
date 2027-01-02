@@ -1,0 +1,152 @@
+import { supabase, unwrap, fail, type Category } from './data';
+import { voucherCode, wibClock, wibDay } from './format';
+
+export type OrderStatus = 'unpaid' | 'claimed' | 'paid' | 'rejected' | 'expired' | 'cancelled';
+export interface OrderItem {
+  product_id: string;
+  name: string;
+  category: Category;
+  price: number;
+  qty: number;
+}
+export interface OrderVoucher {
+  code: string;
+  redeemed_at: string | null;
+  revoked_at: string | null;
+}
+/** An order as the guest sees it. */
+export interface GuestOrder {
+  id: string;
+  code: string;
+  name: string;
+  slot_at: string;
+  items: OrderItem[];
+  total: number;
+  email: string | null;
+  email_sent: boolean;
+  status: OrderStatus;
+  expires_at: string;
+  event: string;
+  event_key: string;
+  vouchers: OrderVoucher[];
+}
+export interface Slot {
+  at: string;
+  left: number;
+}
+export interface PoEvent {
+  id: string;
+  name: string;
+  open: boolean;
+  products: { id: string; name: string; category: Category; price: number }[];
+  slots: Slot[];
+}
+export interface NewOrder {
+  id: string;
+  event: string;
+  slot: string;
+  items: { product_id: string; qty: number }[];
+  name: string;
+  phone: string;
+  email: string;
+  total: number;
+}
+
+const call = async <T>(fn: string, args: Record<string, unknown>): Promise<T | null> => {
+  const { data, error, status } = await supabase.rpc(fn, args);
+  if (error) fail(error, status);
+  return data as T | null;
+};
+export const loadPoEvent = (key: string) => call<PoEvent>('po_event', { p_key: key });
+export const loadOrder = (id: string) => call<GuestOrder>('po_order_json', { p_id: id });
+export const loadPayment = () => call<{ qris: string | null; whatsapp: string | null }>('po_payment', {});
+export const createOrder = (o: NewOrder) =>
+  call<GuestOrder>('po_create', {
+    p_id: o.id,
+    p_event: o.event,
+    p_slot: o.slot,
+    p_items: o.items,
+    p_name: o.name,
+    p_phone: o.phone,
+    p_email: o.email,
+    p_expected_total: o.total,
+  });
+export const claimOrder = (id: string) => call<GuestOrder>('po_claim', { p_id: id });
+export const confirmOrder = (id: string) => call<GuestOrder>('po_confirm', { p_id: id });
+export const rejectOrder = (id: string) => call<GuestOrder>('po_reject', { p_id: id });
+
+/** An order as staff see it. */
+export interface StaffOrder {
+  id: string;
+  code: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  email_sent_at: string | null;
+  slot_at: string;
+  sessions: number;
+  items: OrderItem[];
+  total: number;
+  status: OrderStatus;
+  expires_at: string;
+  decided_by: string | null;
+  sale: { voided_at: string | null; vouchers: OrderVoucher[] } | null;
+}
+export const loadOrders = async (eventId: string): Promise<StaffOrder[]> => {
+  const all: StaffOrder[] = [];
+  for (;;) {
+    const rows = unwrap(
+      await supabase
+        .from('pos_orders')
+        .select('id,code,name,phone,email,email_sent_at,slot_at,sessions,items,total,status,expires_at,decided_by,sale:pos_sales(voided_at,vouchers(code,redeemed_at,revoked_at))')
+        .eq('event_id', eventId)
+        .order('slot_at')
+        .order('id')
+        .range(all.length, all.length + 499),
+    ) as unknown as StaffOrder[];
+    all.push(...rows);
+    if (rows.length < 500) break;
+  }
+  return all.map((o) => ({
+    ...o,
+    status: o.sale?.voided_at ? 'cancelled' : o.status === 'unpaid' && new Date(o.expires_at) <= new Date() ? 'expired' : o.status,
+  }));
+};
+
+export interface PoSettings {
+  is_open: boolean;
+  starts_on: string;
+  ends_on: string;
+  opens_at: string;
+  closes_at: string;
+  slot_minutes: number;
+  slot_capacity: number;
+}
+/** The event's pre-order set-up, and the address of its public page. */
+export const loadPoSettings = async (eventId: string) => {
+  const [settings, event] = await Promise.all([
+    supabase.from('pos_po_settings').select('is_open,starts_on,ends_on,opens_at,closes_at,slot_minutes,slot_capacity').eq('event_id', eventId).maybeSingle(),
+    supabase.from('events').select('slug,starts_on,ends_on').eq('id', eventId).single(),
+  ]);
+  if (settings.error) fail(settings.error, settings.status);
+  const { slug, starts_on, ends_on } = unwrap(event) as { slug: string; starts_on: string | null; ends_on: string | null };
+  return { settings: settings.data as PoSettings | null, slug, starts_on, ends_on };
+};
+export const savePoSettings = async (eventId: string, settings: PoSettings) => {
+  const { error, status } = await supabase.from('pos_po_settings').upsert({ event_id: eventId, ...settings });
+  if (error) fail(error, status);
+};
+
+export const orderItems = (items: OrderItem[]) => items.map((i) => `${i.qty} ${i.name}`).join(', ');
+export const proofLink = (whatsapp: string, o: GuestOrder, total: string) =>
+  `https://wa.me/${whatsapp}?text=${encodeURIComponent(
+    `Halo Kelana, ini bukti bayar PO saya.\nKode: ${o.code}\nNama: ${o.name}\nEvent: ${o.event}\nJam: ${wibDay(o.slot_at)}, ${wibClock(o.slot_at)}\nTotal: ${total}`,
+  )}`;
+/** Opens the guest's chat, with their vouchers once the order is paid. */
+export const guestChat = (o: StaffOrder, eventName: string) => {
+  const codes = o.status === 'paid' ? (o.sale?.vouchers ?? []).filter((v) => !v.revoked_at && !v.redeemed_at).map((v) => voucherCode(v.code)) : [];
+  const text = codes.length
+    ? `Halo ${o.name}, PO ${o.code} di ${eventName} sudah lunas.\nKode voucher: ${codes.join(', ')}\nLihat QR-nya: ${window.location.origin}/pesanan/${o.id}`
+    : `Halo ${o.name}, ini dari Kelana soal PO ${o.code} di ${eventName}.`;
+  return `https://wa.me/${o.phone}?text=${encodeURIComponent(text)}`;
+};

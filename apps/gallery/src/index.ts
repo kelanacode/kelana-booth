@@ -2,6 +2,7 @@ import { DEFAULT_BOOTH_APPEARANCE, type BoothTheme } from '@photo-booth/types';
 import { renderGallery } from './gallery';
 import { qrSvgDataUrl } from './qr';
 import { EMAIL_HEADER_PNG_BASE64 } from './emailAssets';
+import { sendVoucherEmail, type PaidOrder } from './preorderEmail';
 import { renderQueuePage } from './queue';
 import {
   buildDisplayQr,
@@ -32,6 +33,8 @@ export interface Env {
   QUEUE_EMAIL_FROM?: string;
   /** Sender for the "your photos are ready" email (defaults to foto@send.ruangkelana.com). */
   RESULT_EMAIL_FROM?: string;
+  /** Sender for pre-order vouchers (defaults to voucher@send.ruangkelana.com). */
+  VOUCHER_EMAIL_FROM?: string;
 }
 
 const TOKEN_BYTES = 16;
@@ -889,9 +892,9 @@ export default {
     return json({ error: 'Not found' }, { status: 404 });
   },
 
-  /** Cron (every minute): email guests who are 1-2 places from the front. */
+  /** Cron (every minute): email guests near the front of the queue, and vouchers of paid pre-orders. */
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(runQueueCron(env));
+    ctx.waitUntil(Promise.all([runQueueCron(env), mailPaidOrders(env)]));
   },
 } satisfies ExportedHandler<Env>;
 
@@ -907,4 +910,16 @@ async function runQueueCron(env: Env): Promise<void> {
   // Retry on the next run for the ones that failed.
   if (failed.length > 0) await srpc(env, 'queue_notify_release', { p_ids: failed });
   await srpc(env, 'queue_purge_emails', {});
+}
+
+async function mailPaidOrders(env: Env): Promise<void> {
+  // Without a key, taking orders would only use up their retries.
+  if (!env.RESEND_API_KEY) return;
+  const due = await srpc(env, 'po_email_due', {});
+  const orders = due.ok && Array.isArray(due.data) ? (due.data as PaidOrder[]) : [];
+  const failed: string[] = [];
+  for (const order of orders) {
+    if (!(await sendVoucherEmail(env, 'https://gallery.ruangkelana.com', order))) failed.push(order.id);
+  }
+  if (failed.length > 0) await srpc(env, 'po_email_failed', { p_ids: failed });
 }
