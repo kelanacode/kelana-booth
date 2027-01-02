@@ -9,7 +9,9 @@
  * Effects spec, applied in order with clamping, like the browser does.
  */
 
-import { applyLookToPixels, parseLook } from './looks';
+import { autoGrade } from './autoGrade';
+import { findFaces } from './faces';
+import { applyLookToPixels, AUTO_GRADE, parseLook } from './looks';
 
 type Rgb = [number, number, number];
 type Op = (c: Rgb) => Rgb;
@@ -174,6 +176,36 @@ export const filteredSource = <T extends CanvasImageSource & { width: number; he
   source: T,
   filter: string,
 ): { image: T | HTMLCanvasElement; ctxFilter: string } => {
-  if (!filter || filter === 'none' || (!parseLook(filter) && supportsCanvasFilter())) return { image: source, ctxFilter: filter || 'none' };
+  // The automatic grading needs the faces first: see `preparePhoto`.
+  if (!filter || filter === 'none' || filter === AUTO_GRADE) return { image: source, ctxFilter: 'none' };
+  if (!parseLook(filter) && supportsCanvasFilter()) return { image: source, ctxFilter: filter };
   return { image: applyCssFilterToImage(source, filter), ctxFilter: 'none' };
+};
+
+/**
+ * `filteredSource` for a loaded photo, including the automatic grading. If that
+ * fails, the photo prints without it.
+ */
+export const preparePhoto = async (
+  image: HTMLImageElement,
+  filter: string,
+  maxSide = 2400,
+): Promise<{ image: HTMLImageElement | HTMLCanvasElement; ctxFilter: string }> => {
+  if (filter !== AUTO_GRADE) return filteredSource(image, filter);
+  try {
+    const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) throw new Error('2D canvas context unavailable');
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    await autoGrade(pixels, () => findFaces(image.src, image));
+    ctx.putImageData(pixels, 0, 0);
+    return { image: canvas, ctxFilter: 'none' };
+  } catch (error) {
+    console.error('Automatic grading failed:', error);
+    return { image, ctxFilter: 'none' };
+  }
 };

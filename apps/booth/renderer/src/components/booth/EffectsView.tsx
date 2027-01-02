@@ -620,7 +620,7 @@ export const EffectsView: React.FC<EffectsViewProps> = ({
                     {isNone ? (
                       NoneIcon
                     ) : sample ? (
-                      <FilteredImage src={sample} alt="" filter={option.canvasFilter} maxSide={240} className="h-full w-full object-cover" />
+                      <FilteredImage src={sample} alt="" filter={option.canvasFilter} maxSide={240} searchFaces={false} className="h-full w-full object-cover" />
                     ) : null}
                   </span>
                   <span className={chipLabel} style={{ fontWeight: selected ? 900 : 600 }}>

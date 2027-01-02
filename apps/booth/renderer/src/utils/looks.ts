@@ -1,4 +1,5 @@
 import { applyDevelopPreset, type DevelopPreset } from './developPreset';
+import { smoothstep } from './oklab';
 
 /**
  * Kelana's photo looks, as 3D color tables (LUTs).
@@ -39,6 +40,9 @@ const PRESETS = {
 
 export type LookName = keyof typeof PRESETS;
 
+/** The automatic grading (see `autoGrade`), written where a look or a CSS filter would be. */
+export const AUTO_GRADE = 'auto-grade';
+
 /**
  * Looks travel through the same `filter` string as CSS filters, written as
  * `look(name)`. Browsers do not know it: draw with `filteredSource` (canvas)
@@ -49,6 +53,16 @@ export const lookFilter = (name: LookName): string => `look(${name})`;
 export const parseLook = (filter: string | undefined): LookName | null => {
   const name = /^look\((\w+)\)$/.exec(filter ?? '')?.[1];
   return name && Object.prototype.hasOwnProperty.call(PRESETS, name) ? (name as LookName) : null;
+};
+
+/** 0..1: how much a color looks like skin. Every skin tone shares this hue band; only lightness differs. */
+export const skinWeight = (a: number, b: number): number => {
+  const chroma = Math.hypot(a, b);
+  const hue = (Math.atan2(b, a) * 180) / Math.PI;
+  return (
+    smoothstep(10, 32, hue) * (1 - smoothstep(78, 98, hue)) *
+    smoothstep(0.012, 0.035, chroma) * (1 - smoothstep(0.14, 0.2, chroma))
+  );
 };
 
 const SIZE = 33;
