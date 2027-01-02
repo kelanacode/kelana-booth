@@ -1,3 +1,4 @@
+import { makeTimes, mergeTimes, tooMany, type Pattern } from '../lib/schedule';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { messageOf, type PosEvent } from '../lib/data';
 import { dayAndClock, localPhone, rupiah, voucherCode, wibClock, wibDate, wibDay, wibRange } from '../lib/format';
@@ -228,6 +229,45 @@ const TimeField = ({ label, value, onChange }: { label: string; value: string; o
 };
 const timeLabel = (t: PoTime) => (t.start && t.end ? `${t.start}–${t.end}`.replaceAll(':', '.') : 'Jam belum diisi');
 
+/** Makes a whole day of times from one pattern of pre-orders and walk-in guests. */
+const ScheduleMaker = ({ times, onMake, onCancel }: { times: PoTime[]; onMake: (times: PoTime[]) => void; onCancel: () => void }) => {
+  const [p, setP] = useState<Pattern>({ start: '', end: '', length: 5, po: 2, walkIn: 1 });
+  const made = makeTimes(p);
+  const merged = mergeTimes(times, p);
+  const replaced = times.length + made.times.length - merged.length;
+  const number = (key: 'length' | 'po' | 'walkIn', label: string) => (
+    <label>{label}<input inputMode="numeric" value={Number.isNaN(p[key]) ? '' : p[key]} onChange={(e) => { const digits = e.target.value.replace(/\D/g, '').slice(0, 2); setP({ ...p, [key]: digits ? Number(digits) : NaN }); }} /></label>
+  );
+  const ready = made.times.length > 0 && !Number.isNaN(p.walkIn) && !tooMany(merged);
+  return (
+    <div className="time-row maker">
+      <p className="wide"><b>Buat jadwal otomatis</b></p>
+      <div className="wide two">
+        <TimeField label="Acara mulai" value={p.start} onChange={(start) => setP((old) => ({ ...old, start }))} />
+        <TimeField label="Acara selesai" value={p.end} onChange={(end) => setP((old) => ({ ...old, end }))} />
+      </div>
+      {number('length', 'Menit per sesi')}
+      {number('po', 'PO berurutan')}
+      {number('walkIn', 'Lalu walk-in')}
+      <p className="wide" aria-live="polite">
+        {ready ? (
+          <>
+            <b>{made.po} sesi PO dan {made.walkIn} sesi walk-in.</b> Jam PO pertama {timeLabel(made.times[0])}, kuota {made.times[0].max}.
+            {replaced > 0 && ` Mengganti ${replaced} jam yang bertabrakan.`}
+          </>
+        ) : tooMany(merged) ? 'Terlalu banyak jam. Perpanjang menit per sesi atau bagi acaranya.' : p.start && p.end && p.end <= p.start ? 'Jam selesai harus setelah jam mulai.' : 'Isi jam acara. Kalau ada jeda istirahat, buat dua kali.'}
+      </p>
+      <div className="wide two">
+        <button type="button" className="btn white" onClick={onCancel}>Batal</button>
+        <button type="button" className="btn primary" disabled={!ready} onClick={() => onMake(merged)}>Buat jadwal</button>
+      </div>
+    </div>
+  );
+};
+
+/** So many times at once make the dialog hard to scroll. */
+const FOLDED = 6;
+
 const SetupDialog = ({ event, setup, onClose, onSaved }: { event: PosEvent; setup: Setup; onClose: () => void; onSaved: () => Promise<void> }) => {
   const today = wibDate(new Date());
   const [s, setS] = useState<PoSettings>(() => setup.settings ?? {
@@ -235,6 +275,8 @@ const SetupDialog = ({ event, setup, onClose, onSaved }: { event: PosEvent; setu
   });
   // The one time being edited; the others show as one line.
   const [editing, setEditing] = useState<number | null>(setup.settings ? null : 0);
+  const [making, setMaking] = useState(false);
+  const [all, setAll] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (part: Partial<PoSettings>) => {
@@ -246,6 +288,7 @@ const SetupDialog = ({ event, setup, onClose, onSaved }: { event: PosEvent; setu
     const last = s.slots.at(-1);
     set({ slots: [...s.slots, last ? nextTime(last) : { name: '', start: '10:00', end: '12:00', max: 10 }] });
     setEditing(s.slots.length);
+    setAll(true);
   };
   const save = async () => {
     const slots = s.slots.map((t) => ({ ...t, name: t.name.trim() })).sort((a, b) => a.start.localeCompare(b.start));
@@ -273,11 +316,17 @@ const SetupDialog = ({ event, setup, onClose, onSaved }: { event: PosEvent; setu
         <fieldset className="times">
           <legend>Jam yang bisa dipesan</legend>
           <p className="muted">Berlaku untuk setiap tanggal di atas. Kuota adalah jumlah sesi foto yang bisa dipesan di jam itu.</p>
+          {making ? (
+            <ScheduleMaker times={s.slots} onCancel={() => setMaking(false)} onMake={(slots) => { set({ slots }); setEditing(null); setAll(false); setMaking(false); }} />
+          ) : (
+            <button type="button" className="btn white outlined" onClick={() => setMaking(true)}>Buat jadwal otomatis</button>
+          )}
           <div className="row-between">
             <button type="button" className="btn soft" onClick={addTime}>Tambah jam</button>
             {s.slots.length > 1 && <button type="button" className="btn soft danger" onClick={() => { set({ slots: [] }); setEditing(null); }}>Hapus semua</button>}
           </div>
-          {s.slots.map((t, i) =>
+          {s.slots.length > 1 && <p className="muted">{s.slots.length} jam, total {s.slots.reduce((n, t) => n + (t.max || 0), 0)} sesi PO per hari.</p>}
+          {s.slots.slice(0, all || s.slots.length <= FOLDED + 2 ? undefined : FOLDED).map((t, i) =>
             i === editing ? (
               <div className="time-row" key={i}>
                 <label className="wide">Nama sesi<input placeholder="Misalnya Sesi Pagi" maxLength={30} value={t.name} onChange={(e) => setTime(i, { name: e.target.value })} /></label>
@@ -297,6 +346,7 @@ const SetupDialog = ({ event, setup, onClose, onSaved }: { event: PosEvent; setu
               </button>
             ),
           )}
+          {!all && s.slots.length > FOLDED + 2 && <button type="button" className="btn soft" onClick={() => setAll(true)}>Tampilkan semua {s.slots.length} jam</button>}
         </fieldset>
         <div className="dialog-foot">
           <Problem>{error}</Problem>

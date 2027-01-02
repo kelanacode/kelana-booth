@@ -93,6 +93,7 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
   const total = lines.reduce((n, p) => n + p.price * p.qty, 0);
   const sessions = lines.reduce((n, p) => n + (p.category === 'sesi' ? p.qty : 0), 0);
   const slotsOf = (d: string) => event.slots.filter((s) => wibDate(s.at) === d);
+  const most = Math.max(0, ...event.slots.map((s) => s.left));
   const shownDay = days.some(([d]) => d === day) ? day : (days.find(([d]) => slotsOf(d).some((s) => s.left >= Math.max(1, sessions)))?.[0] ?? days[0]?.[0] ?? '');
   const chosen = event.slots.find((s) => s.at === slot && s.left >= sessions);
 
@@ -155,6 +156,7 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
               ))}
             </div>
           ) : <p>Belum ada jam yang bisa dipesan.</p>}
+          {days.length > 0 && sessions > most && most > 0 && <p className="note">Satu jam paling banyak tersisa {most} sesi. Untuk {sessions} sesi, buat beberapa pesanan dengan jam berbeda.</p>}
         </section>
         <section className="stack">
           <label className="field">Nama<input autoComplete="name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
