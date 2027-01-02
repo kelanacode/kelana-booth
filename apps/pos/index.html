@@ -2,6 +2,31 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // For about a minute after a deploy, some of Cloudflare's servers still have the old
+      // files and answer 404 for the new ones. While the app has not opened yet, load the
+      // page again by itself. useSplashUntil clears the count once it has.
+      (function () {
+        var KEY = 'kelana-retry', LIMIT = 15, going = false;
+        function retry() {
+          if (going || !(document.readyState === 'loading' || document.getElementById('kelana-splash'))) return;
+          try {
+            var last = JSON.parse(sessionStorage.getItem(KEY) || '[0,0]');
+            var tries = Date.now() - last[1] < 120000 ? last[0] : 0;
+            if (tries >= LIMIT) return;
+            sessionStorage.setItem(KEY, JSON.stringify([tries + 1, Date.now()]));
+          } catch (e) { return; } // Without a count it could go on forever.
+          going = true;
+          document.documentElement.dataset.retry = ''; // Keeps the splash up until then.
+          setTimeout(function () { location.reload(); }, Math.min(1500 + tries * 500, 5000));
+        }
+        addEventListener('error', function (e) {
+          var url = e.target && (e.target.src || e.target.href);
+          if (url && url.indexOf('/assets/') > 0) retry();
+        }, true);
+        addEventListener('vite:preloadError', retry);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#2E4C66" />
     <meta name="robots" content="noindex" />
