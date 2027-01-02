@@ -4,6 +4,7 @@ import {
   SessionPrintStatus,
   SessionRecord,
   SessionUploadStatus,
+  deleteSessionGallery,
   deleteSessions,
   deleteUploadedBlobs,
   getUploadedBlob,
@@ -16,7 +17,7 @@ import {
   sessionPrintedCopies,
   updateSessionRecord,
 } from '../../lib/sessions';
-import { registerGallerySession, SessionUploadFile, uploadSessionFiles, deleteGallerySession } from '../../utils/sessionUpload';
+import { registerGallerySession, SessionUploadFile, uploadSessionFiles } from '../../utils/sessionUpload';
 import { generateQrDataUrl } from '../../utils/qr';
 import { APP_URL, GALLERY_URL } from '../../config';
 import { dropPendingUploads } from '../../lib/uploadJob';
@@ -1063,7 +1064,7 @@ export const AdminSessionsScreen: React.FC = () => {
       if (galleryUrl) {
         const results = await Promise.all(
           tokens.map((token) =>
-            deleteGallerySession(galleryUrl, token).then(
+            deleteSessionGallery(galleryUrl, token).then(
               () => null,
               (error) => error,
             ),

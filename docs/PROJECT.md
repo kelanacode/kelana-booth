@@ -173,6 +173,7 @@ camera.
 | `POST /api/sessions` | Multipart upload → R2 at `sessions/<token>/` |
 | `GET /p/<token>` | Customer gallery HTML page |
 | `GET /api/sessions/<token>` | JSON file list with `/d/` download URLs |
+| `DELETE /api/sessions/<token>` | Deletes the session's files; needs an admin's Supabase access token |
 | `GET /d/<token>/<name>` | Streams the stored file |
 
 - **No ZIP anywhere** — photos display/download individually (product decision).

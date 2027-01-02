@@ -266,6 +266,16 @@ export const listSessions = async (): Promise<SessionRecord[]> => {
   return ((data ?? []) as Array<Record<string, unknown>>).map(mapSessionRow);
 };
 
+/** Admin: deletes a session's files from the gallery, as the signed-in admin. */
+export const deleteSessionGallery = async (endpoint: string, token: string): Promise<void> => {
+  // getSession() also renews an access token that has expired.
+  const { data } = await requireSupabase().auth.getSession();
+  if (!data.session) {
+    throw new Error('You must be signed in as an admin to delete sessions.');
+  }
+  await deleteGallerySession(endpoint, token, data.session.access_token);
+};
+
 export const deleteSessions = async (tokens: string[]): Promise<void> => {
   if (tokens.length === 0) {
     return;
@@ -345,7 +355,7 @@ export const createManualSession = async (
   }
 
   if (failed.length === files.length) {
-    await deleteGallerySession(endpoint, token).catch(() => undefined);
+    await deleteSessionGallery(endpoint, token).catch(() => undefined);
     throw new Error('Semua foto gagal diunggah. Periksa koneksi internet lalu coba lagi.');
   }
 
@@ -363,7 +373,7 @@ export const createManualSession = async (
     meta: { build: 'manual-v1', manual: true },
   });
   if (error) {
-    await deleteGallerySession(endpoint, token).catch(() => undefined);
+    await deleteSessionGallery(endpoint, token).catch(() => undefined);
     throw new Error(error.message);
   }
 

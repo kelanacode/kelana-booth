@@ -1,4 +1,5 @@
 import { DEFAULT_BOOTH_APPEARANCE, type BoothTheme } from '@photo-booth/types';
+import { requireAdmin } from './adminAuth';
 import { renderGallery } from './gallery';
 import { qrSvgDataUrl } from './qr';
 import { EMAIL_HEADER_PNG_BASE64 } from './emailAssets';
@@ -79,7 +80,7 @@ function guessContentType(name: string): string {
 const corsHeaders = (): Record<string, string> => ({
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
-  'access-control-allow-headers': 'content-type',
+  'access-control-allow-headers': 'authorization, content-type',
 });
 
 function json(data: unknown, init: ResponseInit = {}): Response {
@@ -769,11 +770,16 @@ export default {
       return handleMarkReady(env, token);
     }
 
-    // Delete a session and all of its objects (files + meta marker).
+    // Delete a session and all of its objects (files + meta marker). Admins
+    // only: the token is in every guest link, so knowing it proves nothing.
     if (request.method === 'DELETE' && pathname.startsWith('/api/sessions/')) {
       const token = pathname.slice('/api/sessions/'.length).split('/')[0];
       if (!token) {
         return json({ error: 'Missing token' }, { status: 400 });
+      }
+      const admin = await requireAdmin(request, env);
+      if (!admin.ok) {
+        return json({ error: admin.error }, { status: admin.status, headers: { 'cache-control': 'no-store' } });
       }
       return handleDeleteSession(env, token);
     }

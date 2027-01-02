@@ -57,10 +57,15 @@ export async function registerGallerySession(endpoint: string, token: string): P
   return response.json();
 }
 
-/** Deletes a session and all of its objects (files + meta marker) from the gallery. */
-export async function deleteGallerySession(endpoint: string, token: string): Promise<void> {
+/**
+ * Deletes a session and all of its objects (files + meta marker) from the
+ * gallery. The Worker only accepts an admin's Supabase access token; use
+ * `deleteSessionGallery` in lib/sessions.ts, which supplies it.
+ */
+export async function deleteGallerySession(endpoint: string, token: string, accessToken: string): Promise<void> {
   const response = await fetch(`${endpoint}/api/sessions/${encodeURIComponent(token)}`, {
     method: 'DELETE',
+    headers: { authorization: `Bearer ${accessToken}` },
   });
 
   if (!response.ok) {
