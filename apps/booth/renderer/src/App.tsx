@@ -6,6 +6,7 @@ import { OrganizeScreen } from './screens/OrganizeScreen';
 import { EventGalleryScreen } from './screens/EventGalleryScreen';
 import { BoothHomeButton } from './components/booth/BoothHomeButton';
 import { useBoothConfig } from './store/boothConfigStore';
+import { useSplashUntil } from './lib/splash';
 import { useRemoteBridge } from './lib/remoteControl';
 import { resetSessionAndReturn } from './lib/manualSession';
 import {
@@ -84,6 +85,7 @@ function App() {
   // dashboard and the hosted arrange page keep their own fixed styling.
   const appearance = useBoothAppearance((state) => state.appearance);
   const appearanceReady = useBoothAppearance((state) => state.ready);
+  useSplashUntil(appearanceReady);
   // Booth setup → Flow: off hides the home button (staff use Ctrl + R instead).
   const showHomeButton = useBoothConfig((state) => state.flow.showHomeButton !== false);
 
@@ -154,20 +156,9 @@ function App() {
     }
   };
 
-  // First visit on this device (no cached theme): a neutral splash until the
+  // First visit on this device (no cached theme): the splash stays until the
   // saved theme arrives, so the default colors never flash first.
-  if (!appearanceReady) {
-    return (
-      <div
-        className="flex h-[100dvh] w-full items-center justify-center"
-        style={{ backgroundColor: '#141214' }}
-        aria-busy="true"
-        aria-label="Loading"
-      >
-        <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-white/15 border-t-white/60" />
-      </div>
-    );
-  }
+  if (!appearanceReady) return null;
 
   // The hosted arrange page renders standalone, before any booth session logic.
   if (organizeToken) {

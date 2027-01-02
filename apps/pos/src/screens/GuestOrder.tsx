@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { messageOf, PosError } from '../lib/data';
 import { rupiah, voucherCode, wibClock, wibDate, wibDay } from '../lib/format';
 import { claimOrder, createOrder, loadOrder, loadPayment, loadPoEvent, orderItems, proofLink, type GuestOrder, type PoEvent } from '../lib/preorder';
+import { useSplashUntil } from '../lib/splash';
 import { voucherQr } from '../lib/voucher';
 import { Problem } from '../ui';
 
@@ -62,6 +63,7 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
   }, [eventKey]);
   useEffect(() => void load(), [load]);
 
+  useSplashUntil(event !== undefined || Boolean(error));
   const days = useMemo(() => [...new Map((event?.slots ?? []).map((s) => [wibDate(s.at), s.at]))], [event]);
   if (event === undefined) return <Retry error={error} onRetry={() => void load()} />;
   if (event === null) return <Shell title="Link tidak ditemukan" subtitle="Cek lagi link-nya, atau minta link baru ke Kelana." />;
@@ -182,6 +184,7 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
     };
   }, [waiting, status, load]);
 
+  useSplashUntil(order !== undefined || Boolean(error));
   if (order === undefined) return <Retry error={error} onRetry={() => void load()} />;
   if (order === null) return <Shell title="Pesanan tidak ditemukan" subtitle="Cek lagi link-nya, atau hubungi Kelana." />;
 

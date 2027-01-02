@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { loadCatalog, loadMe, messageOf, productsFor, supabase, type Catalog, type Sale, type Staff } from './lib/data';
+import { useSplashUntil } from './lib/splash';
 import { EventSelect } from './ui';
 import { LoginScreen } from './screens/LoginScreen';
 import { PaidScreen } from './screens/PaidScreen';
@@ -19,6 +20,8 @@ export const App = () => {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
     return () => data.subscription.unsubscribe();
   }, []);
+  // Signed in, the workspace takes the splash away once it has loaded.
+  useSplashUntil(userId === null);
   if (userId === undefined) return <div className="splash" />;
   return userId ? <Workspace key={userId} userId={userId} /> : <LoginScreen />;
 };
@@ -53,6 +56,8 @@ const Workspace = ({ userId }: { userId: string }) => {
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [refresh]);
+
+  useSplashUntil(me === null || Boolean(me && catalog) || Boolean(error));
 
   const active = catalog?.events.filter((e) => e.is_active) ?? [];
   const known = catalog?.events.find((e) => e.id === eventId);
