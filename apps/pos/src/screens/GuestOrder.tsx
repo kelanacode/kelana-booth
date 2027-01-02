@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { messageOf, PosError } from '../lib/data';
 import { rupiah, voucherCode, wibClock, wibDate, wibDay } from '../lib/format';
 import { claimOrder, createOrder, loadOrder, loadPayment, loadPoEvent, orderItems, proofLink, type GuestOrder, type PoEvent } from '../lib/preorder';
+import { countdown, useSecondsUntil } from '../lib/countdown';
 import { useSplashUntil } from '../lib/splash';
 import { voucherQr } from '../lib/voucher';
 import { Problem } from '../ui';
@@ -152,6 +153,19 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
   );
 };
 
+/** How long the chosen time is still held for a guest who has not paid. */
+const PayCountdown = ({ until, onEnd }: { until: string; onEnd: () => void }) => {
+  const seconds = useSecondsUntil(until);
+  useEffect(() => {
+    if (seconds === 0) onEnd();
+  }, [seconds, onEnd]);
+  return <p className={`countdown ${seconds < 300 ? 'late' : ''}`} role="timer"><span>Sisa waktu bayar</span><b>{countdown(seconds)}</b></p>;
+};
+const ArrivalCountdown = ({ at }: { at: string }) => {
+  const seconds = useSecondsUntil(at);
+  return <div className="card countdown" role="timer"><span>{seconds ? 'Sesi fotomu mulai dalam' : 'Jam fotomu sudah mulai'}</span><b>{seconds ? countdown(seconds) : 'Yuk ke booth'}</b></div>;
+};
+
 const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
   const [order, setOrder] = useState<GuestOrder | null | undefined>(undefined);
   const [payment, setPayment] = useState<{ qris: string | null; whatsapp: string | null } | null>(null);
@@ -217,7 +231,7 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
   if (status === 'unpaid') {
     return (
       <Shell title="Bayar pakai QRIS" subtitle={`Jam ${wibClock(order.slot_at)} disimpan untukmu sampai ${wibClock(order.expires_at)}`}
-        footer={<><Problem>{error}</Problem><button className="btn primary tall" disabled={busy || !payment?.qris} onClick={() => void claim()}>Saya sudah bayar</button></>}>
+        footer={<><PayCountdown until={order.expires_at} onEnd={load} /><Problem>{error}</Problem><button className="btn primary tall" disabled={busy || !payment?.qris} onClick={() => void claim()}>Saya sudah bayar</button></>}>
         <div className="card">
           <p><span className="muted">Nominal yang harus dibayar</span><strong className="guest-amount">{rupiah(order.total)}</strong></p>
           {payment?.qris ? <><img className="guest-qris" src={payment.qris} alt="QRIS Kelana" /><a className="btn soft" style={{ alignSelf: 'stretch' }} href={payment.qris} download="qris-kelana">Simpan gambar QRIS</a></> : <p className="muted">Memuat QRIS…</p>}
@@ -246,6 +260,7 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
   if (status === 'paid') {
     return (
       <Shell title="Pesananmu sudah lunas" subtitle={`Sampai ketemu ${when}`} footer={again}>
+        {order.vouchers.some((v) => !v.redeemed_at && !v.revoked_at) && <ArrivalCountdown at={order.slot_at} />}
         <p>Voucher hanya berlaku di <b>{order.event}</b>. Satu voucher untuk satu sesi, scan di booth untuk mulai foto.</p>
         <p className="note">{order.email_sent ? `Voucher juga dikirim ke ${order.email}. Cek folder spam kalau belum ada.` : `Voucher sedang dikirim ke ${order.email}.`}</p>
         {order.vouchers.map((v, i) => <Ticket key={v.code} code={v.code} used={Boolean(v.redeemed_at)} gone={Boolean(v.revoked_at)} title={`Voucher ${i + 1} dari ${order.vouchers.length}`} />)}
