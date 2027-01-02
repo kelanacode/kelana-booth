@@ -1,4 +1,4 @@
-import { requireSupabase } from '../lib/supabase';
+import { requireSupabase, supabase } from '../lib/supabase';
 
 /**
  * Two-step gallery upload.
@@ -31,16 +31,65 @@ export const generateSessionToken = (): string => {
   return Array.from(bytes, (value) => value.toString(36)).join('');
 };
 
+const UPLOAD_KEY = 'photo-booth.upload-key';
+let uploadKey = '';
+
+/**
+ * This device's secret for the sessions it makes. The gallery remembers it when
+ * a session is registered and then takes that session's files from this device
+ * (or an admin) only. It is never part of a guest's link.
+ */
+const getUploadKey = (): string => {
+  if (uploadKey) return uploadKey;
+  try {
+    uploadKey = localStorage.getItem(UPLOAD_KEY) ?? '';
+  } catch {
+    // No storage: the key then lasts until the app closes.
+  }
+  if (!uploadKey) {
+    uploadKey = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    try {
+      localStorage.setItem(UPLOAD_KEY, uploadKey);
+      // The booth and admin windows may start together: both use the one that stayed.
+      uploadKey = localStorage.getItem(UPLOAD_KEY) ?? uploadKey;
+    } catch {
+      // See above.
+    }
+  }
+  return uploadKey;
+};
+
+/** The device's key, plus the admin's login when there is one (re-uploads from another device). */
+const uploadHeaders = async (): Promise<Record<string, string>> => {
+  // An expired login is renewed over the network; photos never wait long for that.
+  const session = await Promise.race([
+    supabase?.auth.getSession().then(
+      ({ data }) => data.session,
+      () => null,
+    ),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000)),
+  ]);
+  return {
+    'x-upload-key': getUploadKey(),
+    ...(session ? { authorization: `Bearer ${session.access_token}` } : {}),
+  };
+};
+
 /**
  * Registers a client-generated token on the gallery (idempotent). Call this to
  * validate a QR that has already been rendered locally, before or alongside the
- * background file upload.
+ * background file upload. `guestUploads` lets the guest's own phone send the
+ * arranged result (timed flow); the photos stay protected.
  */
-export async function registerGallerySession(endpoint: string, token: string): Promise<SessionUploadResult> {
+export async function registerGallerySession(
+  endpoint: string,
+  token: string,
+  guestUploads = false,
+): Promise<SessionUploadResult> {
   const response = await fetch(`${endpoint}/api/sessions`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ token }),
+    headers: { 'content-type': 'application/json', ...(await uploadHeaders()) },
+    body: JSON.stringify({ token, guestUploads }),
   });
 
   if (!response.ok) {
@@ -103,9 +152,10 @@ export async function uploadSessionFile(
   // landing later on top of its own retry.
   const signal = AbortSignal.timeout(uploadTimeoutFor(file.blob.size));
   try {
+    const access = await uploadHeaders();
     let response = await fetch(`${endpoint}/api/sessions/${token}/files/${name}`, {
       method: 'POST',
-      headers: { 'content-type': file.blob.type || 'application/octet-stream' },
+      headers: { 'content-type': file.blob.type || 'application/octet-stream', ...access },
       body: file.blob,
       signal,
     });
@@ -118,6 +168,7 @@ export async function uploadSessionFile(
       form.append('files', file.blob, file.name);
       response = await fetch(`${endpoint}/api/sessions/${token}/files`, {
         method: 'POST',
+        headers: access,
         body: form,
         signal,
       });

@@ -21,6 +21,8 @@ export interface Env {
   SUPABASE_PUBLISHABLE_KEY: string;
   SUPABASE_SECRET_KEY: string;
   SUPABASE_JWKS_URL: string;
+  /** "strict": sessions registered without an upload key accept files from an admin only. */
+  UPLOAD_MODE?: string;
   /** HMAC secret for the disposable queue QR tokens. */
   QUEUE_QR_SECRET?: string;
   /** Key the table tablet uses to open /q/display. */
@@ -36,6 +38,8 @@ const TOKEN_BYTES = 16;
 const SESSION_PREFIX = 'sessions/';
 /** Made previews, apart from the session's own files so no file list shows them. */
 const PREVIEW_PREFIX = 'previews/';
+/** Who may upload to a session, apart from the session's own files so no link shows it. */
+const KEY_PREFIX = 'upload-keys/';
 /** Preview widths on offer; a fixed set, as each one made is stored and counts as a paid transformation. */
 const PREVIEW_WIDTHS = ['600', '1200'];
 
@@ -79,7 +83,7 @@ function guessContentType(name: string): string {
 const corsHeaders = (): Record<string, string> => ({
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
-  'access-control-allow-headers': 'content-type, authorization',
+  'access-control-allow-headers': 'content-type, authorization, x-upload-key',
 });
 
 function json(data: unknown, init: ResponseInit = {}): Response {
@@ -107,80 +111,125 @@ function putObject(env: Env, token: string, key: string, body: PutBody, contentT
   });
 }
 
+/** Creates the session's marker once; its date must not move when files arrive later. */
 async function putSessionMeta(env: Env, token: string): Promise<void> {
-  await env.GALLERY_BUCKET.put(`${SESSION_PREFIX}${token}/meta.json`, JSON.stringify({ createdAt: Date.now() }), {
+  const key = `${SESSION_PREFIX}${token}/meta.json`;
+  if (await env.GALLERY_BUCKET.head(key)) return;
+  await env.GALLERY_BUCKET.put(key, JSON.stringify({ createdAt: Date.now() }), {
     httpMetadata: { contentType: 'application/json' },
   });
 }
 
-// Files are written concurrently so a slow/failed object never holds the rest
-// of the session hostage; the metadata marker is created alongside, not before.
-async function storeFiles(env: Env, token: string, files: File[]): Promise<void> {
-  await Promise.all([
-    putSessionMeta(env, token),
-    ...files.map((file) => putObject(env, token, sanitizeName(file.name), file, file.type || guessContentType(file.name))),
-  ]);
+/** What a session's registration says about uploads. */
+interface UploadKey {
+  hash: string;
+  /** The guest arranges the photos on their own phone, which has no key. */
+  guest: boolean;
 }
 
+const MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'video/mp4'];
+const MEDIA_NAME = /\.(jpe?g|png|gif|webp|mp4)$/i;
+/** The only data files a session has. meta.json is the Worker's own. */
+const CONTROL_FILES = ['organize.json', 'print-request.json', 'print-result.json', 'live-clips.json'];
+/** What the arrange page on a guest's phone makes; never the photos themselves. */
+const GUEST_FILES = ['framed.png', 'result.gif', 'result-live.gif', 'organize.json', 'print-request.json', 'print-result.json'];
+const MAX_FILE_BYTES = 100 * 1000 * 1000;
+const MAX_GUEST_FILE_BYTES = 30 * 1000 * 1000;
+/** A booth app from before upload keys gets this long to finish a session. */
+const KEYLESS_UPLOAD_MS = 48 * 60 * 60 * 1000;
+
+async function sha256(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Registers a session the booth made itself. The first registration fixes the
+ * upload key; a later one changes nothing, so nobody can claim a session.
+ */
 async function handleCreateSession(request: Request, env: Env, origin: string): Promise<Response> {
-  // The booth normally renders its QR immediately using a client-generated
-  // token and posts it as JSON so the session can be registered idempotently.
-  // For backward compatibility, multipart uploads are still accepted here too.
-  let files: File[] = [];
-  let clientToken: string | null = null;
-  const contentType = request.headers.get('content-type') ?? '';
-
-  if (contentType.includes('application/json')) {
-    try {
-      const body = (await request.json()) as { token?: unknown };
-      if (typeof body.token === 'string' && /^[A-Za-z0-9_-]{16,80}$/.test(body.token)) {
-        clientToken = body.token;
-      }
-    } catch {
-      // fall through with no token — server will generate one
-    }
-  } else if (contentType.includes('multipart/form-data')) {
-    try {
-      const form = await request.formData();
-      files = form.getAll('files').filter((entry): entry is File => entry instanceof File);
-    } catch {
-      files = [];
-    }
-  }
-
-  const token = clientToken ?? secureToken();
+  const body = (await request.json().catch(() => ({}))) as { token?: unknown; guestUploads?: unknown };
+  const token =
+    typeof body?.token === 'string' && /^[A-Za-z0-9_-]{16,80}$/.test(body.token) ? body.token : secureToken();
+  const uploadKey = request.headers.get('x-upload-key') ?? '';
   try {
-    if (files.length > 0) {
-      await storeFiles(env, token, files);
-    } else {
+    const known = await env.GALLERY_BUCKET.head(`${SESSION_PREFIX}${token}/meta.json`);
+    if (!known) {
+      if (/^[A-Za-z0-9_-]{32,128}$/.test(uploadKey)) {
+        const record: UploadKey = { hash: await sha256(uploadKey), guest: body.guestUploads === true };
+        // First one wins, also when two registrations arrive together.
+        await env.GALLERY_BUCKET.put(`${KEY_PREFIX}${token}.json`, JSON.stringify(record), {
+          onlyIf: new Headers({ 'if-none-match': '*' }),
+          httpMetadata: { contentType: 'application/json' },
+        });
+      }
       await putSessionMeta(env, token);
     }
   } catch (error) {
     return json({ error: `R2 write failed: ${String(error)}` }, { status: 500 });
   }
-
   return json({ token, sessionUrl: `${origin}/p/${token}` }, { status: 201 });
 }
 
+/**
+ * The guest's link holds the session token, so the token alone must not be
+ * enough to change photos. Returns the refusal, or null when allowed.
+ */
+async function refuseUpload(request: Request, env: Env, token: string, names: string[]): Promise<Response | null> {
+  const meta = await env.GALLERY_BUCKET.head(`${SESSION_PREFIX}${token}/meta.json`);
+  if (!meta) return json({ error: 'Register the session first' }, { status: 409 });
+
+  const stored = await env.GALLERY_BUCKET.get(`${KEY_PREFIX}${token}.json`);
+  if (stored) {
+    const key = await stored.json<UploadKey>();
+    const given = request.headers.get('x-upload-key');
+    if (given && (await sha256(given)) === key.hash) return null;
+    if (key.guest && names.every((name) => GUEST_FILES.includes(name))) {
+      return Number(request.headers.get('content-length') ?? 0) > MAX_GUEST_FILE_BYTES
+        ? json({ error: 'File too large' }, { status: 413 })
+        : null;
+    }
+  } else if (env.UPLOAD_MODE !== 'strict' && Date.now() - meta.uploaded.getTime() < KEYLESS_UPLOAD_MS) {
+    return null;
+  }
+  return refuseUnlessAdmin(request, env);
+}
+
+/** Photos, GIFs, clips and the booth's own data files; nothing else is hosted here. */
+function acceptedType(name: string, type: string): string | null {
+  if (CONTROL_FILES.includes(name)) return 'application/json';
+  if (!MEDIA_NAME.test(name)) return null;
+  // framed.png holds a JPEG, so a picture type the sender states is kept.
+  const stated = type.split(';')[0].trim().toLowerCase();
+  return MEDIA_TYPES.includes(stated) ? stated : guessContentType(name);
+}
+
+/** Several files in one form: only booth apps older than the single-file route send this. */
 async function handleAppendFiles(request: Request, env: Env, token: string): Promise<Response> {
   let files: File[];
   try {
-    const form = await request.formData();
+    const form = await request.clone().formData();
     files = form.getAll('files').filter((entry): entry is File => entry instanceof File);
   } catch {
     return json({ error: 'Expected multipart/form-data upload' }, { status: 400 });
   }
-
   if (files.length === 0) {
     return json({ error: 'No files provided' }, { status: 400 });
   }
-
+  const accepted = files.map((file) => {
+    const name = sanitizeName(file.name);
+    return { file, name, type: acceptedType(name, file.type) };
+  });
+  if (accepted.some(({ type }) => !type)) {
+    return json({ error: 'Only photos and videos can be uploaded' }, { status: 415 });
+  }
   try {
-    await storeFiles(env, token, files);
+    const refusal = await refuseUpload(request, env, token, accepted.map(({ name }) => name));
+    if (refusal) return refusal;
+    await Promise.all(accepted.map(({ file, name, type }) => putObject(env, token, name, file, type as string)));
   } catch (error) {
     return json({ error: `R2 write failed: ${String(error)}` }, { status: 500 });
   }
-
   return json({ ok: true }, { status: 201 });
 }
 
@@ -197,12 +246,18 @@ async function handleStoreSingleFile(request: Request, env: Env, token: string, 
   if (!request.body) {
     return json({ error: 'Empty upload body' }, { status: 400 });
   }
+  const type = acceptedType(safeName, request.headers.get('content-type') ?? '');
+  if (!type) {
+    return json({ error: 'Only photos and videos can be uploaded' }, { status: 415 });
+  }
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_FILE_BYTES) {
+    return json({ error: 'File too large' }, { status: 413 });
+  }
 
   try {
-    await Promise.all([
-      putSessionMeta(env, token),
-      putObject(env, token, safeName, request.body, request.headers.get('content-type') ?? guessContentType(safeName)),
-    ]);
+    const refusal = await refuseUpload(request, env, token, [safeName]);
+    if (refusal) return refusal;
+    await putObject(env, token, safeName, request.body, type);
   } catch (error) {
     return json({ error: `R2 write failed: ${String(error)}` }, { status: 500 });
   }
@@ -273,7 +328,7 @@ async function handleDeleteSession(env: Env, token: string): Promise<Response> {
         cursor = listed.truncated ? listed.cursor : undefined;
       } while (cursor);
     }
-    await env.GALLERY_BUCKET.delete(`email-log/${token}.json`);
+    await env.GALLERY_BUCKET.delete([`email-log/${token}.json`, `${KEY_PREFIX}${token}.json`]);
   } catch (error) {
     return json({ error: `R2 delete failed: ${String(error)}` }, { status: 500 });
   }
@@ -293,6 +348,7 @@ async function handleDownload(env: Env, token: string, name: string): Promise<Re
   object.writeHttpMetadata(headers);
   headers.set('etag', object.httpEtag);
   headers.set('content-type', object.httpMetadata?.contentType ?? guessContentType(name));
+  headers.set('x-content-type-options', 'nosniff');
   headers.set('content-disposition', `attachment; filename="${name.replace(/[^\w.-]/g, '_')}"`);
   if (headers.get('cache-control') === null) {
     headers.set('cache-control', 'public, max-age=31536000, immutable');

@@ -236,7 +236,7 @@ const uploadBatch = async (job: UploadJob, files: SessionUploadFile[]): Promise<
       const activeToken = job.token ?? '';
       const endpoint = GALLERY_URL;
       if (!activeToken || !endpoint) throw new Error('Missing session token');
-      await withTimeout(registerGallerySession(endpoint, activeToken), REGISTER_TIMEOUT, 'Reserving gallery session');
+      await withTimeout(registerGallerySession(endpoint, activeToken, job.flowMode === 'timed'), REGISTER_TIMEOUT, 'Reserving gallery session');
       results = await withTimeout(uploadSessionFiles(pending, endpoint, activeToken), UPLOAD_TIMEOUT, 'Uploading photos');
     } catch (error) {
       console.error('Upload failed:', error);
@@ -321,7 +321,7 @@ const run = async (job: UploadJob) => {
     // network (an 8 s register timeout used to sit in front of every render).
     // Not fatal either way — uploadBatch re-registers idempotently per attempt.
     const registered: Promise<void> = token
-      ? withTimeout(registerGallerySession(endpoint, token), REGISTER_TIMEOUT, 'Reserving gallery session').then(
+      ? withTimeout(registerGallerySession(endpoint, token, flowMode === 'timed'), REGISTER_TIMEOUT, 'Reserving gallery session').then(
           () => undefined,
           (error) => console.error('Session register failed:', error),
         )
