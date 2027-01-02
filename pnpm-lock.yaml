@@ -50,6 +50,12 @@ importers:
       gifenc:
         specifier: ^1.0.3
         version: 1.0.3
+      jspdf:
+        specifier: ^4.2.1
+        version: 4.2.1
+      jspdf-autotable:
+        specifier: ^5.0.9
+        version: 5.0.9(jspdf@4.2.1)
       jsqr:
         specifier: ^1.4.0
         version: 1.4.0
@@ -65,6 +71,9 @@ importers:
       react-dom:
         specifier: ^18.2.0
         version: 18.3.1(react@18.3.1)
+      write-excel-file:
+        specifier: ^4.1.24
+        version: 4.1.24(bare-buffer@3.7.4)
       zustand:
         specifier: ^4.5.1
         version: 4.5.7(@types/react@18.3.31)(react@18.3.1)
@@ -139,12 +148,6 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.116.0
         version: 2.116.0
-      jspdf:
-        specifier: ^4.2.1
-        version: 4.2.1
-      jspdf-autotable:
-        specifier: ^5.0.9
-        version: 5.0.9(jspdf@4.2.1)
       qrcode:
         specifier: ^1.5.4
         version: 1.5.4
@@ -154,9 +157,6 @@ importers:
       react-dom:
         specifier: ^18.3.1
         version: 18.3.1(react@18.3.1)
-      write-excel-file:
-        specifier: ^4.1.24
-        version: 4.1.24(bare-buffer@3.7.4)
     devDependencies:
       '@types/qrcode':
         specifier: ^1.5.6

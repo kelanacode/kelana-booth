@@ -6,11 +6,11 @@ import { LoginScreen } from './screens/LoginScreen';
 import { PaidScreen } from './screens/PaidScreen';
 import { PreorderScreen } from './screens/PreorderScreen';
 import { ProductsScreen } from './screens/ProductsScreen';
-import { RecapScreen } from './screens/RecapScreen';
+import { DrawerScreen } from './screens/DrawerScreen';
 import { SellScreen } from './screens/SellScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 
-type Tab = 'kasir' | 'po' | 'rekap' | 'produk' | 'akun';
+type Tab = 'kasir' | 'po' | 'laci' | 'produk' | 'akun';
 const EVENT_KEY = 'kelana-pos.event';
 // The email to admins opens one pre-order: /?event=<id>&po=<id>. Read once, and
 // kept until after signing in.
@@ -103,9 +103,9 @@ const Workspace = ({ userId }: { userId: string }) => {
   }
 
   const admin = me.role === 'admin';
-  const tabs: [Tab, string][] = [['kasir', 'Kasir'], ['po', 'PO'], ['rekap', 'Rekap'], ...(admin ? ([['produk', 'Produk']] as [Tab, string][]) : []), ['akun', 'Akun']];
-  const choices = tab === 'kasir' ? active : catalog.events;
-  const select = <EventSelect events={choices} value={event && choices.includes(event) ? event.id : ''} onChange={chooseEvent} />;
+  const tabs: [Tab, string][] = [['kasir', 'Kasir'], ['po', 'PO'], ['laci', 'Laci'], ...(admin ? ([['produk', 'Produk']] as [Tab, string][]) : []), ['akun', 'Akun']];
+  const choices = tab === 'kasir' && !admin ? active : catalog.events;
+  const select = <EventSelect events={choices} value={event && choices.includes(event) ? event.id : ''} onChange={chooseEvent} mark={tab === 'kasir'} />;
 
   return (
     <div className="app">
@@ -118,7 +118,7 @@ const Workspace = ({ userId }: { userId: string }) => {
         </nav>
         <div className="top-right wide-only">
           <span>{me.name}</span>
-          {(tab === 'kasir' || tab === 'rekap' || tab === 'po') && select}
+          {(tab === 'kasir' || tab === 'laci' || tab === 'po') && select}
         </div>
       </header>
       {error && <p className="offline" role="status">{error}</p>}
@@ -130,6 +130,7 @@ const Workspace = ({ userId }: { userId: string }) => {
           <SellScreen
             catalog={catalog}
             event={event?.is_active ? event : undefined}
+            stopped={admin && event && !event.is_active ? event : undefined}
             eventSelect={select}
             admin={admin}
             onPaid={setPaid}
@@ -139,7 +140,7 @@ const Workspace = ({ userId }: { userId: string }) => {
         )}
       </div>
       {tab === 'po' && <PreorderScreen key={event?.id} event={event} openOrder={event?.id === linked.event ? linked.order : null} eventSelect={select} admin={admin} paymentReady={Boolean(catalog.qris && catalog.whatsapp)} hasSessions={productsFor(catalog, event?.id ?? null).some((p) => p.category === 'sesi' && p.is_active)} onOpen={setTab} />}
-      {tab === 'rekap' && <RecapScreen event={event} eventSelect={select} admin={admin} />}
+      {tab === 'laci' && <DrawerScreen event={event} eventSelect={select} admin={admin} />}
       {tab === 'produk' && admin && <ProductsScreen catalog={catalog} eventId={event?.id} onChanged={refresh} />}
       {tab === 'akun' && <SettingsScreen me={me} qris={catalog.qris} whatsapp={catalog.whatsapp} onChanged={refresh} />}
     </div>

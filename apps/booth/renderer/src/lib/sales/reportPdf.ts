@@ -1,11 +1,10 @@
 import { jsPDF } from 'jspdf';
 import autoTable, { type CellDef, type Styles, type UserOptions } from 'jspdf-autotable';
-import boldUrl from '../assets/jakarta-bold.ttf?url';
-import mediumUrl from '../assets/jakarta-medium.ttf?url';
+import boldUrl from './jakarta-bold.ttf?url';
+import mediumUrl from './jakarta-medium.ttf?url';
 import { METHOD_LABEL } from './data';
 import { clock, dayAndClock, digits, rupiah, voucherCode } from './format';
-import { C, fileName, itemsText, LOGO_RATIO, logoPicture, productLabel, summarize, type ReportInput } from './report';
-import { voucherFor } from './voucher';
+import { C, fileName, itemsText, LOGO_RATIO, logoPicture, productLabel, summarize, voucherFor, type ReportInput } from './report';
 
 // A4 in millimetres.
 const W = 210;

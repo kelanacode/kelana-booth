@@ -22,11 +22,14 @@
     "@supabase/supabase-js": "^2.116.0",
     "fflate": "^0.8.3",
     "gifenc": "^1.0.3",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "jsqr": "^1.4.0",
     "koffi": "^3.2.1",
     "qrcode": "^1.5.4",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "write-excel-file": "^4.1.24",
     "zustand": "^4.5.1"
   },
   "devDependencies": {

@@ -160,7 +160,7 @@ const Detail = ({ order: o, eventName, onClose, onChanged }: { order: StaffOrder
           <a className="btn soft" style={{ width: '100%' }} href={guestChat(o, eventName)} target="_blank" rel="noreferrer">{o.status === 'paid' ? 'Kirim voucher lewat WhatsApp' : 'Buka WhatsApp'}</a>
           {undecided && o.status !== 'rejected' && <button className="btn soft danger" disabled={busy} onClick={() => setAsking(true)}>Tolak</button>}
         </div>
-        {o.status === 'paid' && <p className="muted">Untuk membatalkan, buka transaksinya di Rekap.</p>}
+        {o.status === 'paid' && <p className="muted">Untuk membatalkan, minta admin membuka Laporan di admin booth.</p>}
       </div>
       {asking && (
         <Dialog title="Tolak pesanan ini?" subtitle={`${o.name}, ${rupiah(o.total)}`} closeLabel="Batal" onClose={() => setAsking(false)}>

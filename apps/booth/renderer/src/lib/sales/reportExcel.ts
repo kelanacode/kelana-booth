@@ -1,8 +1,7 @@
 import writeExcel from 'write-excel-file/browser';
 import { METHOD_LABEL } from './data';
 import { clock, day, dayAndClock, voucherCode } from './format';
-import { C, fileName, itemsText, LOGO_RATIO, logoPicture, productLabel, summarize, type ReportInput } from './report';
-import { voucherFor } from './voucher';
+import { C, fileName, itemsText, LOGO_RATIO, logoPicture, productLabel, summarize, voucherFor, type ReportInput } from './report';
 
 type Value = string | number | null;
 const MONEY = '"Rp"#,##0;[Red]-"Rp"#,##0;"Rp"0';

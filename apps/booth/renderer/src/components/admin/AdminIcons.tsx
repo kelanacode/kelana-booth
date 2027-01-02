@@ -229,3 +229,9 @@ export const IconUsers: React.FC<IconProps> = ({ className }) => (
     <path d="M16 4.8a3.5 3.5 0 010 6.4M18.5 14.5A6.5 6.5 0 0121.5 20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
   </Icon>
 );
+
+export const IconReport: React.FC<IconProps> = ({ className }) => (
+  <Icon className={className}>
+    <path d="M5 20V11M12 20V4M19 20v-6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+  </Icon>
+);

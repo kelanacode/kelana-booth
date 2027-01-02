@@ -145,6 +145,7 @@ select { height: 44px; max-width: 100%; padding: 0 10px; border: 2px solid var(-
 .omzet { font-size: 48px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
 .split { margin-top: 12px; display: flex; height: 18px; border-radius: 9px; overflow: hidden; gap: 3px; } .split span { flex: 0 0 0; } .split-cash { background: var(--gold); } .split-qris { background: #a9c6dd; }
 .recap-side .row-between b, .stat > b { font-size: 20px; white-space: nowrap; } .cash-label, .qris-label { display: block; font-size: 15px; } .cash-label { color: #f0d9a4; } .qris-label { color: #c6dcec; }
+.recap-side a.btn { align-self: stretch; color: #fff; }
 .stat { margin-top: 6px; padding: 14px 0 6px; border-top: 1px solid #777b67; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .recap-main { flex: 1; min-width: 0; overflow-y: auto; padding: 28px 36px; } .recap-main h2 { margin: 0 0 12px; } .recap-main h2:not(:first-of-type) { margin-top: 32px; }
 .bars { display: flex; flex-direction: column; gap: 10px; font-size: 15px; } .bars > div { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr) 36px; gap: 12px; align-items: center; } .bars i { display: block; height: 16px; border-radius: 4px; background: var(--blue-mid); } .bars b { text-align: right; }

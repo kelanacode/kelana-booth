@@ -8,6 +8,7 @@ import {
   IconPalette,
   IconPhotoBooth,
   IconPrinter,
+  IconReport,
   IconSessions,
   IconTemplates,
   IconTicket,
@@ -16,7 +17,7 @@ import {
 import { ConfirmModal, Modal } from './Modal';
 import { KelanaLogo, KelanaMark } from '../brand/KelanaLogo';
 
-export type AdminNavArea = 'dashboard' | 'sesi' | 'templates' | 'print-queue' | 'voucher' | 'gif-frames' | 'appearance' | 'accounts';
+export type AdminNavArea = 'dashboard' | 'sesi' | 'templates' | 'print-queue' | 'voucher' | 'laporan' | 'gif-frames' | 'appearance' | 'accounts';
 
 interface NavItem {
   area: AdminNavArea;
@@ -34,6 +35,7 @@ const NAV_GROUPS: Array<{ title: string | null; items: NavItem[] }> = [
       { area: 'sesi', label: 'Sessions', Icon: IconSessions },
       { area: 'print-queue', label: 'Print queue', short: 'Print', Icon: IconPrinter },
       { area: 'voucher', label: 'Vouchers', Icon: IconTicket },
+      { area: 'laporan', label: 'Laporan', Icon: IconReport },
     ],
   },
   {
@@ -48,8 +50,8 @@ const NAV_GROUPS: Array<{ title: string | null; items: NavItem[] }> = [
 ];
 
 /** The phone's bottom menu: the day-to-day screens, everything else under More. */
-const PHONE_ITEMS = [...NAV_GROUPS[0].items, ...NAV_GROUPS[1].items];
-const PHONE_MORE = [...NAV_GROUPS[2].items, ...NAV_GROUPS[3].items];
+const PHONE_ITEMS = [...NAV_GROUPS[0].items, ...NAV_GROUPS[1].items.slice(0, 3)];
+const PHONE_MORE = [...NAV_GROUPS[1].items.slice(3), ...NAV_GROUPS[2].items, ...NAV_GROUPS[3].items];
 
 /** The highlight behind the active item; it slides over when another is chosen. */
 const Pill = () => <i className="pill rounded-xl bg-pbx-ui-bg" aria-hidden="true" />;

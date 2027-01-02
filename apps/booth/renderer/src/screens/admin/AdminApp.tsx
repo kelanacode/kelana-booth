@@ -13,6 +13,7 @@ import { AdminFramesScreen } from './AdminFramesScreen';
 import { AdminAppearanceScreen } from './AdminAppearanceScreen';
 import { PrintQueueScreen } from './PrintQueueScreen';
 import { AdminVouchersScreen } from './AdminVouchersScreen';
+import { AdminReportScreen } from './AdminReportScreen';
 import { AdminGifFramesScreen } from './AdminGifFramesScreen';
 import { AdminAccountsScreen } from './AdminAccountsScreen';
 import { FrameAdminScreen } from '../FrameAdminScreen';
@@ -36,6 +37,7 @@ const parseArea = (): AdminArea => {
     segment === 'templates' ||
     segment === 'print-queue' ||
     segment === 'voucher' ||
+    segment === 'laporan' ||
     segment === 'gif-frames' ||
     segment === 'appearance' ||
     segment === 'accounts' ||
@@ -170,6 +172,7 @@ export const AdminApp: React.FC = () => {
         {area === 'print-queue' && <PrintQueueScreen />}
         {area === 'templates' && <AdminFramesScreen />}
         {area === 'voucher' && <AdminVouchersScreen />}
+        {area === 'laporan' && <AdminReportScreen />}
         {area === 'gif-frames' && <AdminGifFramesScreen />}
         {area === 'appearance' && <AdminAppearanceScreen />}
         {area === 'accounts' && session && <AdminAccountsScreen userId={session.user.id} />}

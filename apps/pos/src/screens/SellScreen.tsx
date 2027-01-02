@@ -4,6 +4,7 @@ import { cartLines, SessionAddons, setQty, Stepper, toItems, type Cart } from '.
 import { digits, rupiah } from '../lib/format';
 import { itemRows } from '../lib/items';
 import { ProductArt } from '../ProductArt';
+import { ActivateEvent } from '../ActivateEvent';
 import { Problem, Segmented } from '../ui';
 
 const PENDING_KEY = 'kelana-pos.pending';
@@ -19,6 +20,8 @@ const readPending = (): PendingSale | null => {
 interface Props {
   catalog: Catalog;
   event?: PosEvent;
+  /** The chosen event when it is not active, for an admin to start. */
+  stopped?: PosEvent;
   eventSelect: ReactNode;
   admin: boolean;
   onPaid: (sale: Sale) => void;
@@ -26,7 +29,7 @@ interface Props {
   onOpenProducts: () => void;
 }
 
-export const SellScreen = ({ catalog, event, eventSelect, admin, onPaid, onRefresh, onOpenProducts }: Props) => {
+export const SellScreen = ({ catalog, event, stopped, eventSelect, admin, onPaid, onRefresh, onOpenProducts }: Props) => {
   const [cart, setCart] = useState<Cart>({});
   const [category, setCategory] = useState<Category | 'all'>('all');
   const [cartOpen, setCartOpen] = useState(false);
@@ -136,18 +139,26 @@ export const SellScreen = ({ catalog, event, eventSelect, admin, onPaid, onRefre
     );
   }
 
+  if (stopped) {
+    return (
+      <div className="splash">
+        <ActivateEvent key={stopped.id} event={stopped} running={catalog.events.filter((e) => e.is_active)} eventSelect={eventSelect} onDone={onRefresh} />
+      </div>
+    );
+  }
+
   if (!event) {
     return (
       <div className="splash">
         <div className="card narrow">
           <h1>Pilih event</h1>
-          {catalog.events.some((e) => e.is_active) ? (
+          {catalog.events.length > 0 && (admin || catalog.events.some((e) => e.is_active)) ? (
             <>
               <p>Harga dan laporan dicatat untuk event yang dipilih di perangkat ini.</p>
               {eventSelect}
             </>
           ) : (
-            <p>{admin ? 'Belum ada event yang aktif. Aktifkan event di dashboard admin booth, menu Sessions, tombol Events.' : 'Belum ada event aktif untuk akun Anda. Hubungi admin Kelana.'}</p>
+            <p>{admin ? 'Belum ada event. Buat event di dashboard admin booth, menu Sessions, tombol Events.' : 'Belum ada event aktif untuk akun Anda. Hubungi admin Kelana.'}</p>
           )}
         </div>
       </div>

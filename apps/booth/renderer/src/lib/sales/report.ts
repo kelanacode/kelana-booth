@@ -1,6 +1,10 @@
 import type { Category, Closing, Sale } from './data';
 import { itemsLine } from './items';
 
+/** Tells several vouchers of one purchase apart, in the words of the cart. */
+export const voucherTitle = (index: number, count: number) => (count > 1 ? `Voucher sesi ke-${index + 1}` : 'Voucher sesi foto');
+export const voucherFor = (v: { extra_prints?: number }) => `1 sesi foto${v.extra_prints ? ` + ${v.extra_prints} cetak ekstra` : ''}`;
+
 export const itemsText = (sale: Sale) =>
   itemsLine(sale.pos_sale_items);
 
@@ -39,7 +43,7 @@ export interface ReportInput {
   closings: Closing[];
   drawer: number;
 }
-/** Colours of the POS, for the files that cannot read its style sheet. */
+/** The Kelana colours, for the files that cannot read its style sheet. */
 export const C = {
   blue: '#2E4C66', mid: '#537796', soft: '#E4EBF0', cream: '#F7F0E4', line: '#E3D8C4', gold: '#CFAD63',
   ink: '#2A2C24', muted: '#66614F', danger: '#A03A2C', olive: '#515543', white: '#FFFFFF',
@@ -51,7 +55,7 @@ export const fileName = (input: ReportInput, extension: string) =>
 /** The logo with its white edge, as a picture for dark backgrounds. */
 export const LOGO_RATIO = 2652 / 831;
 export const logoPicture = async (width: number): Promise<Blob> => {
-  const svg = (await (await fetch('/kelana-logo.svg')).text())
+  const svg = (await (await fetch(`${import.meta.env.BASE_URL}brand/kelana-logo.svg`)).text())
     .replace(/<svg[^>]*>/, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-23 -33 2652 831" width="${width}" height="${Math.round(width / LOGO_RATIO)}"><g stroke="#fff" stroke-width="44" stroke-linejoin="round" paint-order="stroke">`)
     .replace('</svg>', '</g></svg>');
   const image = new Image();

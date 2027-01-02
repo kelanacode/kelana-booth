@@ -3,11 +3,11 @@ import { slidePill } from './lib/pill';
 import type { PosEvent } from './lib/data';
 import { digits, parseAmount } from './lib/format';
 
-export const EventSelect = ({ events, value, onChange }: { events: PosEvent[]; value: string; onChange: (id: string) => void }) => (
+export const EventSelect = ({ events, value, onChange, mark }: { events: PosEvent[]; value: string; /** Say which events are not running. */ mark?: boolean; onChange: (id: string) => void }) => (
   <select aria-label="Event" className="event-select" value={value} onChange={(e) => onChange(e.target.value)}>
     {!value && <option value="">{events.length ? 'Pilih event' : 'Tidak ada event aktif'}</option>}
     {events.map((e) => (
-      <option key={e.id} value={e.id}>{e.name}</option>
+      <option key={e.id} value={e.id}>{e.name}{mark && !e.is_active ? ' (belum aktif)' : ''}</option>
     ))}
   </select>
 );

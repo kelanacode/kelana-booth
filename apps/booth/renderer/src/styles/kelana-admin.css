@@ -131,6 +131,17 @@ html.kelana-admin .pb-shimmer {
   }
 }
 
+.pb-grow {
+  transform-origin: left;
+  animation: pb-grow 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+@keyframes pb-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 /* The highlight sits under every label of its menu, so it can pass below them. */
 .pill-nav {
   isolation: isolate;

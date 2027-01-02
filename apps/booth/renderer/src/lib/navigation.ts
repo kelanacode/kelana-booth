@@ -5,6 +5,7 @@ export type AdminArea =
   | 'templates'
   | 'print-queue'
   | 'voucher'
+  | 'laporan'
   | 'gif-frames'
   | 'appearance'
   | 'accounts'
