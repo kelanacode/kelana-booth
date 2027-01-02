@@ -70,7 +70,7 @@ type EventFilter = 'all' | 'none' | string;
 /** Prints made so far / prints chosen for the session (counted when each print job finishes). */
 /** Replaces the print status on sessions the operator made by hand (nothing is printed for them). */
 const ManualBadge: React.FC = () => (
-  <span className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-white/70">
+  <span className="inline-flex items-center rounded-full border border-pbx-ui-line bg-pbx-ui-fill px-2.5 py-1 text-xs font-medium text-pbx-ui-ink-soft">
     Manual
   </span>
 );
@@ -343,7 +343,7 @@ const SessionRow: React.FC<SessionCardProps> = ({
   return (
     <tr
       {...selectClickProps(onSelect)}
-      className={`border-b border-white/5 transition last:border-0 ${
+      className={`border-b border-pbx-ui-line transition last:border-0 ${
         selected ? 'bg-pbx-ui-hi/10' : 'hover:bg-white/[0.03]'
       }`}
     >
@@ -360,7 +360,7 @@ const SessionRow: React.FC<SessionCardProps> = ({
         <button
           onClick={onOpen}
           title="View results"
-          className="block h-14 w-11 overflow-hidden rounded-md bg-black/30 ring-1 ring-white/10 transition hover:ring-pbx-ui-hi/60"
+          className="block h-14 w-11 overflow-hidden rounded-md bg-pbx-ui-fill ring-1 ring-pbx-ui-line transition hover:ring-pbx-ui-hi/60"
         >
           {preview ? (
             <LazyThumb
@@ -370,22 +370,22 @@ const SessionRow: React.FC<SessionCardProps> = ({
               iconClassName="h-5 w-5"
             />
           ) : (
-            <span className="grid h-full place-items-center text-white/25">
+            <span className="grid h-full place-items-center text-pbx-ui-ink-muted">
               <IconImage className="h-5 w-5" />
             </span>
           )}
         </button>
       </td>
       <td className="px-3 py-2">
-        <p className="truncate text-sm font-semibold text-white" title={event?.name ?? 'Unassigned'}>
-          {event ? event.name : <span className="text-white/45">Unassigned</span>}
+        <p className="truncate text-sm font-semibold text-pbx-ui-ink" title={event?.name ?? 'Unassigned'}>
+          {event ? event.name : <span className="text-pbx-ui-ink-muted">Unassigned</span>}
         </p>
-        <p className="truncate font-mono text-xs text-white/45" title={session.token}>
+        <p className="truncate font-mono text-xs text-pbx-ui-ink-muted" title={session.token}>
           {session.token.slice(0, 8)}
         </p>
       </td>
-      <td className="whitespace-nowrap px-3 py-2 text-xs text-white/60">{formatTimestamp(session.created_at)}</td>
-      <td className="whitespace-nowrap px-3 py-2 text-xs text-white/60">
+      <td className="whitespace-nowrap px-3 py-2 text-xs text-pbx-ui-ink-soft">{formatTimestamp(session.created_at)}</td>
+      <td className="whitespace-nowrap px-3 py-2 text-xs text-pbx-ui-ink-soft">
         {photoCount} photo{photoCount === 1 ? '' : 's'}
       </td>
       <td className="px-3 py-2">
@@ -403,10 +403,10 @@ const SessionRow: React.FC<SessionCardProps> = ({
               onClick={onReupload}
               disabled={uploadBusy}
               title="Re-upload failed files"
-              className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-60"
+              className="grid h-8 w-8 place-items-center rounded-full bg-pbx-ui-fill text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong disabled:opacity-60"
             >
               {uploadBusy ? (
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-pbx-ui-line-strong border-t-white" />
               ) : (
                 <IconUpload className="h-4 w-4" />
               )}
@@ -430,7 +430,7 @@ const SessionRow: React.FC<SessionCardProps> = ({
               onClick={onChangeFrame}
               title="Ubah frame"
               aria-label="Ubah frame sesi"
-              className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+              className="grid h-8 w-8 place-items-center rounded-full bg-pbx-ui-fill text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong"
             >
               <IconImage className="h-4 w-4" />
             </button>
@@ -440,7 +440,7 @@ const SessionRow: React.FC<SessionCardProps> = ({
               onClick={onPrint}
               title="Print"
               aria-label="Print session"
-              className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+              className="grid h-8 w-8 place-items-center rounded-full bg-pbx-ui-fill text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong"
             >
               <IconPrinter className="h-4 w-4" />
             </button>
@@ -460,7 +460,7 @@ const SessionRow: React.FC<SessionCardProps> = ({
 
 /** Gallery / list switch (two icon buttons). */
 const ViewToggle: React.FC<{ view: SessionsView; onChange: (view: SessionsView) => void }> = ({ view, onChange }) => (
-  <div className="inline-flex rounded-full border border-white/10 bg-white/5 p-0.5" role="group" aria-label="Sessions view">
+  <div className="inline-flex rounded-full border border-pbx-ui-line bg-pbx-ui-fill p-0.5" role="group" aria-label="Sessions view">
     {(
       [
         {
@@ -524,11 +524,11 @@ const SessionCard: React.FC<SessionCardProps> = ({
   return (
     <div
       {...selectClickProps(onSelect)}
-      className={`group relative overflow-hidden rounded-xl border bg-pbx-ui-raised shadow-lg transition ${
+      className={`group relative overflow-hidden rounded-xl border bg-pbx-ui-raised shadow-sm transition ${
         selected ? 'border-pbx-ui-hi ring-2 ring-pbx-ui-hi/40' : 'border-white/10 hover:border-pbx-ui-brand/40'
       }`}
     >
-      <div className="relative aspect-[3/4] bg-black/30">
+      <div className="relative aspect-[3/4] bg-pbx-ui-fill">
         {preview ? (
           <LazyThumb
             src={preview}
@@ -536,7 +536,7 @@ const SessionCard: React.FC<SessionCardProps> = ({
             className={isFramed ? 'object-contain p-2' : 'object-cover'}
           />
         ) : (
-          <div className="grid h-full place-items-center text-white/25">
+          <div className="grid h-full place-items-center text-pbx-ui-ink-muted">
             <IconImage className="h-10 w-10" />
           </div>
         )}
@@ -590,7 +590,7 @@ const SessionCard: React.FC<SessionCardProps> = ({
               className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30 disabled:opacity-60"
             >
               {uploadBusy ? (
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-pbx-ui-line-strong border-t-white" />
               ) : (
                 <IconUpload className="h-5 w-5" />
               )}
@@ -612,14 +612,14 @@ const SessionCard: React.FC<SessionCardProps> = ({
 
       <div className="space-y-2 px-3 py-3">
         <div className="flex items-center justify-between gap-2">
-          <p className="truncate text-sm font-semibold text-white" title={event?.name ?? 'Unassigned'}>
-            {event ? event.name : <span className="text-white/45">Unassigned</span>}
+          <p className="truncate text-sm font-semibold text-pbx-ui-ink" title={event?.name ?? 'Unassigned'}>
+            {event ? event.name : <span className="text-pbx-ui-ink-muted">Unassigned</span>}
           </p>
-          <span className="shrink-0 text-xs text-white/40">
+          <span className="shrink-0 text-xs text-pbx-ui-ink-muted">
             {photoCount} photo{photoCount === 1 ? '' : 's'}
           </span>
         </div>
-        <p className="truncate text-xs text-white/50" title={session.token}>
+        <p className="truncate text-xs text-pbx-ui-ink-muted" title={session.token}>
           {formatTimestamp(session.created_at)} · <span className="font-mono">{session.token.slice(0, 8)}</span>
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -673,7 +673,7 @@ const ListEnd: React.FC<{ onNear: () => void; children: React.ReactNode }> = ({ 
     // Only when it comes near; onNear is new on every render.
   }, [near]);
   return (
-    <div ref={ref} className="py-6 text-center text-xs text-white/45">
+    <div ref={ref} className="py-6 text-center text-xs text-pbx-ui-ink-muted">
       {children}
     </div>
   );
@@ -1207,7 +1207,7 @@ export const AdminSessionsScreen: React.FC = () => {
         href={src}
         target="_blank"
         rel="noreferrer"
-        className="group relative block overflow-hidden rounded-xl border border-white/10 bg-pbx-ui-raised"
+        className="group relative block overflow-hidden rounded-xl border border-pbx-ui-line bg-pbx-ui-raised"
       >
         <img
           src={preview ?? src}
@@ -1227,8 +1227,8 @@ export const AdminSessionsScreen: React.FC = () => {
     <div >
       <header className="flex flex-wrap items-center justify-between gap-3 p-3 ">
         <div>
-          <h1 className="text-2xl font-bold text-white">Sessions</h1>
-          <p className="mt-0.5 text-sm text-white/50">
+          <h1 className="text-2xl font-bold text-pbx-ui-ink">Sessions</h1>
+          <p className="mt-0.5 text-sm text-pbx-ui-ink-muted">
             {filteredSessions.length} of {sessions.length} record{sessions.length === 1 ? '' : 's'}
             {' · '}
             {activeEvents.length > 1 ? (
@@ -1255,13 +1255,13 @@ export const AdminSessionsScreen: React.FC = () => {
           </button>
           <button
             onClick={() => setEventsOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10"
+            className="inline-flex items-center gap-2 rounded-full border border-pbx-ui-line bg-pbx-ui-fill px-4 py-2 text-sm font-medium text-pbx-ui-ink transition hover:bg-pbx-ui-fill"
           >
             Events
           </button>
           <button
             onClick={() => setBackupOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10"
+            className="inline-flex items-center gap-2 rounded-full border border-pbx-ui-line bg-pbx-ui-fill px-4 py-2 text-sm font-medium text-pbx-ui-ink transition hover:bg-pbx-ui-fill"
             title="Save every session of an event to this computer"
           >
             <IconDownload className="h-4 w-4" />
@@ -1276,15 +1276,15 @@ export const AdminSessionsScreen: React.FC = () => {
       {(error || notice) && (
         <div className="sticky top-0 z-30 mb-3 space-y-2">
           {error && (
-            <div className="rounded-lg bg-pbx-ui-panel shadow-lg" role="alert">
-              <div className="rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-3 text-sm text-[#ff8aa8]">
+            <div className="rounded-lg bg-pbx-ui-panel shadow-sm" role="alert">
+              <div className="rounded-lg border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-4 py-3 text-sm text-pbx-ui-danger">
                 {error}
               </div>
             </div>
           )}
           {notice && (
-            <div className="rounded-lg bg-pbx-ui-panel shadow-lg" role="status">
-              <div className="rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">
+            <div className="rounded-lg bg-pbx-ui-panel shadow-sm" role="status">
+              <div className="rounded-lg border border-pbx-ui-ok/40 bg-pbx-ui-ok/10 px-4 py-3 text-sm text-pbx-ui-ok">
                 {notice}
               </div>
             </div>
@@ -1330,20 +1330,20 @@ export const AdminSessionsScreen: React.FC = () => {
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-pbx-ui-raised p-3 mb-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-pbx-ui-line bg-pbx-ui-raised p-3 mb-3">
         <div className="flex min-w-[220px] flex-1 items-center gap-2">
-          <IconSearch className="h-4 w-4 shrink-0 text-white/40" />
+          <IconSearch className="h-4 w-4 shrink-0 text-pbx-ui-ink-muted" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by session id or event…"
-            className="w-full bg-transparent text-sm text-white placeholder:text-white/35 focus:outline-none"
+            className="w-full bg-transparent text-sm text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted focus:outline-none"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="shrink-0 rounded-full px-2 py-0.5 text-xs text-white/40 transition hover:bg-white/10 hover:text-white"
+              className="shrink-0 rounded-full px-2 py-0.5 text-xs text-pbx-ui-ink-muted transition hover:bg-pbx-ui-fill hover:text-pbx-ui-ink"
               aria-label="Clear search"
             >
               &#10005;
@@ -1352,12 +1352,12 @@ export const AdminSessionsScreen: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-xs text-white/50">
+          <label className="flex items-center gap-2 text-xs text-pbx-ui-ink-muted">
             Date
             <select
               value={datePreset}
               onChange={(e) => setDatePreset(e.target.value as DatePreset)}
-              className="rounded-lg border border-white/10 bg-pbx-ui-panel px-2.5 py-1.5 text-sm text-white focus:outline-none"
+              className="rounded-lg border border-pbx-ui-line bg-pbx-ui-panel px-2.5 py-1.5 text-sm text-pbx-ui-ink focus:outline-none"
             >
               <option value="all">All time</option>
               <option value="today">Today</option>
@@ -1373,26 +1373,26 @@ export const AdminSessionsScreen: React.FC = () => {
                 type="date"
                 value={customFrom}
                 onChange={(e) => setCustomFrom(e.target.value)}
-                className="rounded-lg border border-white/10 bg-pbx-ui-panel px-2 py-1.5 text-sm text-white focus:outline-none [color-scheme:dark]"
+                className="rounded-lg border border-pbx-ui-line bg-pbx-ui-panel px-2 py-1.5 text-sm text-pbx-ui-ink focus:outline-none [color-scheme:light]"
                 aria-label="From date"
               />
-              <span className="text-xs text-white/40">to</span>
+              <span className="text-xs text-pbx-ui-ink-muted">to</span>
               <input
                 type="date"
                 value={customTo}
                 onChange={(e) => setCustomTo(e.target.value)}
-                className="rounded-lg border border-white/10 bg-pbx-ui-panel px-2 py-1.5 text-sm text-white focus:outline-none [color-scheme:dark]"
+                className="rounded-lg border border-pbx-ui-line bg-pbx-ui-panel px-2 py-1.5 text-sm text-pbx-ui-ink focus:outline-none [color-scheme:light]"
                 aria-label="To date"
               />
             </div>
           )}
 
-          <label className="flex items-center gap-2 text-xs text-white/50">
+          <label className="flex items-center gap-2 text-xs text-pbx-ui-ink-muted">
             Upload
             <select
               value={uploadFilter}
               onChange={(e) => setUploadFilter(e.target.value as StatusFilter)}
-              className="rounded-lg border border-white/10 bg-pbx-ui-panel px-2.5 py-1.5 text-sm text-white focus:outline-none"
+              className="rounded-lg border border-pbx-ui-line bg-pbx-ui-panel px-2.5 py-1.5 text-sm text-pbx-ui-ink focus:outline-none"
             >
               <option value="all">All</option>
               <option value="uploading">Uploading</option>
@@ -1401,12 +1401,12 @@ export const AdminSessionsScreen: React.FC = () => {
             </select>
           </label>
 
-          <label className="flex items-center gap-2 text-xs text-white/50">
+          <label className="flex items-center gap-2 text-xs text-pbx-ui-ink-muted">
             Print
             <select
               value={printFilter}
               onChange={(e) => setPrintFilter(e.target.value as StatusFilter)}
-              className="rounded-lg border border-white/10 bg-pbx-ui-panel px-2.5 py-1.5 text-sm text-white focus:outline-none"
+              className="rounded-lg border border-pbx-ui-line bg-pbx-ui-panel px-2.5 py-1.5 text-sm text-pbx-ui-ink focus:outline-none"
             >
               <option value="all">All</option>
               <option value="printing">Printing</option>
@@ -1425,17 +1425,17 @@ export const AdminSessionsScreen: React.FC = () => {
           ))}
         </div>
       ) : sessions.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-pbx-ui-raised px-8 py-16 text-center">
-          <p className="text-lg font-semibold text-white">No sessions yet</p>
-          <p className="mt-1 text-sm text-white/45">Finished booth rounds will appear here once a session is saved.</p>
+        <div className="rounded-2xl border border-pbx-ui-line bg-pbx-ui-raised px-8 py-16 text-center">
+          <p className="text-lg font-semibold text-pbx-ui-ink">No sessions yet</p>
+          <p className="mt-1 text-sm text-pbx-ui-ink-muted">Finished booth rounds will appear here once a session is saved.</p>
         </div>
       ) : filteredSessions.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-pbx-ui-raised px-8 py-12 text-center">
-          <p className="text-sm text-white/45">No sessions match the current filters.</p>
+        <div className="rounded-2xl border border-pbx-ui-line bg-pbx-ui-raised px-8 py-12 text-center">
+          <p className="text-sm text-pbx-ui-ink-muted">No sessions match the current filters.</p>
         </div>
       ) : (
         <>
-          <div className="mb-3 flex items-center gap-2 px-1 text-xs text-white/50">
+          <div className="mb-3 flex items-center gap-2 px-1 text-xs text-pbx-ui-ink-muted">
             <input
               type="checkbox"
               checked={allVisibleSelected}
@@ -1444,7 +1444,7 @@ export const AdminSessionsScreen: React.FC = () => {
               id="sessions-select-all"
             />
             <label htmlFor="sessions-select-all">Select all {filteredSessions.length} session{filteredSessions.length === 1 ? '' : 's'}</label>
-            <span className="hidden text-white/35 md:inline">· Shift + click for a range, Ctrl + click to pick one by one</span>
+            <span className="hidden text-pbx-ui-ink-muted md:inline">· Shift + click for a range, Ctrl + click to pick one by one</span>
             <div className="ml-auto">
               <ViewToggle view={view} onChange={changeView} />
             </div>
@@ -1467,9 +1467,9 @@ export const AdminSessionsScreen: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-white/10 bg-pbx-ui-raised">
+            <div className="overflow-x-auto rounded-xl border border-pbx-ui-line bg-pbx-ui-raised">
               <table className="w-full min-w-[720px] text-left">
-                <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-white/45">
+                <thead className="border-b border-pbx-ui-line text-xs uppercase tracking-wider text-pbx-ui-ink-muted">
                   <tr>
                     <th className="w-10 px-3 py-2.5" />
                     <th className="w-16 py-2.5">Result</th>
@@ -1513,20 +1513,20 @@ export const AdminSessionsScreen: React.FC = () => {
           <div
             role="toolbar"
             aria-label="Selected sessions"
-            className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-2 rounded-3xl border border-white/15 bg-pbx-ui-panel p-2 shadow-[0_12px_40px_rgba(0,0,0,0.6)]"
+            className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-2 rounded-3xl border border-pbx-ui-line bg-pbx-ui-panel p-2 shadow-[0_12px_40px_rgba(38,50,61,0.16)]"
           >
             <button
               onClick={clearSelection}
               title="Clear selection"
               aria-label="Clear selection"
-              className="grid h-9 w-9 place-items-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white"
+              className="grid h-9 w-9 place-items-center rounded-full text-pbx-ui-ink-soft transition hover:bg-pbx-ui-fill hover:text-pbx-ui-ink"
             >
               &#10005;
             </button>
-            <span className="pr-2 text-sm font-semibold text-white" aria-live="polite">
+            <span className="pr-2 text-sm font-semibold text-pbx-ui-ink" aria-live="polite">
               {selected.size} selected
               {hiddenSelected > 0 && (
-                <span className="font-normal text-amber-300"> ({hiddenSelected} hidden by filters)</span>
+                <span className="font-normal text-pbx-ui-warn"> ({hiddenSelected} hidden by filters)</span>
               )}
             </span>
             <select
@@ -1536,7 +1536,7 @@ export const AdminSessionsScreen: React.FC = () => {
                 const value = e.target.value;
                 if (value) void handleMove(value === 'none' ? null : value);
               }}
-              className="max-w-[12rem] rounded-full border border-white/10 bg-pbx-ui-raised px-3 py-2 text-sm text-white focus:outline-none disabled:opacity-50"
+              className="max-w-[12rem] rounded-full border border-pbx-ui-line bg-pbx-ui-raised px-3 py-2 text-sm text-pbx-ui-ink focus:outline-none disabled:opacity-50"
               aria-label="Move selected sessions to event"
             >
               <option value="">{moveBusy ? 'Moving…' : 'Move to…'}</option>
@@ -1550,7 +1550,7 @@ export const AdminSessionsScreen: React.FC = () => {
             <button
               onClick={() => void handleDownloadFramed()}
               disabled={downloadProgress !== null}
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full border border-pbx-ui-line bg-pbx-ui-fill px-4 py-2 text-sm font-medium text-pbx-ui-ink transition hover:bg-pbx-ui-fill disabled:opacity-60"
               title="Download the framed photo of each selected session (ZIP for more than one)"
             >
               <IconDownload className="h-4 w-4" />
@@ -1558,7 +1558,7 @@ export const AdminSessionsScreen: React.FC = () => {
             </button>
             <button
               onClick={() => setDeleteOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-2 text-sm font-semibold text-[#ff8aa8] transition hover:bg-[#ff5e87]/20"
+              className="inline-flex items-center gap-2 rounded-full border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-4 py-2 text-sm font-semibold text-pbx-ui-danger transition hover:bg-pbx-ui-danger/20"
             >
               <IconTrash className="h-4 w-4" />
               Delete
@@ -1623,7 +1623,7 @@ export const AdminSessionsScreen: React.FC = () => {
           onMouseDown={() => setResultsToken(null)}
         >
           <header
-            className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-pbx-ui-panel/80 px-5 py-4 backdrop-blur"
+            className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-pbx-ui-line bg-pbx-ui-panel/80 px-5 py-4 backdrop-blur"
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div className="flex min-w-0 items-center gap-4">
@@ -1636,14 +1636,14 @@ export const AdminSessionsScreen: React.FC = () => {
                   <img src={resultsQr} alt="Gallery QR" className="h-14 w-14" />
                 </button>
               ) : (
-                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-lg border border-white/10 text-white/30">
+                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-lg border border-pbx-ui-line text-pbx-ui-ink-muted">
                   <IconQr className="h-7 w-7" />
                 </div>
               )}
               <div className="min-w-0">
-                <h3 className="text-lg font-bold text-white">Session results</h3>
-                <p className="truncate font-mono text-xs text-white/70">{resultsSession.token}</p>
-                <p className="text-xs text-white/40">
+                <h3 className="text-lg font-bold text-pbx-ui-ink">Session results</h3>
+                <p className="truncate font-mono text-xs text-pbx-ui-ink-soft">{resultsSession.token}</p>
+                <p className="text-xs text-pbx-ui-ink-muted">
                   {formatTimestamp(resultsSession.created_at)}
                   {resultsSession.event_id && eventsById.get(resultsSession.event_id) && (
                     <> · {eventsById.get(resultsSession.event_id)!.name}</>
@@ -1670,7 +1670,7 @@ export const AdminSessionsScreen: React.FC = () => {
               )}
               <button
                 onClick={() => setResultsToken(null)}
-                className="grid h-9 w-9 place-items-center rounded-full bg-pbx-ui-brand text-pbx-ui-brand-fg shadow-[0_4px_12px_rgba(0,0,0,0.45)] transition-transform hover:scale-110 active:scale-95"
+                className="grid h-9 w-9 place-items-center rounded-full bg-pbx-ui-brand text-pbx-ui-brand-fg shadow-[0_4px_12px_rgba(38,50,61,0.16)] transition-transform hover:scale-110 active:scale-95"
                 aria-label="Close"
               >
                 &#10005;
@@ -1686,7 +1686,7 @@ export const AdminSessionsScreen: React.FC = () => {
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
                 <div className="space-y-8 lg:col-span-1">
                   <div>
-                    <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-white/60">
+                    <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-pbx-ui-ink-soft">
                       <IconImage className="h-4 w-4 text-pbx-ui-brand" />
                       Framed photo
                     </h4>
@@ -1700,7 +1700,7 @@ export const AdminSessionsScreen: React.FC = () => {
                   </div>
 
                   <div>
-                    <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-white/60">
+                    <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-pbx-ui-ink-soft">
                       <IconGif className="h-4 w-4 text-pbx-ui-secondary" />
                       Framed live photo
                     </h4>
@@ -1713,7 +1713,7 @@ export const AdminSessionsScreen: React.FC = () => {
                   </div>
 
                   <div>
-                    <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-white/60">
+                    <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-pbx-ui-ink-soft">
                       <IconGif className="h-4 w-4 text-pbx-ui-brand" />
                       Animated GIF
                     </h4>
@@ -1727,12 +1727,12 @@ export const AdminSessionsScreen: React.FC = () => {
                 </div>
 
                 <div className="lg:col-span-2">
-                  <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-white/60">
+                  <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-pbx-ui-ink-soft">
                     <IconImage className="h-4 w-4 text-pbx-ui-hi" />
                     Photos ({photoFiles.length})
                   </h4>
                   {photoFiles.length === 0 ? (
-                    <p className="rounded-xl border border-white/10 bg-pbx-ui-raised px-4 py-8 text-center text-sm text-white/40">
+                    <p className="rounded-xl border border-pbx-ui-line bg-pbx-ui-raised px-4 py-8 text-center text-sm text-pbx-ui-ink-muted">
                       No individual photos recorded.
                     </p>
                   ) : (
@@ -1759,7 +1759,7 @@ export const AdminSessionsScreen: React.FC = () => {
               )}
 
               {resultsSession.files.length === 0 && (
-                <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-300">
+                <p className="rounded-lg border border-pbx-ui-warn/30 bg-pbx-ui-warn/10 px-4 py-3 text-sm text-pbx-ui-warn">
                   This session has no uploaded files on record — try Re-upload.
                 </p>
               )}

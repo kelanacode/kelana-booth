@@ -52,7 +52,7 @@ export const OutputSetupPanel: React.FC = () => {
           return (
             <label
               key={option.key}
-              className={`flex cursor-pointer items-center gap-4 rounded-[12px] border-[3px] p-4 transition-colors ${
+              className={`flex cursor-pointer items-center gap-4 rounded-[12px] border p-4 transition-colors ${
                 enabled ? 'border-pbx-accent bg-pbx-paper' : 'border-pbx-line bg-white'
               }`}
             >
@@ -64,7 +64,7 @@ export const OutputSetupPanel: React.FC = () => {
               />
               <div className="text-2xl">{option.icon}</div>
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-black uppercase tracking-[0.12em] text-pbx-ink">
+                <div className="text-sm font-semibold text-pbx-ink">
                   {option.title}
                 </div>
                 <p className="mt-0.5 text-xs font-semibold leading-relaxed text-pbx-ink/75">
@@ -72,7 +72,7 @@ export const OutputSetupPanel: React.FC = () => {
                 </p>
               </div>
               <span
-                className={`rounded-full px-3 py-1 text-[0.6rem] font-black uppercase tracking-[0.14em] ${
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${
                   enabled ? 'bg-pbx-accent text-pbx-accent-fg' : 'bg-pbx-tint text-pbx-secondary-strong'
                 }`}
               >

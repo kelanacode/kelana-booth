@@ -136,8 +136,8 @@ export const AdminFramesScreen: React.FC = () => {
     <div >
       <header className="flex flex-wrap items-center justify-between gap-3 p-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">Frames</h1>
-          <p className="mt-0.5 text-sm text-white/50">
+          <h1 className="text-2xl font-bold text-pbx-ui-ink">Frames</h1>
+          <p className="mt-0.5 text-sm text-pbx-ui-ink-muted">
             {filteredTemplates.length} of {templates.length} frames · {shownCount} shown to guests
           </p>
           {defaultTemplate && (
@@ -153,18 +153,18 @@ export const AdminFramesScreen: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center gap-2 ">
           <div className="relative max-w-[220px]">
-            <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+            <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pbx-ui-ink-muted" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by frame name…"
-              className="w-full rounded-full border border-white/10 bg-pbx-ui-raised py-2 pl-9 pr-3 text-sm text-white placeholder:text-white/35 focus:border-pbx-ui-brand/60 focus:outline-none"
+              className="w-full rounded-full border border-pbx-ui-line bg-pbx-ui-raised py-2 pl-9 pr-3 text-sm text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted focus:border-pbx-ui-brand/60 focus:outline-none"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-1.5 text-xs text-white/40 transition hover:text-white"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-1.5 text-xs text-pbx-ui-ink-muted transition hover:text-pbx-ui-ink"
                 aria-label="Clear search"
               >
                 &#10005;
@@ -184,7 +184,7 @@ export const AdminFramesScreen: React.FC = () => {
       </header>
 
       {error && (
-        <div className="rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-3 text-sm text-[#ff8aa8]">
+        <div className="rounded-lg border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-4 py-3 text-sm text-pbx-ui-danger">
           {error}
         </div>
       )}
@@ -196,9 +196,9 @@ export const AdminFramesScreen: React.FC = () => {
           ))}
         </div>
       ) : templates.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-pbx-ui-raised px-8 py-16 text-center">
-          <p className="text-lg font-semibold text-white">No frames yet</p>
-          <p className="mt-1 text-sm text-white/45">Create your first frame to get started.</p>
+        <div className="rounded-2xl border border-pbx-ui-line bg-pbx-ui-raised px-8 py-16 text-center">
+          <p className="text-lg font-semibold text-pbx-ui-ink">No frames yet</p>
+          <p className="mt-1 text-sm text-pbx-ui-ink-muted">Create your first frame to get started.</p>
           <button
             onClick={() => goEdit(null, true)}
             className="mt-4 inline-flex items-center gap-2 rounded-full bg-pbx-ui-hi px-5 py-2 text-sm font-bold text-pbx-ui-hi-fg transition hover:bg-pbx-ui-hi-strong"
@@ -210,8 +210,8 @@ export const AdminFramesScreen: React.FC = () => {
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {filteredTemplates.length === 0 ? (
-            <div className="col-span-full rounded-2xl border border-white/10 bg-pbx-ui-raised px-8 py-12 text-center">
-              <p className="text-sm text-white/45">No frames match "{searchQuery}".</p>
+            <div className="col-span-full rounded-2xl border border-pbx-ui-line bg-pbx-ui-raised px-8 py-12 text-center">
+              <p className="text-sm text-pbx-ui-ink-muted">No frames match "{searchQuery}".</p>
             </div>
           ) : (
             filteredTemplates.map((template) => {
@@ -219,7 +219,7 @@ export const AdminFramesScreen: React.FC = () => {
             return (
               <div
                 key={template.id}
-                className={`group relative overflow-hidden rounded-xl border bg-pbx-ui-raised shadow-lg transition hover:border-pbx-ui-brand/40 ${
+                className={`group relative overflow-hidden rounded-xl border bg-pbx-ui-raised shadow-sm transition hover:border-pbx-ui-brand/40 ${
                   template.enabled ? 'border-white/10' : 'border-white/5'
                 }`}
               >
@@ -258,7 +258,7 @@ export const AdminFramesScreen: React.FC = () => {
                     <button
                       onClick={() => setDeleting(template)}
                       title="Delete"
-                      className="grid h-10 w-10 place-items-center rounded-full bg-[#ff5e87] text-white transition hover:bg-[#ff7fa3]"
+                      className="grid h-10 w-10 place-items-center rounded-full bg-pbx-ui-danger text-white transition hover:bg-pbx-ui-danger"
                     >
                       <IconTrash />
                     </button>
@@ -278,10 +278,10 @@ export const AdminFramesScreen: React.FC = () => {
                 <div className="space-y-2 px-4 py-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className={`truncate text-sm font-semibold ${template.enabled ? 'text-white' : 'text-white/55'}`}>{template.name}</p>
-                    <span className="shrink-0 text-xs text-white/40">{slotCount} slots</span>
+                    <span className="shrink-0 text-xs text-pbx-ui-ink-muted">{slotCount} slots</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-white/70">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-pbx-ui-ink-soft">
                       <input
                         type="checkbox"
                         checked={template.enabled}
@@ -329,7 +329,7 @@ export const AdminFramesScreen: React.FC = () => {
                   frame={viewing}
                   photos={placeholderPhotos(viewing.photoSlots ?? 3)}
                   photoSlotCount={viewing.photoSlots ?? 3}
-                  className="rounded-[14px] border-[3px] border-pbx-ui-accent shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
+                  className="rounded-[14px] border-[3px] border-pbx-ui-accent shadow-[0_12px_40px_rgba(38,50,61,0.16)]"
                   style={{
                     width: `min(${ratio * 80}vh, 92vw)`,
                     aspectRatio: `${resolved.width} / ${resolved.height}`,
@@ -339,7 +339,7 @@ export const AdminFramesScreen: React.FC = () => {
 
               <button
                 onClick={() => setViewing(null)}
-                className="absolute right-6 top-6 flex h-8 w-8 items-center justify-center rounded-full bg-pbx-ui-brand text-pbx-ui-brand-fg shadow-[0_4px_12px_rgba(0,0,0,0.45)] transition-transform hover:scale-110 active:scale-95 sm:h-9 sm:w-9"
+                className="absolute right-6 top-6 flex h-8 w-8 items-center justify-center rounded-full bg-pbx-ui-brand text-pbx-ui-brand-fg shadow-[0_4px_12px_rgba(38,50,61,0.16)] transition-transform hover:scale-110 active:scale-95 sm:h-9 sm:w-9"
                 aria-label="Close"
               >
                 &#10005;
@@ -347,10 +347,10 @@ export const AdminFramesScreen: React.FC = () => {
 
               <div className="absolute inset-x-0 bottom-0 flex items-center gap-4 px-6 pb-8 pt-16">
                 <div className="mr-auto min-w-0">
-                  <p className="truncate text-[0.82rem] font-black uppercase tracking-[0.08em] text-white sm:text-[0.9rem]">
+                  <p className="truncate text-[0.82rem] font-black uppercase tracking-[0.08em] text-pbx-ui-ink sm:text-[0.9rem]">
                     {viewing.name}
                   </p>
-                  <p className="mt-0.5 truncate text-xs text-white/55">
+                  <p className="mt-0.5 truncate text-xs text-pbx-ui-ink-muted">
                     {viewing.photoSlots ?? 3} slots &middot; {viewing.id}
                   </p>
                   {viewing.previewUrl && (
@@ -368,7 +368,7 @@ export const AdminFramesScreen: React.FC = () => {
                 <button
                   onClick={() => void printBlank(viewing)}
                   disabled={printingId !== null}
-                  className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white/15 px-6 py-3 text-[0.78rem] font-black uppercase tracking-[0.1em] text-white backdrop-blur transition hover:bg-white/25 disabled:opacity-50 sm:text-[0.85rem]"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full bg-pbx-ui-fill-strong px-6 py-3 text-[0.78rem] font-black uppercase tracking-[0.1em] text-pbx-ui-ink backdrop-blur transition hover:bg-pbx-ui-fill-strong disabled:opacity-50 sm:text-[0.85rem]"
                 >
                   <IconPrinter className="h-4 w-4" />
                   {printingId === viewing.id ? 'Sending…' : 'Print slots'}

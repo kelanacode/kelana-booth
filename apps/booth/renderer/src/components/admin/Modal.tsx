@@ -24,15 +24,15 @@ export const Modal: React.FC<ModalProps> = ({ open, title, onClose, children, wi
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onMouseDown={onClose}>
       <div
-        className="max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-white/10 bg-pbx-ui-panel shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
+        className="max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-pbx-ui-line bg-pbx-ui-panel shadow-[0_24px_60px_rgba(38,50,61,0.16)]"
         style={{ maxWidth: width ?? '640px' }}
         onMouseDown={(e) => e.stopPropagation()}
       >
         {title && (
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5">
-            <h3 className="font-semibold text-white">{title}</h3>
+          <div className="flex items-center justify-between gap-3 border-b border-pbx-ui-line px-5 py-3.5">
+            <h3 className="font-semibold text-pbx-ui-ink">{title}</h3>
             <button
-              className="rounded-lg p-1.5 text-white/60 transition hover:bg-white/10 hover:text-white"
+              className="rounded-lg p-1.5 text-pbx-ui-ink-soft transition hover:bg-pbx-ui-fill hover:text-pbx-ui-ink"
               onClick={onClose}
               aria-label="Close"
             >
@@ -70,10 +70,10 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   onCancel,
 }) => (
   <Modal open={open} title={title} onClose={onCancel} width="440px">
-    <p className="text-sm leading-relaxed text-white/70">{message}</p>
+    <p className="text-sm leading-relaxed text-pbx-ui-ink-soft">{message}</p>
     <div className="mt-6 flex justify-end gap-3">
       <button
-        className="rounded-full bg-white/10 px-5 py-2 text-sm font-medium text-white/80 transition hover:bg-white/20"
+        className="rounded-full bg-pbx-ui-fill px-5 py-2 text-sm font-medium text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong"
         onClick={onCancel}
         disabled={busy}
       >

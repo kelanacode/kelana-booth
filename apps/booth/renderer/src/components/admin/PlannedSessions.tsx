@@ -11,23 +11,23 @@ import { useBoothConfig } from '../../store/boothConfigStore';
 import { IconPlus, IconTrash } from './AdminIcons';
 
 const Counter: React.FC<{ value: number; onChange: (next: number) => void; label: string }> = ({ value, onChange, label }) => (
-  <div className="inline-flex items-center overflow-hidden rounded-full border border-white/15 bg-white/5">
+  <div className="inline-flex items-center overflow-hidden rounded-full border border-pbx-ui-line bg-pbx-ui-fill">
     <button
       type="button"
       onClick={() => onChange(value - 1)}
       disabled={value <= 1}
       aria-label={`Fewer prints for ${label}`}
-      className="h-8 w-8 text-base font-bold text-white/80 transition hover:bg-white/10 disabled:opacity-30"
+      className="h-8 w-8 text-base font-bold text-pbx-ui-ink transition hover:bg-pbx-ui-fill disabled:opacity-30"
     >
       −
     </button>
-    <span className="w-8 text-center text-sm font-black tabular-nums text-white">{value}</span>
+    <span className="w-8 text-center text-sm font-black tabular-nums text-pbx-ui-ink">{value}</span>
     <button
       type="button"
       onClick={() => onChange(value + 1)}
       disabled={value >= MAX_COPIES}
       aria-label={`More prints for ${label}`}
-      className="h-8 w-8 text-base font-bold text-white/80 transition hover:bg-white/10 disabled:opacity-30"
+      className="h-8 w-8 text-base font-bold text-pbx-ui-ink transition hover:bg-pbx-ui-fill disabled:opacity-30"
     >
       +
     </button>
@@ -59,11 +59,11 @@ export const PlannedSessions: React.FC = () => {
   };
 
   return (
-    <section className="mx-3 mb-4 rounded-2xl border border-white/10 bg-pbx-ui-raised p-4">
+    <section className="mx-3 mb-4 rounded-2xl border border-pbx-ui-line bg-pbx-ui-raised p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold uppercase tracking-wider text-white">Upcoming sessions</h2>
-          <p className="mt-0.5 text-xs text-white/50">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-pbx-ui-ink">Upcoming sessions</h2>
+          <p className="mt-0.5 text-xs text-pbx-ui-ink-muted">
             Set prints before a guest starts. Default without an entry: {defaultCopies} (Setup → Printer).
             {head ? ` Now serving #${head.number}.` : ''}
           </p>
@@ -84,8 +84,8 @@ export const PlannedSessions: React.FC = () => {
       </div>
 
       {adding && (
-        <div className="mt-3 flex flex-wrap items-end gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
-          <label className="flex flex-col gap-1 text-xs text-white/60">
+        <div className="mt-3 flex flex-wrap items-end gap-3 rounded-xl border border-pbx-ui-line bg-pbx-ui-fill p-3">
+          <label className="flex flex-col gap-1 text-xs text-pbx-ui-ink-soft">
             Queue number
             <input
               type="number"
@@ -93,10 +93,10 @@ export const PlannedSessions: React.FC = () => {
               value={number}
               onChange={(event) => setNumber(event.target.value)}
               placeholder="walk-in"
-              className="h-9 w-28 rounded-lg border border-white/15 bg-pbx-ui-raised px-3 text-sm text-white placeholder:text-white/35 focus:outline-none"
+              className="h-9 w-28 rounded-lg border border-pbx-ui-line bg-pbx-ui-raised px-3 text-sm text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted focus:outline-none"
             />
           </label>
-          <div className="flex flex-col gap-1 text-xs text-white/60">
+          <div className="flex flex-col gap-1 text-xs text-pbx-ui-ink-soft">
             Prints
             <Counter value={copies} onChange={setCopies} label="new session" />
           </div>
@@ -109,12 +109,12 @@ export const PlannedSessions: React.FC = () => {
           </button>
           <button
             onClick={() => setAdding(false)}
-            className="h-9 rounded-full border border-white/15 px-4 text-sm text-white/75 hover:bg-white/10"
+            className="h-9 rounded-full border border-pbx-ui-line px-4 text-sm text-pbx-ui-ink-soft hover:bg-pbx-ui-fill"
           >
             Cancel
           </button>
           {(invalid || duplicate) && (
-            <p className="w-full text-xs text-[#ff8aa8]">
+            <p className="w-full text-xs text-pbx-ui-danger">
               {invalid ? 'Use a whole queue number, or leave it empty for a walk-in.' : `#${parsedNumber} is already added.`}
             </p>
           )}
@@ -122,10 +122,10 @@ export const PlannedSessions: React.FC = () => {
       )}
 
       {planned.length > 0 && (
-        <ul className="mt-3 divide-y divide-white/5">
+        <ul className="mt-3 divide-y divide-pbx-ui-line">
           {planned.map((entry) => (
             <li key={entry.id} className="flex items-center justify-between gap-3 py-2">
-              <span className="text-sm font-semibold text-white">
+              <span className="text-sm font-semibold text-pbx-ui-ink">
                 {entry.queueNumber !== null ? `Queue #${entry.queueNumber}` : 'Walk-in'}
                 {head && entry.queueNumber === head.number && (
                   <span className="ml-2 rounded-full bg-pbx-ui-hi/20 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-pbx-ui-hi">
@@ -142,7 +142,7 @@ export const PlannedSessions: React.FC = () => {
                 <button
                   onClick={() => removePlannedSession(entry.id)}
                   aria-label="Remove"
-                  className="grid h-8 w-8 place-items-center rounded-full text-[#ff8aa8] transition hover:bg-[#ff5e87]/15"
+                  className="grid h-8 w-8 place-items-center rounded-full text-pbx-ui-danger transition hover:bg-pbx-ui-danger/15"
                 >
                   <IconTrash className="h-4 w-4" />
                 </button>

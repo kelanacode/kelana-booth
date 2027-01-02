@@ -120,15 +120,15 @@ export const AccessSetupPanel: React.FC = () => {
               type="button"
               onClick={() => void globalEditor.save({ accessMode: option.mode })}
               disabled={!globalEditor.canEdit || globalEditor.busy || selected}
-              className={`rounded-[14px] border-[4px] p-4 text-left transition-all ${
+              className={`rounded-[14px] border p-4 text-left transition-all ${
                 selected ? 'border-pbx-accent bg-pbx-paper' : 'border-pbx-secondary bg-pbx-paper hover:border-pbx-accent'
               }`}
             >
               <div className="mb-2 text-2xl">{option.icon}</div>
-              <div className="text-sm font-black uppercase tracking-[0.12em] text-pbx-ink">{option.title}</div>
+              <div className="text-sm font-semibold text-pbx-ink">{option.title}</div>
               <p className="mt-1 text-xs font-semibold leading-relaxed text-pbx-ink/80">{option.description}</p>
               <div
-                className={`mt-3 inline-block rounded-full px-3 py-1 text-[0.6rem] font-black uppercase tracking-[0.14em] ${
+                className={`mt-3 inline-block rounded-full px-3 py-1 text-xs font-semibold ${
                   selected ? 'bg-pbx-accent text-pbx-accent-fg' : 'bg-pbx-tint text-pbx-secondary-strong'
                 }`}
               >
@@ -140,13 +140,13 @@ export const AccessSetupPanel: React.FC = () => {
       </div>
 
       {draft.mode === 'voucher' && (
-        <div className="grid grid-cols-1 gap-4 rounded-[12px] border-[3px] border-pbx-line bg-pbx-paper p-4 md:grid-cols-[minmax(0,1fr)_240px]">
+        <div className="grid grid-cols-1 gap-4 rounded-[12px] border border-pbx-line bg-pbx-paper p-4 md:grid-cols-[minmax(0,1fr)_240px]">
           <div className="space-y-3">
-            <div className="text-sm font-black uppercase tracking-[0.18em] text-pbx-ink">Scan webcam</div>
+            <div className="text-sm font-semibold text-pbx-ink">Scan webcam</div>
             <select
               value={draft.scannerDeviceId ?? ''}
               onChange={(event) => setDraft((d) => ({ ...d, scannerDeviceId: event.target.value || null }))}
-              className="w-full rounded-[10px] border-[3px] border-pbx-secondary bg-white px-3 py-2 text-sm font-bold text-pbx-ink"
+              className="w-full rounded-[10px] border border-pbx-secondary bg-white px-3 py-2 text-sm font-bold text-pbx-ink"
             >
               <option value="">Automatic (Canon if connected, else first camera)</option>
               {cameras.map((camera, i) => (
@@ -160,7 +160,7 @@ export const AccessSetupPanel: React.FC = () => {
               like a keyboard also works on the booth&apos;s scan screen.
             </p>
             <div
-              className={`rounded-[10px] border-[3px] px-3 py-2 text-xs font-black uppercase tracking-[0.12em] ${
+              className={`rounded-[10px] border px-3 py-2 text-xs font-semibold ${
                 detectedCode
                   ? 'border-[#2e9e4f] bg-[#e7f6ec] text-[#1f7a3b]'
                   : detected
@@ -180,14 +180,14 @@ export const AccessSetupPanel: React.FC = () => {
               Create and print vouchers in the admin dashboard → <b>Voucher</b>.
             </p>
           </div>
-          <div className="aspect-square overflow-hidden rounded-[12px] border-[3px] border-pbx-ink bg-pbx-ink">
+          <div className="aspect-square overflow-hidden rounded-[12px] border border-pbx-ink bg-pbx-ink">
             <video ref={videoRef} muted playsInline className="h-full w-full object-cover" style={{ transform: 'scaleX(-1)' }} />
           </div>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-end gap-3 rounded-[12px] border-[3px] border-pbx-brand bg-pbx-brand-tint px-4 py-3">
-        <div className="mr-auto flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-pbx-ink">
+      <div className="flex flex-wrap items-center justify-end gap-3 rounded-[12px] border border-pbx-brand bg-pbx-brand-tint px-4 py-3">
+        <div className="mr-auto flex items-center gap-2 text-xs font-semibold text-pbx-ink">
           {dirty ? (
             <>
               <span className="h-2.5 w-2.5 rounded-full bg-pbx-brand shadow-[0_0_6px_rgb(var(--pbx-brand-rgb)/0.8)]" />
@@ -205,7 +205,7 @@ export const AccessSetupPanel: React.FC = () => {
           type="button"
           onClick={() => setDraft(access)}
           disabled={!dirty}
-          className={`rounded-[10px] border-[3px] px-5 py-2.5 text-[0.7rem] font-black uppercase tracking-[0.16em] transition-all ${
+          className={`rounded-[10px] border px-5 py-2.5 text-xs font-semibold transition-all ${
             dirty
               ? 'border-pbx-secondary bg-white text-pbx-ink hover:-translate-y-0.5 active:translate-y-0'
               : 'cursor-not-allowed border-pbx-line bg-white/60 text-pbx-ink-muted'
@@ -217,9 +217,9 @@ export const AccessSetupPanel: React.FC = () => {
           type="button"
           onClick={save}
           disabled={!dirty}
-          className={`rounded-[10px] px-5 py-2.5 text-[0.7rem] font-black uppercase tracking-[0.16em] text-white transition-all ${
+          className={`rounded-[10px] px-5 py-2.5 text-xs font-semibold text-white transition-all ${
             dirty
-              ? 'bg-pbx-brand shadow-[0_4px_0_rgba(122,43,140,0.45)] hover:-translate-y-0.5 active:translate-y-0'
+              ? 'bg-pbx-brand hover:-translate-y-0.5 active:translate-y-0'
               : 'cursor-not-allowed bg-pbx-ink-muted opacity-70'
           }`}
         >

@@ -5,6 +5,9 @@
 const PBX_TOKENS = [
   'ui-bg', 'ui-panel', 'ui-raised', 'ui-raised-2', 'ui-hi', 'ui-hi-strong', 'ui-hi-fg',
   'ui-brand', 'ui-brand-fg', 'ui-secondary', 'ui-accent',
+  // Admin only, defined in renderer/src/styles/kelana-admin.css.
+  'ui-ink', 'ui-ink-soft', 'ui-ink-muted', 'ui-line', 'ui-line-strong', 'ui-fill', 'ui-fill-strong',
+  'ui-danger', 'ui-warn', 'ui-ok',
   'paper', 'tint', 'line', 'ink', 'ink-muted',
   'brand', 'brand-fg', 'brand-soft', 'brand-tint', 'brand-strong',
   'secondary', 'secondary-fg', 'secondary-strong',

@@ -3,8 +3,8 @@ import { SessionPrintStatus, SessionUploadStatus } from '../../lib/sessions';
 import { IconCheck, IconPrinter, IconRefresh, IconUpload } from './AdminIcons';
 
 const LIME = 'border-pbx-ui-hi/30 bg-pbx-ui-hi/10 text-pbx-ui-hi';
-const ROSE = 'border-[#ff5e87]/30 bg-[#ff5e87]/10 text-[#ff8aa8]';
-const AMBER = 'border-amber-400/30 bg-amber-400/10 text-amber-300';
+const ROSE = 'border-pbx-ui-danger/30 bg-pbx-ui-danger/10 text-pbx-ui-danger';
+const AMBER = 'border-pbx-ui-warn/30 bg-pbx-ui-warn/10 text-pbx-ui-warn';
 const VIOLET = 'border-pbx-ui-secondary/40 bg-pbx-ui-secondary/10 text-pbx-line';
 
 /** Guest's answer to "may Kelana post these photos on social media" (nothing when not asked). */
@@ -49,8 +49,8 @@ export const UploadBadge: React.FC<{ status: SessionUploadStatus }> = ({ status 
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${AMBER}`}>
       <span className="relative flex h-2 w-2">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60" />
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300" />
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pbx-ui-warn opacity-60" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-pbx-ui-warn" />
       </span>
       Uploading
     </span>
@@ -101,7 +101,7 @@ export const PrintBadge: React.FC<{ status: SessionPrintStatus }> = ({ status })
 export const RefreshIcon: React.FC<{ onClick: () => void; spinning?: boolean }> = ({ onClick, spinning }) => (
   <button
     onClick={onClick}
-    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
+    className="inline-flex items-center gap-2 rounded-full border border-pbx-ui-line bg-pbx-ui-fill px-4 py-2 text-sm font-medium text-pbx-ui-ink transition hover:bg-pbx-ui-fill hover:text-pbx-ui-ink"
   >
     <span className={spinning ? 'animate-spin' : ''}>
       <IconRefresh className="h-4 w-4" />

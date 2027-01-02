@@ -149,7 +149,7 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
                   background: `linear-gradient(140deg, ${theme.deep}, ${withAlpha(theme.deep, 0.75)})`,
                 }}
               >
-                <span className="text-sm font-bold uppercase tracking-[0.18em] text-white/70">
+                <span className="text-sm font-bold uppercase tracking-[0.18em] text-pbx-ui-ink-soft">
                   {copy.captureStarting}
                 </span>
               </div>
@@ -304,7 +304,7 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
 
       {/* Device + enlarge */}
       <div className="flex items-center justify-between gap-2">
-        <div className="inline-flex rounded-full border border-white/10 bg-white/5 p-0.5" role="group" aria-label="Preview device">
+        <div className="inline-flex rounded-full border border-pbx-ui-line bg-pbx-ui-fill p-0.5" role="group" aria-label="Preview device">
           {(['booth', 'phone'] as const).map((d) => (
             <button
               key={d}
@@ -322,7 +322,7 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
         <button
           type="button"
           onClick={() => setEnlarged(true)}
-          className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/80 hover:bg-white/20"
+          className="rounded-full bg-pbx-ui-fill px-3 py-1 text-xs font-semibold text-pbx-ui-ink hover:bg-pbx-ui-fill-strong"
         >
           ⤢ Enlarge
         </button>
@@ -331,7 +331,7 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
       <BoothPreviewStage
         key={device}
         className="w-full"
-        frameClassName={`rounded-lg border border-white/15 ${device === 'phone' ? 'rounded-[22px]' : ''}`}
+        frameClassName={`rounded-lg border border-pbx-ui-line ${device === 'phone' ? 'rounded-[22px]' : ''}`}
         // The configured booth background (color or image) paints the stage, so
         // screens without their own background show it instead of bare black.
         frameStyle={appearanceBackgroundStyle(appearance)}
@@ -349,13 +349,13 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
           aria-modal="true"
           onClick={() => setEnlarged(false)}
         >
-          <div className="flex items-center justify-between gap-2 text-sm text-white" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center justify-between gap-2 text-sm text-pbx-ui-ink" onClick={(e) => e.stopPropagation()}>
             <span className="truncate font-semibold">
               {current.label} · {safeIndex + 1}/{slides.length}
             </span>
             <div className="flex shrink-0 items-center gap-2">
-              <button type="button" onClick={() => go(safeIndex - 1)} className="rounded-md bg-white/15 px-3 py-1.5" aria-label="Previous screen">‹</button>
-              <button type="button" onClick={() => go(safeIndex + 1)} className="rounded-md bg-white/15 px-3 py-1.5" aria-label="Next screen">›</button>
+              <button type="button" onClick={() => go(safeIndex - 1)} className="rounded-md bg-pbx-ui-fill-strong px-3 py-1.5" aria-label="Previous screen">‹</button>
+              <button type="button" onClick={() => go(safeIndex + 1)} className="rounded-md bg-pbx-ui-fill-strong px-3 py-1.5" aria-label="Next screen">›</button>
               <button type="button" onClick={() => setEnlarged(false)} className="rounded-md bg-white px-3 py-1.5 font-semibold text-slate-900">Close</button>
             </div>
           </div>
@@ -391,12 +391,12 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
           ))}
         </div>
 
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 text-xs text-white/60 lg:flex-none">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 text-xs text-pbx-ui-ink-soft lg:flex-none">
           <select
             value={safeIndex}
             onChange={(e) => setIndex(Number(e.target.value))}
             aria-label="Preview screen"
-            className="min-w-0 flex-1 truncate rounded-md border border-white/15 bg-pbx-ui-panel px-2 py-1.5 text-xs font-semibold text-white focus:outline-none lg:flex-none"
+            className="min-w-0 flex-1 truncate rounded-md border border-pbx-ui-line bg-pbx-ui-panel px-2 py-1.5 text-xs font-semibold text-pbx-ui-ink focus:outline-none lg:flex-none"
           >
             {slides.map((slide, i) => (
               <option key={slide.key} value={i}>
@@ -407,7 +407,7 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
           <button
             type="button"
             onClick={() => go(safeIndex - 1)}
-            className="shrink-0 rounded-md bg-white/10 px-3 py-1.5 text-white/80 hover:bg-white/20"
+            className="shrink-0 rounded-md bg-pbx-ui-fill px-3 py-1.5 text-pbx-ui-ink hover:bg-pbx-ui-fill-strong"
             aria-label="Previous screen"
           >
             ‹
@@ -415,7 +415,7 @@ export const BoothAppearancePreview: React.FC<BoothAppearancePreviewProps> = ({
           <button
             type="button"
             onClick={() => go(safeIndex + 1)}
-            className="shrink-0 rounded-md bg-white/10 px-3 py-1.5 text-white/80 hover:bg-white/20"
+            className="shrink-0 rounded-md bg-pbx-ui-fill px-3 py-1.5 text-pbx-ui-ink hover:bg-pbx-ui-fill-strong"
             aria-label="Next screen"
           >
             ›

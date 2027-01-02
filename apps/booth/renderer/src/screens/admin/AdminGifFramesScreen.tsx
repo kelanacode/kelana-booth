@@ -96,8 +96,8 @@ export const AdminGifFramesScreen: React.FC = () => {
     <div>
       <header className="flex flex-wrap items-center justify-between gap-3 p-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">GIF Frames</h1>
-          <p className="mt-0.5 text-sm text-white/50">
+          <h1 className="text-2xl font-bold text-pbx-ui-ink">GIF Frames</h1>
+          <p className="mt-0.5 text-sm text-pbx-ui-ink-muted">
             {frames.length} frame{frames.length === 1 ? '' : 's'} · {activeCount} shown to guests on the effects screen
           </p>
           {defaultFrame && (
@@ -121,31 +121,31 @@ export const AdminGifFramesScreen: React.FC = () => {
         </button>
       </header>
 
-      <div className="mx-3 mb-4 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/65">
-        Add a <b className="text-white">PNG with a transparent window</b>, or any image with the photo area painted{' '}
-        <b className="text-white">green</b> (it is removed automatically, like frames). The GIF takes the image&apos;s shape
+      <div className="mx-3 mb-4 rounded-xl border border-pbx-ui-line bg-pbx-ui-fill px-4 py-3 text-sm text-pbx-ui-ink-soft">
+        Add a <b className="text-pbx-ui-ink">PNG with a transparent window</b>, or any image with the photo area painted{' '}
+        <b className="text-pbx-ui-ink">green</b> (it is removed automatically, like frames). The GIF takes the image&apos;s shape
         and the guest&apos;s photos fill the window. Turn a frame off to hide it from guests without deleting it.
       </div>
 
       {error && (
-        <div className="mx-3 mb-3 rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-3 text-sm text-[#ff8aa8]">
+        <div className="mx-3 mb-3 rounded-lg border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-4 py-3 text-sm text-pbx-ui-danger">
           {error}
         </div>
       )}
 
       {loading ? (
-        <p className="px-3 py-10 text-center text-white/45">Loading GIF frames…</p>
+        <p className="px-3 py-10 text-center text-pbx-ui-ink-muted">Loading GIF frames…</p>
       ) : frames.length === 0 ? (
-        <div className="mx-3 rounded-2xl border border-white/10 bg-pbx-ui-raised px-8 py-14 text-center">
-          <p className="text-lg font-semibold text-white">No GIF frames yet</p>
-          <p className="mt-1 text-sm text-white/45">Add a GIF frame to offer it on the booth.</p>
+        <div className="mx-3 rounded-2xl border border-pbx-ui-line bg-pbx-ui-raised px-8 py-14 text-center">
+          <p className="text-lg font-semibold text-pbx-ui-ink">No GIF frames yet</p>
+          <p className="mt-1 text-sm text-pbx-ui-ink-muted">Add a GIF frame to offer it on the booth.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 px-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {frames.map((frame, index) => (
             <div
               key={frame.id}
-              className={`relative overflow-hidden rounded-xl border bg-pbx-ui-raised shadow-lg transition ${
+              className={`relative overflow-hidden rounded-xl border bg-pbx-ui-raised shadow-sm transition ${
                 frame.is_active ? 'border-white/10' : 'border-white/5 opacity-60'
               }`}
             >
@@ -165,11 +165,11 @@ export const AdminGifFramesScreen: React.FC = () => {
                     const name = event.target.value.trim();
                     if (name && name !== frame.name) void run(() => updateGifFrame(frame.id, { name }), 'Renamed');
                   }}
-                  className="w-full rounded-lg border border-white/10 bg-pbx-ui-panel px-2.5 py-1.5 text-sm font-semibold text-white focus:border-pbx-ui-brand/60 focus:outline-none"
+                  className="w-full rounded-lg border border-pbx-ui-line bg-pbx-ui-panel px-2.5 py-1.5 text-sm font-semibold text-pbx-ui-ink focus:border-pbx-ui-brand/60 focus:outline-none"
                   aria-label="GIF frame name"
                 />
                 <div className="flex items-center gap-1.5">
-                  <label className="mr-auto inline-flex cursor-pointer items-center gap-2 text-xs text-white/70">
+                  <label className="mr-auto inline-flex cursor-pointer items-center gap-2 text-xs text-pbx-ui-ink-soft">
                     <input
                       type="checkbox"
                       checked={frame.is_active}
@@ -196,7 +196,7 @@ export const AdminGifFramesScreen: React.FC = () => {
                     disabled={busy}
                     title="Edit"
                     aria-label={`Edit ${frame.name}`}
-                    className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-30"
+                    className="grid h-8 w-8 place-items-center rounded-full bg-pbx-ui-fill text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong disabled:opacity-30"
                   >
                     <IconPencil className="h-4 w-4" />
                   </button>
@@ -204,7 +204,7 @@ export const AdminGifFramesScreen: React.FC = () => {
                     onClick={() => move(index, -1)}
                     disabled={busy || index === 0}
                     title="Move earlier"
-                    className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-30"
+                    className="grid h-8 w-8 place-items-center rounded-full bg-pbx-ui-fill text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong disabled:opacity-30"
                   >
                     ←
                   </button>
@@ -212,7 +212,7 @@ export const AdminGifFramesScreen: React.FC = () => {
                     onClick={() => move(index, 1)}
                     disabled={busy || index === frames.length - 1}
                     title="Move later"
-                    className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-30"
+                    className="grid h-8 w-8 place-items-center rounded-full bg-pbx-ui-fill text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong disabled:opacity-30"
                   >
                     →
                   </button>
@@ -220,7 +220,7 @@ export const AdminGifFramesScreen: React.FC = () => {
                     onClick={() => setToDelete(frame)}
                     disabled={busy}
                     title="Delete"
-                    className="grid h-8 w-8 place-items-center rounded-full bg-[#ff5e87]/15 text-[#ff8aa8] transition hover:bg-[#ff5e87]/25 disabled:opacity-30"
+                    className="grid h-8 w-8 place-items-center rounded-full bg-pbx-ui-danger/15 text-pbx-ui-danger transition hover:bg-pbx-ui-danger/25 disabled:opacity-30"
                   >
                     <IconTrash className="h-4 w-4" />
                   </button>

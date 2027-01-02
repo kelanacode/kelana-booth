@@ -55,7 +55,7 @@ const Segmented = <T extends string>({
   note?: React.ReactNode;
 }) => (
   <div>
-    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/45">{title}</p>
+    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-pbx-ui-ink-muted">{title}</p>
     <div className="grid grid-cols-2 gap-2">
       {choices.map((choice) => {
         const active = choice.value === value;
@@ -75,12 +75,12 @@ const Segmented = <T extends string>({
               {active ? '● ' : ''}
               {choice.label}
             </span>
-            <span className="mt-0.5 block text-xs text-white/50">{choice.hint}</span>
+            <span className="mt-0.5 block text-xs text-pbx-ui-ink-muted">{choice.hint}</span>
           </button>
         );
       })}
     </div>
-    {note && <p className="mt-1.5 text-xs text-white/50">{note}</p>}
+    {note && <p className="mt-1.5 text-xs text-pbx-ui-ink-muted">{note}</p>}
   </div>
 );
 
@@ -89,7 +89,7 @@ const defaultNote = (defaultId: string | null | undefined, auto: boolean, where:
   defaultId ? (
     `Default is starred in ${where}.`
   ) : (
-    <span className={auto ? 'text-[#f7cd73]' : undefined}>
+    <span className={auto ? 'text-pbx-ui-warn' : undefined}>
       No default starred in {where} yet{auto ? ': guests keep picking until you star one.' : '.'}
     </span>
   );
@@ -119,13 +119,13 @@ export const BoothSettingsCard: React.FC<{ onSaved?: (message: string) => void }
   };
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-pbx-ui-raised p-5">
+    <section className="rounded-2xl border border-pbx-ui-line bg-pbx-ui-raised p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-semibold text-white">Booth settings</h2>
-          <p className="text-xs text-white/50">Applies to every booth right away</p>
+          <h2 className="font-semibold text-pbx-ui-ink">Booth settings</h2>
+          <p className="text-xs text-pbx-ui-ink-muted">Applies to every booth right away</p>
         </div>
-        {status === 'offline' && <span className="text-xs text-[#f7cd73]">Could not reach the database</span>}
+        {status === 'offline' && <span className="text-xs text-pbx-ui-warn">Could not reach the database</span>}
       </div>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Segmented
@@ -185,7 +185,7 @@ export const BoothSettingsCard: React.FC<{ onSaved?: (message: string) => void }
           }
         />
       </div>
-      {error && <p className="mt-3 text-sm text-[#ff8aa8]">{error}</p>}
+      {error && <p className="mt-3 text-sm text-pbx-ui-danger">{error}</p>}
     </section>
   );
 };

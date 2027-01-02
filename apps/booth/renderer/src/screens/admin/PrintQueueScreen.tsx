@@ -21,11 +21,11 @@ import {
 
 const STATE_STYLES: Record<IElectronAPIPrintJobState, string> = {
   pending: 'border-pbx-ui-secondary/40 bg-pbx-ui-secondary/10 text-pbx-line',
-  submitted: 'border-amber-400/30 bg-amber-400/10 text-amber-300',
-  processing: 'border-sky-400/30 bg-sky-400/10 text-sky-300',
+  submitted: 'border-pbx-ui-warn/30 bg-pbx-ui-warn/10 text-pbx-ui-warn',
+  processing: 'border-pbx-ui-hi/30 bg-pbx-ui-hi/10 text-pbx-ui-hi',
   completed: 'border-pbx-ui-hi/30 bg-pbx-ui-hi/10 text-pbx-ui-hi',
-  failed: 'border-[#ff5e87]/30 bg-[#ff5e87]/10 text-[#ff8aa8]',
-  canceled: 'border-white/10 bg-white/5 text-white/60',
+  failed: 'border-pbx-ui-danger/30 bg-pbx-ui-danger/10 text-pbx-ui-danger',
+  canceled: 'border-pbx-ui-line bg-pbx-ui-fill text-pbx-ui-ink-soft',
 };
 
 const STATE_LABELS: Record<IElectronAPIPrintJobState, string> = {
@@ -90,11 +90,11 @@ const JobThumb: React.FC<{ token?: string; fileName: string }> = ({ token, fileN
   }, [token, fileName]);
 
   return (
-    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-black/30">
+    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-pbx-ui-line bg-pbx-ui-fill">
       {url ? (
         <img src={url} alt="" className="h-full w-full object-cover" />
       ) : (
-        <div className="grid h-full w-full place-items-center text-white/30">
+        <div className="grid h-full w-full place-items-center text-pbx-ui-ink-muted">
           <IconPrinter className="h-4 w-4" />
         </div>
       )}
@@ -309,33 +309,33 @@ export const PrintQueueScreen: React.FC = () => {
   const renderStatusBanner = () => {
     if (queueUnavailable) {
       return (
-        <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
+        <div className="rounded-xl border border-pbx-ui-warn/30 bg-pbx-ui-warn/10 px-4 py-3 text-sm text-pbx-ui-warn">
           The print queue bridge is only available in the packaged Electron app on the booth device.
         </div>
       );
     }
     if (!printer.queueName) {
       return (
-        <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/60">
+        <div className="rounded-xl border border-pbx-ui-line bg-pbx-ui-fill px-4 py-3 text-sm text-pbx-ui-ink-soft">
           No printer queue configured. Set one in Admin → Setup → Printer.
         </div>
       );
     }
     if (attention.length > 0) {
       return (
-        <div className="rounded-xl border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-3 text-sm text-[#ff8aa8]">
+        <div className="rounded-xl border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-4 py-3 text-sm text-pbx-ui-danger">
           <span className="font-semibold">Printer needs attention:</span> {attention.join(', ')}. Check the
           paper/ribbon before retrying.
         </div>
       );
     }
     return (
-      <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/70">
-        <span className="font-semibold text-white">{printer.queueName}</span>
-        <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-xs uppercase tracking-wide text-white/70">
+      <div className="flex items-center gap-3 rounded-xl border border-pbx-ui-line bg-pbx-ui-fill px-4 py-3 text-sm text-pbx-ui-ink-soft">
+        <span className="font-semibold text-pbx-ui-ink">{printer.queueName}</span>
+        <span className="rounded-full border border-pbx-ui-line px-2.5 py-0.5 text-xs uppercase tracking-wide text-pbx-ui-ink-soft">
           {status?.state ?? 'unknown'}
         </span>
-        {activeJob ? <span className="text-xs text-white/50">Printing a job…</span> : null}
+        {activeJob ? <span className="text-xs text-pbx-ui-ink-muted">Printing a job…</span> : null}
       </div>
     );
   };
@@ -344,8 +344,8 @@ export const PrintQueueScreen: React.FC = () => {
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">Print Queue</h1>
-          <p className="mt-0.5 text-sm text-white/50">
+          <h1 className="text-2xl font-bold text-pbx-ui-ink">Print Queue</h1>
+          <p className="mt-0.5 text-sm text-pbx-ui-ink-muted">
             Release prints in batches — one sheet at a time. Retries jump to the front of the queue.
           </p>
         </div>
@@ -354,7 +354,7 @@ export const PrintQueueScreen: React.FC = () => {
             void loadSessions(true);
             void loadQueue();
           }}
-          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
+          className="inline-flex items-center gap-2 rounded-full border border-pbx-ui-line bg-pbx-ui-fill px-4 py-2 text-sm font-medium text-pbx-ui-ink transition hover:bg-pbx-ui-fill hover:text-pbx-ui-ink"
         >
           <IconRefresh className="h-4 w-4" />
           Refresh
@@ -364,7 +364,7 @@ export const PrintQueueScreen: React.FC = () => {
       {renderStatusBanner()}
 
       {error && (
-        <div className="flex items-start justify-between gap-3 rounded-xl border border-[#ff5e87]/30 bg-[#ff5e87]/10 px-4 py-3 text-sm text-[#ff8aa8]">
+        <div className="flex items-start justify-between gap-3 rounded-xl border border-pbx-ui-danger/30 bg-pbx-ui-danger/10 px-4 py-3 text-sm text-pbx-ui-danger">
           <span>{error}</span>
           <button onClick={() => setError(null)} aria-label="Dismiss">
             <IconX className="h-4 w-4" />
@@ -374,7 +374,7 @@ export const PrintQueueScreen: React.FC = () => {
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-white/60">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-pbx-ui-ink-soft">
             Queue ({jobs.length})
           </h2>
           <div className="flex items-center gap-2">
@@ -389,13 +389,13 @@ export const PrintQueueScreen: React.FC = () => {
             <button
               onClick={() => void startBatch(pendingJobs.map((job) => job.id))}
               disabled={busy === 'batch' || pendingJobs.length === 0}
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/80 transition hover:bg-white/10 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full border border-pbx-ui-line bg-pbx-ui-fill px-4 py-2 text-sm font-medium text-pbx-ui-ink transition hover:bg-pbx-ui-fill disabled:opacity-50"
             >
               Print all queued
             </button>
             <button
               onClick={() => setAddOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
+              className="inline-flex items-center gap-2 rounded-full border border-pbx-ui-line bg-pbx-ui-fill px-4 py-2 text-sm font-medium text-pbx-ui-ink transition hover:bg-pbx-ui-fill hover:text-pbx-ui-ink"
             >
               Add session (reprint)
             </button>
@@ -405,17 +405,17 @@ export const PrintQueueScreen: React.FC = () => {
         {loading && jobs.length === 0 ? (
           <SkeletonTable rows={4} />
         ) : jobs.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-pbx-ui-raised px-8 py-12 text-center">
-            <p className="text-lg font-semibold text-white">The queue is empty</p>
-            <p className="mt-1 text-sm text-white/45">
+          <div className="rounded-2xl border border-pbx-ui-line bg-pbx-ui-raised px-8 py-12 text-center">
+            <p className="text-lg font-semibold text-pbx-ui-ink">The queue is empty</p>
+            <p className="mt-1 text-sm text-pbx-ui-ink-muted">
               Sessions are enqueued automatically once their frame is ready. Select queued jobs to print.
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-white/10 bg-pbx-ui-raised">
+          <div className="overflow-x-auto rounded-2xl border border-pbx-ui-line bg-pbx-ui-raised">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
-                <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-white/45">
+                <tr className="border-b border-pbx-ui-line text-xs uppercase tracking-wider text-pbx-ui-ink-muted">
                   <th className="w-10 px-4 py-3" />
                   <th className="px-4 py-3">Photo</th>
                   <th className="px-4 py-3">Session</th>
@@ -425,12 +425,12 @@ export const PrintQueueScreen: React.FC = () => {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-pbx-ui-line">
                 {jobs.map((job: IElectronAPIPrintJob) => {
                   const session = job.token ? sessionsByToken.get(job.token) : undefined;
                   const selectable = job.state === 'pending';
                   return (
-                    <tr key={job.id} className="transition hover:bg-white/5">
+                    <tr key={job.id} className="transition hover:bg-pbx-ui-fill">
                       <td className="px-4 py-3">
                         {selectable && (
                           <input
@@ -446,10 +446,10 @@ export const PrintQueueScreen: React.FC = () => {
                         <JobThumb token={job.token} fileName={job.fileName} />
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-mono text-[0.8rem] text-white/85">
+                        <div className="font-mono text-[0.8rem] text-pbx-ui-ink">
                           {job.token ? shortToken(job.token) : '—'}
                         </div>
-                        <div className="mt-0.5 text-xs text-white/40">
+                        <div className="mt-0.5 text-xs text-pbx-ui-ink-muted">
                           {session ? formatTimestamp(session.created_at) : 'unknown session'}
                         </div>
                       </td>
@@ -458,34 +458,34 @@ export const PrintQueueScreen: React.FC = () => {
                       </td>
                       <td className="px-4 py-3">
                         {job.state === 'submitted' || job.state === 'processing' || job.state === 'completed' ? (
-                          <span className="font-bold text-white/80">{job.copies ?? 1}×</span>
+                          <span className="font-bold text-pbx-ui-ink">{job.copies ?? 1}×</span>
                         ) : (
-                          <div className="inline-flex items-center overflow-hidden rounded-full border border-white/15 bg-white/5">
+                          <div className="inline-flex items-center overflow-hidden rounded-full border border-pbx-ui-line bg-pbx-ui-fill">
                             <button
                               onClick={() => void setJobCopies(job.id, (job.copies ?? 1) - 1)}
                               disabled={(job.copies ?? 1) <= 1}
                               aria-label="Fewer prints"
-                              className="h-8 w-8 text-base font-bold text-white/80 transition hover:bg-white/10 disabled:opacity-30"
+                              className="h-8 w-8 text-base font-bold text-pbx-ui-ink transition hover:bg-pbx-ui-fill disabled:opacity-30"
                             >
                               −
                             </button>
-                            <span className="w-8 text-center text-sm font-black tabular-nums text-white">
+                            <span className="w-8 text-center text-sm font-black tabular-nums text-pbx-ui-ink">
                               {job.copies ?? 1}
                             </span>
                             <button
                               onClick={() => void setJobCopies(job.id, (job.copies ?? 1) + 1)}
                               disabled={(job.copies ?? 1) >= 10}
                               aria-label="More prints"
-                              className="h-8 w-8 text-base font-bold text-white/80 transition hover:bg-white/10 disabled:opacity-30"
+                              className="h-8 w-8 text-base font-bold text-pbx-ui-ink transition hover:bg-pbx-ui-fill disabled:opacity-30"
                             >
                               +
                             </button>
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-white/50">
+                      <td className="px-4 py-3 text-xs text-pbx-ui-ink-muted">
                         {job.error ? (
-                          <span className="text-[#ff8aa8]">{job.error}</span>
+                          <span className="text-pbx-ui-danger">{job.error}</span>
                         ) : job.cupsJobId ? (
                           <span className="font-mono">{job.cupsJobId}</span>
                         ) : job.attempts > 0 ? (
@@ -509,7 +509,7 @@ export const PrintQueueScreen: React.FC = () => {
                             <button
                               onClick={() => void cancelJob(job.id)}
                               disabled={busy === `cancel:${job.id}`}
-                              className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-white/70 transition hover:bg-white/10 disabled:opacity-50"
+                              className="rounded-full border border-pbx-ui-line bg-pbx-ui-fill px-3 py-1 text-xs font-medium text-pbx-ui-ink-soft transition hover:bg-pbx-ui-fill disabled:opacity-50"
                             >
                               Cancel
                             </button>
@@ -519,7 +519,7 @@ export const PrintQueueScreen: React.FC = () => {
                               onClick={() => void removeJob(job.id)}
                               disabled={busy === `remove:${job.id}`}
                               title="Remove from queue"
-                              className="rounded-full border border-white/10 bg-white/5 p-1.5 text-white/50 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
+                              className="rounded-full border border-pbx-ui-line bg-pbx-ui-fill p-1.5 text-pbx-ui-ink-muted transition hover:bg-pbx-ui-fill hover:text-pbx-ui-ink disabled:opacity-50"
                             >
                               <IconTrash className="h-3.5 w-3.5" />
                             </button>
@@ -540,20 +540,20 @@ export const PrintQueueScreen: React.FC = () => {
           value={addQuery}
           onChange={(event) => setAddQuery(event.target.value)}
           placeholder="Search by session token…"
-          className="w-full rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white placeholder:text-white/35 focus:border-pbx-ui-brand/60 focus:outline-none"
+          className="w-full rounded-full border border-pbx-ui-line bg-pbx-ui-fill px-4 py-2 text-sm text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted focus:border-pbx-ui-brand/60 focus:outline-none"
         />
         <div className="mt-4 max-h-[50vh] space-y-1 overflow-y-auto">
           {addCandidates.length === 0 ? (
-            <p className="px-2 py-6 text-center text-sm text-white/40">No matching sessions.</p>
+            <p className="px-2 py-6 text-center text-sm text-pbx-ui-ink-muted">No matching sessions.</p>
           ) : (
             addCandidates.map((session) => (
               <div
                 key={session.token}
-                className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-white/5"
+                className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-pbx-ui-fill"
               >
                 <div className="min-w-0">
-                  <div className="truncate font-mono text-xs text-white/85">{session.token}</div>
-                  <div className="text-[11px] text-white/40">
+                  <div className="truncate font-mono text-xs text-pbx-ui-ink">{session.token}</div>
+                  <div className="text-[11px] text-pbx-ui-ink-muted">
                     {formatTimestamp(session.created_at)} · print: {session.print_status}
                   </div>
                 </div>

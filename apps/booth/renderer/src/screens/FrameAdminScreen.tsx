@@ -1690,7 +1690,7 @@ const nudgeRef = useRef(false);
     >
       {dragActive ? (
         <div className="pointer-events-none fixed inset-0 z-[200] flex items-center justify-center bg-pbx-ink/70">
-          <div className="flex items-center gap-3 rounded-[16px] border-[3px] border-dashed border-pbx-brand bg-pbx-ink/90 px-6 py-4 text-xl font-black uppercase tracking-[0.12em] text-pbx-paper shadow-[0_20px_60px_rgba(0,0,0,0.4)]">
+          <div className="flex items-center gap-3 rounded-[16px] border border-dashed border-pbx-brand bg-pbx-ink/90 px-6 py-4 text-xl font-semibold text-pbx-paper shadow-[0_20px_60px_rgba(0,0,0,0.4)]">
             <svg viewBox="0 0 24 24" fill="none" className="h-7 w-7" aria-hidden="true">
               <path
                 d="M5 12h14M12 5v14"
@@ -1706,12 +1706,12 @@ const nudgeRef = useRef(false);
       {status ? (
         <div className="pointer-events-none fixed inset-x-0 top-2 z-[120] flex justify-center px-4">
           <div
-            className={`flex items-center gap-2 rounded-full border-2 border-pbx-brand bg-pbx-ink px-4 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-pbx-paper shadow-[0_10px_30px_rgba(0,0,0,0.35)] ${
+            className={`flex items-center gap-2 rounded-full border border-pbx-brand bg-pbx-ink px-4 py-1.5 text-xs font-semibold text-pbx-paper shadow-[0_10px_30px_rgba(0,0,0,0.35)] ${
               snackbarLeaving ? 'pb-snackbar-out' : 'pb-snackbar-in'
             }`}
           >
             {loading ? (
-              <span className="h-4 w-4 animate-spin rounded-full border-[3px] border-t-transparent" />
+              <span className="h-4 w-4 animate-spin rounded-full border border-t-transparent" />
             ) : null}
             {status}
           </div>
@@ -1723,7 +1723,7 @@ const nudgeRef = useRef(false);
           type="button"
           onClick={handleBack}
           title="Back"
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border-2 border-pbx-brand bg-pbx-brand text-pbx-brand-fg transition-all hover:bg-pbx-brand-strong active:scale-95"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-pbx-brand bg-pbx-brand text-pbx-brand-fg transition-all hover:bg-pbx-brand-strong active:scale-95"
         >
           <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
             <path
@@ -1736,7 +1736,7 @@ const nudgeRef = useRef(false);
           </svg>
         </button>
 
-          <h1 className="text-base font-black uppercase tracking-[-0.04em] text-pbx-ink">
+          <h1 className="text-base font-semibold text-pbx-ink">
           {isNewFrame ? 'Add Frame' : 'Edit Frame'}
         </h1>
 </div>
@@ -1746,7 +1746,7 @@ const nudgeRef = useRef(false);
             type="button"
             onClick={handleResetDraft}
             title="Reset draft"
-            className="rounded-md border-2 border-pbx-brand-soft bg-pbx-brand-tint px-2.5 py-1 text-[0.65rem] font-black uppercase tracking-[0.1em] text-pbx-brand-strong transition-all hover:bg-white active:scale-95"
+            className="rounded-md border border-pbx-brand-soft bg-pbx-brand-tint px-2.5 py-1 text-xs font-semibold text-pbx-brand-strong transition-all hover:bg-white active:scale-95"
           >
             Reset Draft
           </button>
@@ -1754,7 +1754,7 @@ const nudgeRef = useRef(false);
             type="button"
             onClick={handleSave}
             title="Save frame"
-            className="rounded-md border-2 border-pbx-secondary bg-pbx-tertiary px-2.5 py-1 text-[0.65rem] font-black uppercase tracking-[0.1em] text-pbx-tertiary-fg transition-all hover:bg-pbx-tertiary-soft active:scale-95"
+            className="rounded-md border border-pbx-secondary bg-pbx-tertiary px-2.5 py-1 text-xs font-semibold text-pbx-tertiary-fg transition-all hover:bg-pbx-tertiary-soft active:scale-95"
           >
             Save Frame
           </button>
@@ -1819,10 +1819,10 @@ const nudgeRef = useRef(false);
           }
           sidebar={
             <div className="grid gap-4">
-              <div className="grid grid-cols-1 gap-3 rounded-[12px] border-[3px] border-pbx-line bg-pbx-tint p-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 rounded-[12px] border border-pbx-line bg-pbx-tint p-4 sm:grid-cols-2">
                 <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
-                  <h2 className="text-sm font-black uppercase tracking-[0.18em] text-pbx-ink">Frame</h2>
-                  <span className="rounded-[8px] border-2 border-pbx-accent bg-pbx-accent-tint px-2 py-0.5 font-mono text-xs font-black text-pbx-accent-strong">
+                  <h2 className="text-sm font-semibold text-pbx-ink">Frame</h2>
+                  <span className="rounded-[8px] border border-pbx-accent bg-pbx-accent-tint px-2 py-0.5 font-mono text-xs font-semibold text-pbx-accent-strong">
                     {frameId}
                   </span>
                 </div>
@@ -1874,14 +1874,14 @@ const nudgeRef = useRef(false);
 
                 <div className="sm:col-span-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-black uppercase tracking-[0.14em] text-pbx-ink">
+                    <span className="text-xs font-semibold text-pbx-ink">
                       Canvas Size
                     </span>
                     <button
                       type="button"
                       onClick={rotateTemplate}
                       title="Rotate between landscape and portrait"
-                      className="rounded-[10px] border-[3px] border-pbx-secondary bg-white px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-pbx-secondary-strong transition hover:bg-pbx-tint"
+                      className="rounded-[10px] border border-pbx-secondary bg-white px-3 py-2 text-xs font-semibold text-pbx-secondary-strong transition hover:bg-pbx-tint"
                     >
                       {draftTemplate.width < draftTemplate.height ? '↻ Landscape' : '↺ Portrait'}
                     </button>

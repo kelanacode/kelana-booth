@@ -26,7 +26,7 @@ interface EventsManagerProps {
 const EMPTY_DRAFT: BoothEventInput = { name: '', starts_on: '', ends_on: '', notes: '' };
 
 const inputClass =
-  'w-full rounded-lg border border-white/10 bg-pbx-ui-raised px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-pbx-ui-brand/60 focus:outline-none [color-scheme:dark]';
+  'w-full rounded-lg border border-pbx-ui-line bg-pbx-ui-raised px-3 py-2 text-sm text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted focus:border-pbx-ui-brand/60 focus:outline-none [color-scheme:light]';
 
 export const formatEventDates = (event: Pick<BoothEvent, 'starts_on' | 'ends_on'>): string => {
   const fmt = (value: string) =>
@@ -103,7 +103,7 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
   };
 
   const form = (
-    <div className="space-y-3 rounded-xl border border-pbx-ui-brand/30 bg-white/5 p-4">
+    <div className="space-y-3 rounded-xl border border-pbx-ui-brand/30 bg-pbx-ui-fill p-4">
       <input
         className={inputClass}
         placeholder="Event name (e.g. Wedding Rina & Dimas)"
@@ -112,7 +112,7 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
         onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
       />
       <div className="grid grid-cols-2 gap-3">
-        <label className="text-xs text-white/50">
+        <label className="text-xs text-pbx-ui-ink-muted">
           Start
           <input
             type="date"
@@ -121,7 +121,7 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
             onChange={(e) => setDraft((d) => ({ ...d, starts_on: e.target.value }))}
           />
         </label>
-        <label className="text-xs text-white/50">
+        <label className="text-xs text-pbx-ui-ink-muted">
           End
           <input
             type="date"
@@ -139,7 +139,7 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
       />
       <div className="flex justify-end gap-2">
         <button
-          className="rounded-full bg-white/10 px-4 py-1.5 text-sm text-white/80 transition hover:bg-white/20"
+          className="rounded-full bg-pbx-ui-fill px-4 py-1.5 text-sm text-pbx-ui-ink transition hover:bg-pbx-ui-fill-strong"
           onClick={() => setEditingId(null)}
           disabled={busy}
         >
@@ -159,14 +159,14 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
   return (
     <>
       <Modal open={open} title="Events" onClose={onClose} width="600px">
-        <p className="mb-4 text-sm text-white/55">
+        <p className="mb-4 text-sm text-pbx-ui-ink-muted">
           Several events can be <span className="font-semibold text-pbx-ui-hi">active</span> at once. Pick each
           booth&apos;s event in Booth Setup → Event; with one active event, booths use it automatically.
           Deleting an event keeps its sessions as unassigned.
         </p>
 
         {error && (
-          <div className="mb-3 rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-3 py-2 text-sm text-[#ff8aa8]">
+          <div className="mb-3 rounded-lg border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-3 py-2 text-sm text-pbx-ui-danger">
             {error}
           </div>
         )}
@@ -176,7 +176,7 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
             form
           ) : (
             <button
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 py-3 text-sm font-medium text-white/70 transition hover:border-pbx-ui-hi/60 hover:text-pbx-ui-hi"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-pbx-ui-line-strong py-3 text-sm font-medium text-pbx-ui-ink-soft transition hover:border-pbx-ui-hi/60 hover:text-pbx-ui-hi"
               onClick={() => startEdit(null)}
               disabled={busy}
             >
@@ -197,14 +197,14 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="truncate font-semibold text-white">{event.name}</p>
+                    <p className="truncate font-semibold text-pbx-ui-ink">{event.name}</p>
                     {event.is_active && (
                       <span className="shrink-0 rounded-full bg-pbx-ui-hi px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider text-pbx-ui-hi-fg">
                         Active
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 truncate text-xs text-white/45">
+                  <p className="mt-0.5 truncate text-xs text-pbx-ui-ink-muted">
                     {formatEventDates(event)} · {counts.get(event.id) ?? 0} session
                     {(counts.get(event.id) ?? 0) === 1 ? '' : 's'}
                     {event.notes ? ` · ${event.notes}` : ''}
@@ -223,14 +223,14 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
                   {event.queue_enabled ? 'Queue on' : 'Queue off'}
                 </button>
                 <button
-                  className="shrink-0 rounded-full border border-white/10 px-3 py-1 text-xs font-medium text-white/75 transition hover:bg-white/10 disabled:opacity-50"
+                  className="shrink-0 rounded-full border border-pbx-ui-line px-3 py-1 text-xs font-medium text-pbx-ui-ink-soft transition hover:bg-pbx-ui-fill disabled:opacity-50"
                   onClick={() => void run(() => setEventActive(event.id, !event.is_active))}
                   disabled={busy}
                 >
                   {event.is_active ? 'Deactivate' : 'Set active'}
                 </button>
                 <button
-                  className="shrink-0 rounded-lg p-1.5 text-white/55 transition hover:bg-white/10 hover:text-white"
+                  className="shrink-0 rounded-lg p-1.5 text-pbx-ui-ink-muted transition hover:bg-pbx-ui-fill hover:text-pbx-ui-ink"
                   onClick={() => startEdit(event)}
                   disabled={busy}
                   aria-label={`Edit ${event.name}`}
@@ -238,7 +238,7 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
                   <IconPencil className="h-4 w-4" />
                 </button>
                 <button
-                  className="shrink-0 rounded-lg p-1.5 text-white/55 transition hover:bg-[#ff5e87]/15 hover:text-[#ff8aa8]"
+                  className="shrink-0 rounded-lg p-1.5 text-pbx-ui-ink-muted transition hover:bg-pbx-ui-danger/15 hover:text-pbx-ui-danger"
                   onClick={() => setDeleting(event)}
                   disabled={busy}
                   aria-label={`Delete ${event.name}`}
@@ -253,8 +253,8 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
             <div className="mt-4 flex items-center gap-4 rounded-xl border border-pbx-ui-hi/40 bg-pbx-ui-hi/10 p-4">
               {queueQr && <img src={queueQr} alt="Queue QR" className="h-28 w-28 shrink-0 rounded-lg bg-white p-1" />}
               <div className="min-w-0 text-sm">
-                <p className="font-semibold text-white">Guest queue QR</p>
-                <p className="mt-1 text-white/60">
+                <p className="font-semibold text-pbx-ui-ink">Guest queue QR</p>
+                <p className="mt-1 text-pbx-ui-ink-soft">
                   Print this and place it near the booth. Guests scan it to take a number. It serves the
                   active event whose queue is on (one at a time).
                 </p>
@@ -273,7 +273,7 @@ export const EventsManager: React.FC<EventsManagerProps> = ({ open, events, coun
           )}
 
           {events.length === 0 && editingId !== 'new' && (
-            <p className="py-6 text-center text-sm text-white/40">No events yet.</p>
+            <p className="py-6 text-center text-sm text-pbx-ui-ink-muted">No events yet.</p>
           )}
         </div>
       </Modal>

@@ -48,10 +48,10 @@ const Section: React.FC<{ title: string; description?: string; children: React.R
   description,
   children,
 }) => (
-  <section className="rounded-2xl border border-white/10 bg-pbx-ui-raised">
-    <header className="border-b border-white/10 px-5 py-4">
-      <h2 className="font-semibold text-white">{title}</h2>
-      {description && <p className="mt-0.5 text-sm text-white/45">{description}</p>}
+  <section className="rounded-2xl border border-pbx-ui-line bg-pbx-ui-raised">
+    <header className="border-b border-pbx-ui-line px-5 py-4">
+      <h2 className="font-semibold text-pbx-ui-ink">{title}</h2>
+      {description && <p className="mt-0.5 text-sm text-pbx-ui-ink-muted">{description}</p>}
     </header>
     <div className="p-5">{children}</div>
   </section>
@@ -65,23 +65,23 @@ const TextField: React.FC<{
   onChange: (value: string) => void;
 }> = ({ label, hint, multiline, value, onChange }) => (
   <label className="block">
-    <span className="mb-1 block text-xs font-medium text-white/60">{label}</span>
+    <span className="mb-1 block text-xs font-medium text-pbx-ui-ink-soft">{label}</span>
     {multiline ? (
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={2}
-        className="w-full resize-y rounded-lg border border-white/10 bg-pbx-ui-panel px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-pbx-ui-brand/60 focus:outline-none"
+        className="w-full resize-y rounded-lg border border-pbx-ui-line bg-pbx-ui-panel px-3 py-2 text-sm text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted focus:border-pbx-ui-brand/60 focus:outline-none"
       />
     ) : (
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-white/10 bg-pbx-ui-panel px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-pbx-ui-brand/60 focus:outline-none"
+        className="w-full rounded-lg border border-pbx-ui-line bg-pbx-ui-panel px-3 py-2 text-sm text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted focus:border-pbx-ui-brand/60 focus:outline-none"
       />
     )}
-    {hint && <span className="mt-1 block text-[11px] text-white/35">{hint}</span>}
+    {hint && <span className="mt-1 block text-[11px] text-pbx-ui-ink-muted">{hint}</span>}
   </label>
 );
 
@@ -95,21 +95,21 @@ const ColorField: React.FC<{
   const valid = isHexColor(value);
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-medium text-white/60">{label}</span>
+      <span className="mb-1 block text-xs font-medium text-pbx-ui-ink-soft">{label}</span>
       <div className="flex items-center gap-2">
         <input
           type="color"
           aria-label={`${label} color picker`}
           value={valid ? value : '#808080'}
           onChange={(e) => onChange(e.target.value)}
-          className="h-9 w-9 shrink-0 cursor-pointer rounded-lg border border-white/20 bg-transparent p-0"
+          className="h-9 w-9 shrink-0 cursor-pointer rounded-lg border border-pbx-ui-line-strong bg-transparent p-0"
         />
         <input
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           spellCheck={false}
-          className={`w-full rounded-lg border bg-pbx-ui-panel px-3 py-2 font-mono text-xs uppercase text-white focus:outline-none ${
+          className={`w-full rounded-lg border bg-pbx-ui-panel px-3 py-2 font-mono text-xs uppercase text-pbx-ui-ink focus:outline-none ${
             valid ? 'border-white/10 focus:border-pbx-ui-brand/60' : 'border-[#ff5e87]'
           }`}
         />
@@ -230,11 +230,11 @@ export const AdminAppearanceScreen: React.FC = () => {
     <div className="space-y-6 pb-24">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-pbx-ui-ink">
             <IconPalette className="h-6 w-6" />
             Appearance
           </h1>
-          <p className="mt-0.5 text-sm text-white/50">
+          <p className="mt-0.5 text-sm text-pbx-ui-ink-muted">
             Customize what guests see on the booth. The palette also themes this dashboard.
           </p>
         </div>
@@ -243,7 +243,7 @@ export const AdminAppearanceScreen: React.FC = () => {
           {dirty && (
             <button
               onClick={handleDiscard}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white"
+              className="inline-flex items-center gap-2 rounded-full border border-pbx-ui-line px-4 py-2 text-sm font-medium text-pbx-ui-ink-soft transition hover:bg-pbx-ui-fill hover:text-pbx-ui-ink"
             >
               Discard changes
             </button>
@@ -260,9 +260,9 @@ export const AdminAppearanceScreen: React.FC = () => {
       </header>
 
       {loadError && (
-        <div className="rounded-lg border border-[#ffec5a]/40 bg-[#ffec5a]/10 px-4 py-3 text-sm text-[#ffec5a]">
+        <div className="rounded-lg border border-pbx-ui-warn/40 bg-pbx-ui-warn/10 px-4 py-3 text-sm text-pbx-ui-warn">
           <p className="font-semibold">Showing the cached appearance</p>
-          <p className="mt-0.5 text-white/60">
+          <p className="mt-0.5 text-pbx-ui-ink-soft">
             Supabase could not be reached ({loadError}). Saving may overwrite the stored appearance
             with these values.
           </p>
@@ -270,7 +270,7 @@ export const AdminAppearanceScreen: React.FC = () => {
       )}
 
       {!validation.ok && (
-        <div className="rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-3 text-sm text-[#ff8aa8]">
+        <div className="rounded-lg border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-4 py-3 text-sm text-pbx-ui-danger">
           <p className="font-semibold">Fix before saving</p>
           <ul className="mt-1 list-inside list-disc space-y-0.5">
             {validation.errors.map((error) => (
@@ -289,10 +289,10 @@ export const AdminAppearanceScreen: React.FC = () => {
           <div className="space-y-6">
             {BOOTH_COPY_GROUPS.map((group) => (
               <details key={group.id} open={group.id === 'bumper'} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-1 py-1 text-sm font-semibold text-white/85 transition hover:text-white">
+                <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-1 py-1 text-sm font-semibold text-pbx-ui-ink transition hover:text-pbx-ui-ink">
                   {group.label}
-                  <span className="text-xs text-white/35 group-open:hidden">Show</span>
-                  <span className="hidden text-xs text-white/35 group-open:inline">Hide</span>
+                  <span className="text-xs text-pbx-ui-ink-muted group-open:hidden">Show</span>
+                  <span className="hidden text-xs text-pbx-ui-ink-muted group-open:inline">Hide</span>
                 </summary>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {group.fields.map((field) => (
@@ -337,10 +337,10 @@ export const AdminAppearanceScreen: React.FC = () => {
                       <StartScreenPreview appearance={draft} style={preset.id} />
                     </BoothPreviewStage>
                   </div>
-                  <div className="flex items-start justify-between gap-2 bg-white/5 px-3 py-2.5">
+                  <div className="flex items-start justify-between gap-2 bg-pbx-ui-fill px-3 py-2.5">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-white">{preset.label}</p>
-                      <p className="mt-0.5 text-xs text-white/45">{preset.description}</p>
+                      <p className="text-sm font-semibold text-pbx-ui-ink">{preset.label}</p>
+                      <p className="mt-0.5 text-xs text-pbx-ui-ink-muted">{preset.description}</p>
                     </div>
                     {selected && (
                       <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-pbx-ui-hi text-pbx-ui-hi-fg">
@@ -352,7 +352,7 @@ export const AdminAppearanceScreen: React.FC = () => {
               );
             })}
           </div>
-          <p className="mt-3 text-xs text-white/40">
+          <p className="mt-3 text-xs text-pbx-ui-ink-muted">
             The Flat Journal and Fullscreen Camera presets were designed around the{' '}
             <button
               type="button"
@@ -373,8 +373,8 @@ export const AdminAppearanceScreen: React.FC = () => {
           <div className="space-y-6">
             {/* Presets — one click replaces every theme token at once. */}
             <div>
-              <h3 className="mb-2 text-sm font-semibold text-white/70">Presets</h3>
-              <p className="mb-2 text-xs text-white/40">
+              <h3 className="mb-2 text-sm font-semibold text-pbx-ui-ink-soft">Presets</h3>
+              <p className="mb-2 text-xs text-pbx-ui-ink-muted">
                 One click replaces every theme token. The Default preset is the look the booth
                 shipped with.
               </p>
@@ -385,7 +385,7 @@ export const AdminAppearanceScreen: React.FC = () => {
                     type="button"
                     onClick={() => applyThemePreset(preset.id)}
                     title={`Apply the ${preset.label} palette`}
-                    className="group flex items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1.5 pl-2 pr-3 transition hover:border-white/40 hover:bg-white/10"
+                    className="group flex items-center gap-2 rounded-full border border-pbx-ui-line bg-pbx-ui-fill py-1.5 pl-2 pr-3 transition hover:border-pbx-ui-line-strong hover:bg-pbx-ui-fill"
                   >
                     <span className="flex overflow-hidden rounded-full">
                       {preset.swatches.map((color) => (
@@ -396,7 +396,7 @@ export const AdminAppearanceScreen: React.FC = () => {
                         />
                       ))}
                     </span>
-                    <span className="text-xs font-semibold text-white/80">{preset.label}</span>
+                    <span className="text-xs font-semibold text-pbx-ui-ink">{preset.label}</span>
                   </button>
                 ))}
               </div>
@@ -404,7 +404,7 @@ export const AdminAppearanceScreen: React.FC = () => {
 
             {BOOTH_THEME_GROUPS.map((group) => (
               <div key={group.id}>
-                <h3 className="mb-2 text-sm font-semibold text-white/70">{group.label}</h3>
+                <h3 className="mb-2 text-sm font-semibold text-pbx-ui-ink-soft">{group.label}</h3>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {group.fields.map((field) => (
                     <ColorField
@@ -453,13 +453,13 @@ export const AdminAppearanceScreen: React.FC = () => {
               {draft.background.type === 'image' && (
                 <>
                   <label className="block">
-                    <span className="mb-1 block text-xs font-medium text-white/60">Image fit</span>
+                    <span className="mb-1 block text-xs font-medium text-pbx-ui-ink-soft">Image fit</span>
                     <select
                       value={draft.background.fit}
                       onChange={(e) =>
                         updateBackground({ fit: e.target.value as BoothBackgroundFit })
                       }
-                      className="w-full rounded-lg border border-white/10 bg-pbx-ui-panel px-3 py-2 text-sm text-white focus:border-pbx-ui-brand/60 focus:outline-none"
+                      className="w-full rounded-lg border border-pbx-ui-line bg-pbx-ui-panel px-3 py-2 text-sm text-pbx-ui-ink focus:border-pbx-ui-brand/60 focus:outline-none"
                     >
                       {BACKDROP_FITS.map((fit) => (
                         <option key={fit} value={fit}>
@@ -470,13 +470,13 @@ export const AdminAppearanceScreen: React.FC = () => {
                   </label>
 
                   <label className="block">
-                    <span className="mb-1 block text-xs font-medium text-white/60">
+                    <span className="mb-1 block text-xs font-medium text-pbx-ui-ink-soft">
                       Image position
                     </span>
                     <select
                       value={draft.background.position}
                       onChange={(e) => updateBackground({ position: e.target.value })}
-                      className="w-full rounded-lg border border-white/10 bg-pbx-ui-panel px-3 py-2 text-sm text-white focus:border-pbx-ui-brand/60 focus:outline-none"
+                      className="w-full rounded-lg border border-pbx-ui-line bg-pbx-ui-panel px-3 py-2 text-sm text-pbx-ui-ink focus:border-pbx-ui-brand/60 focus:outline-none"
                     >
                       {BACKDROP_POSITIONS.map((position) => (
                         <option key={position.value} value={position.value}>
@@ -510,30 +510,30 @@ export const AdminAppearanceScreen: React.FC = () => {
                   {draft.background.imageUrl && (
                     <button
                       onClick={() => updateBackground({ imageUrl: undefined, type: 'color' })}
-                      className="rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
+                      className="rounded-full border border-pbx-ui-line px-4 py-2 text-sm font-medium text-pbx-ui-ink-soft transition hover:bg-pbx-ui-fill hover:text-pbx-ui-ink"
                     >
                       Remove image
                     </button>
                   )}
-                  <span className="text-xs text-white/40">
+                  <span className="text-xs text-pbx-ui-ink-muted">
                     PNG, JPG or WebP up to {Math.round(APPEARANCE_MAX_IMAGE_BYTES / (1024 * 1024))}{' '}
                     MB
                   </span>
                 </div>
 
                 {draft.background.imageUrl && (
-                  <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-pbx-ui-panel p-3">
+                  <div className="flex items-center gap-3 rounded-xl border border-pbx-ui-line bg-pbx-ui-panel p-3">
                     <img
                       src={draft.background.imageUrl}
                       alt="Uploaded booth background"
                       className="h-16 w-24 shrink-0 rounded-lg object-cover"
                     />
                     <div className="min-w-0">
-                      <p className="flex items-center gap-1.5 text-xs font-medium text-white/70">
+                      <p className="flex items-center gap-1.5 text-xs font-medium text-pbx-ui-ink-soft">
                         <IconImage className="h-3.5 w-3.5" />
                         Current background
                       </p>
-                      <p className="mt-0.5 truncate font-mono text-[11px] text-white/35">
+                      <p className="mt-0.5 truncate font-mono text-[11px] text-pbx-ui-ink-muted">
                         {draft.background.imageUrl}
                       </p>
                     </div>

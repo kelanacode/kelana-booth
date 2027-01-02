@@ -55,7 +55,7 @@ export const LazyThumb: React.FC<LazyThumbProps> = ({ src, alt, className = '', 
   return (
     <span ref={ref} className={`block h-full w-full ${status === 'idle' ? 'pb-shimmer' : ''}`}>
       {status === 'failed' ? (
-        <span className="grid h-full place-items-center text-white/25" title="Preview failed to load">
+        <span className="grid h-full place-items-center text-pbx-ui-ink-muted" title="Preview failed to load">
           <IconImage className={iconClassName} />
         </span>
       ) : (

@@ -26,7 +26,7 @@ export const EventSetupPanel: React.FC = () => {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-black uppercase tracking-[-0.02em] text-pbx-ink">Event booth ini</h2>
+          <h2 className="text-lg font-semibold text-pbx-ink">Event booth ini</h2>
           <p className="mt-1 max-w-xl text-sm font-semibold text-pbx-ink/75">
             Foto dari booth ini masuk ke event yang dipilih, dan hanya voucher event itu (atau voucher tanpa event)
             yang diterima. Pilihan ini hanya berlaku di perangkat ini.
@@ -36,7 +36,7 @@ export const EventSetupPanel: React.FC = () => {
           type="button"
           onClick={() => void reload()}
           disabled={loading}
-          className="rounded-[10px] border-[3px] border-pbx-secondary bg-white px-4 py-2 text-xs font-black uppercase tracking-[0.12em] text-pbx-ink disabled:opacity-60"
+          className="rounded-[10px] border border-pbx-secondary bg-white px-4 py-2 text-xs font-semibold text-pbx-ink disabled:opacity-60"
         >
           {loading ? 'Memuat…' : 'Muat ulang'}
         </button>
@@ -68,13 +68,13 @@ export const EventSetupPanel: React.FC = () => {
               role="radio"
               aria-checked={selected}
               onClick={() => choose(event.id)}
-              className={`rounded-[14px] border-[4px] bg-pbx-paper p-4 text-left transition-all ${
+              className={`rounded-[14px] border bg-pbx-paper p-4 text-left transition-all ${
                 selected ? 'border-pbx-accent' : 'border-pbx-secondary hover:border-pbx-accent'
               }`}
             >
-              <div className="break-words text-base font-black text-pbx-ink">{event.name}</div>
+              <div className="break-words text-base font-semibold text-pbx-ink">{event.name}</div>
               <div
-                className={`mt-3 inline-block rounded-full px-3 py-1 text-[0.65rem] font-black uppercase tracking-[0.14em] ${
+                className={`mt-3 inline-block rounded-full px-3 py-1 text-xs font-semibold ${
                   selected ? 'bg-pbx-accent text-pbx-accent-fg' : 'bg-pbx-tint text-pbx-secondary-strong'
                 }`}
               >

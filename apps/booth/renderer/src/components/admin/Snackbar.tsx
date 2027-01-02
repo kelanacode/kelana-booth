@@ -27,7 +27,7 @@ export const Snackbar: React.FC<SnackbarProps> = ({ variant, message, duration =
     <div className="pointer-events-none fixed inset-x-0 top-6 z-[120] flex justify-center px-4">
       <div
         role="status"
-        className={`flex max-w-full items-center gap-3 rounded-2xl border-2 px-5 py-3 text-sm font-bold shadow-[0_10px_30px_rgba(0,0,0,0.45)] ${
+        className={`flex max-w-full items-center gap-3 rounded-2xl border-2 px-5 py-3 text-sm font-bold shadow-[0_10px_30px_rgba(38,50,61,0.16)] ${
           leaving ? 'pb-snackbar-out' : 'pb-snackbar-in'
         } ${
           variant === 'success'

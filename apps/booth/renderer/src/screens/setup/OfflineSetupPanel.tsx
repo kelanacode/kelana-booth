@@ -112,7 +112,7 @@ export const OfflineSetupPanel: React.FC = () => {
   return (
     <div className="grid gap-5">
       <div>
-        <h2 className="text-lg font-black uppercase tracking-[-0.02em] text-pbx-ink">Mode lokal</h2>
+        <h2 className="text-lg font-semibold text-pbx-ink">Mode lokal</h2>
         <p className="mt-1 text-sm font-semibold text-pbx-ink/75">
           Frame dan GIF frame dibaca dari folder event di PC ini, bukan diambil dari server setiap pindah layar.
           Upload hasil foto dan galeri tetap memakai internet seperti biasa.
@@ -120,7 +120,7 @@ export const OfflineSetupPanel: React.FC = () => {
       </div>
 
       <label
-        className={`flex items-center gap-4 rounded-[12px] border-[3px] p-4 ${
+        className={`flex items-center gap-4 rounded-[12px] border p-4 ${
           settings.enabled ? 'border-pbx-accent bg-pbx-paper' : 'border-pbx-line bg-white'
         } ${inUse ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'}`}
       >
@@ -132,7 +132,7 @@ export const OfflineSetupPanel: React.FC = () => {
           onChange={(event) => writeLocalAssetsSettings({ enabled: event.target.checked })}
         />
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-black uppercase tracking-[0.12em] text-pbx-ink">Pakai aset lokal</div>
+          <div className="text-sm font-semibold text-pbx-ink">Pakai aset lokal</div>
           <p className="mt-0.5 text-xs font-semibold text-pbx-ink/75">
             {inUse
               ? `Folder: ${inUse.eventName} · ${inUse.frameCount} frame · ${inUse.gifFrameCount} GIF frame · diunduh ${formatDate(inUse.savedAt)}`
@@ -140,7 +140,7 @@ export const OfflineSetupPanel: React.FC = () => {
           </p>
         </div>
         <span
-          className={`rounded-full px-3 py-1 text-[0.6rem] font-black uppercase tracking-[0.14em] ${
+          className={`rounded-full px-3 py-1 text-xs font-semibold ${
             settings.enabled && inUse ? 'bg-pbx-accent text-pbx-accent-fg' : 'bg-pbx-tint text-pbx-secondary-strong'
           }`}
         >
@@ -148,8 +148,8 @@ export const OfflineSetupPanel: React.FC = () => {
         </span>
       </label>
 
-      <div className="rounded-[12px] border-[3px] border-pbx-line bg-white p-4">
-        <div className="text-sm font-black uppercase tracking-[0.12em] text-pbx-ink">Unduh aset event</div>
+      <div className="rounded-[12px] border border-pbx-line bg-white p-4">
+        <div className="text-sm font-semibold text-pbx-ink">Unduh aset event</div>
         <p className="mt-1 text-xs font-semibold text-pbx-ink/75">
           Menyimpan semua frame dan GIF frame yang sedang aktif untuk tamu. Kalau frame diubah di admin, unduh ulang.
         </p>
@@ -158,7 +158,7 @@ export const OfflineSetupPanel: React.FC = () => {
             value={eventId}
             onChange={(event) => setEventId(event.target.value)}
             disabled={busy}
-            className="min-w-[220px] flex-1 rounded-[10px] border-[3px] border-pbx-secondary bg-white px-3 py-2 text-sm font-bold text-pbx-ink"
+            className="min-w-[220px] flex-1 rounded-[10px] border border-pbx-secondary bg-white px-3 py-2 text-sm font-bold text-pbx-ink"
           >
             {events.map((event) => (
               <option key={event.id} value={event.id}>
@@ -172,7 +172,7 @@ export const OfflineSetupPanel: React.FC = () => {
             type="button"
             onClick={() => void download()}
             disabled={busy}
-            className="rounded-[10px] border-[3px] border-pbx-accent bg-pbx-accent px-4 py-2 text-sm font-black uppercase tracking-[0.12em] text-pbx-accent-fg disabled:opacity-60"
+            className="rounded-[10px] border border-pbx-accent bg-pbx-accent px-4 py-2 text-sm font-semibold text-pbx-accent-fg disabled:opacity-60"
           >
             {busy
               ? progress && progress.total > 0
@@ -190,11 +190,11 @@ export const OfflineSetupPanel: React.FC = () => {
 
       <div>
         <div className="mb-2 flex items-center justify-between gap-3">
-          <div className="text-sm font-black uppercase tracking-[0.12em] text-pbx-ink">Folder di PC ini</div>
+          <div className="text-sm font-semibold text-pbx-ink">Folder di PC ini</div>
           <button
             type="button"
             onClick={() => void api.open(null)}
-            className="rounded-[10px] border-[3px] border-pbx-secondary bg-pbx-paper px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-pbx-ink"
+            className="rounded-[10px] border border-pbx-secondary bg-pbx-paper px-3 py-1.5 text-xs font-semibold text-pbx-ink"
           >
             Buka folder
           </button>
@@ -209,14 +209,14 @@ export const OfflineSetupPanel: React.FC = () => {
               return (
                 <li
                   key={folder.folder}
-                  className={`flex flex-wrap items-center gap-3 rounded-[12px] border-[3px] p-3 ${
+                  className={`flex flex-wrap items-center gap-3 rounded-[12px] border p-3 ${
                     active ? 'border-pbx-accent bg-pbx-paper' : 'border-pbx-line bg-white'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-black text-pbx-ink">
+                    <div className="text-sm font-semibold text-pbx-ink">
                       {folder.eventName}
-                      {active && <span className="ml-2 text-[0.65rem] uppercase text-pbx-accent-strong">dipakai</span>}
+                      {active && <span className="ml-2 text-xs text-pbx-accent-strong">dipakai</span>}
                     </div>
                     <div className="text-xs font-semibold text-pbx-ink/70">
                       {folder.frameCount} frame · {folder.gifFrameCount} GIF frame · {formatDate(folder.savedAt)} ·{' '}
@@ -227,7 +227,7 @@ export const OfflineSetupPanel: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => writeLocalAssetsSettings({ folder: folder.folder })}
-                      className="rounded-[10px] border-[3px] border-pbx-accent px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-pbx-accent-strong"
+                      className="rounded-[10px] border border-pbx-accent px-3 py-1.5 text-xs font-semibold text-pbx-accent-strong"
                     >
                       Pakai
                     </button>
@@ -235,14 +235,14 @@ export const OfflineSetupPanel: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => void api.open(folder.folder)}
-                    className="rounded-[10px] border-[3px] border-pbx-secondary px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-pbx-ink"
+                    className="rounded-[10px] border border-pbx-secondary px-3 py-1.5 text-xs font-semibold text-pbx-ink"
                   >
                     Buka
                   </button>
                   <button
                     type="button"
                     onClick={() => void remove(folder.folder)}
-                    className="rounded-[10px] border-[3px] border-red-300 px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-red-700"
+                    className="rounded-[10px] border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700"
                   >
                     Hapus
                   </button>

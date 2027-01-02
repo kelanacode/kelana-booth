@@ -57,7 +57,7 @@ export const RemoteSetupPanel: React.FC = () => {
   return (
     <div className="grid gap-5">
       <div>
-        <h2 className="text-lg font-black uppercase tracking-[-0.02em] text-pbx-ink">Remote HP</h2>
+        <h2 className="text-lg font-semibold text-pbx-ink">Remote HP</h2>
         <p className="mt-1 text-sm font-semibold text-pbx-ink/70">
           Scan QR ini dengan HP operator. Tombol di HP otomatis mengikuti layar booth (mulai, lanjut, pilih frame,
           ambil foto, ulang, selesai). Tidak butuh internet, tapi HP dan PC ini harus di jaringan yang sama.
@@ -65,13 +65,13 @@ export const RemoteSetupPanel: React.FC = () => {
       </div>
 
       {!info?.running && (
-        <p className="rounded-[12px] border-[3px] border-pbx-secondary bg-white p-4 text-sm font-bold text-pbx-ink">
+        <p className="rounded-[12px] border border-pbx-secondary bg-white p-4 text-sm font-bold text-pbx-ink">
           Server remote tidak berjalan. Port 8787–8797 mungkin dipakai program lain; tutup lalu mulai ulang aplikasi booth.
         </p>
       )}
 
       {info?.running && info.urls.length === 0 && (
-        <p className="rounded-[12px] border-[3px] border-pbx-secondary bg-white p-4 text-sm font-bold text-pbx-ink">
+        <p className="rounded-[12px] border border-pbx-secondary bg-white p-4 text-sm font-bold text-pbx-ink">
           PC belum tersambung ke jaringan. Sambungkan ke Wi-Fi atau hotspot HP operator, lalu halaman ini akan
           memperbarui diri.
         </p>
@@ -79,17 +79,17 @@ export const RemoteSetupPanel: React.FC = () => {
 
       {url && (
         <div className="flex flex-col items-start gap-5 sm:flex-row">
-          <div className="rounded-[14px] border-[3px] border-pbx-secondary bg-white p-3">
+          <div className="rounded-[14px] border border-pbx-secondary bg-white p-3">
             {qr ? <img src={qr} alt="QR remote HP" width={240} height={240} /> : <div className="h-[240px] w-[240px]" />}
           </div>
           <div className="min-w-0 grid gap-3">
             <div>
-              <div className="text-[0.7rem] font-black uppercase tracking-[0.2em] text-pbx-secondary">Tautan</div>
+              <div className="text-xs font-semibold text-pbx-secondary">Tautan</div>
               <code className="mt-1 block break-all rounded-[10px] bg-white p-3 text-xs font-bold text-pbx-ink">{url}</code>
             </div>
             {info && info.urls.length > 1 && (
               <div>
-                <div className="text-[0.7rem] font-black uppercase tracking-[0.2em] text-pbx-secondary">
+                <div className="text-xs font-semibold text-pbx-secondary">
                   PC punya {info.urls.length} alamat jaringan, pilih yang satu jaringan dengan HP
                 </div>
                 <div className="mt-1 flex flex-wrap gap-2">
@@ -98,7 +98,7 @@ export const RemoteSetupPanel: React.FC = () => {
                       key={item}
                       type="button"
                       onClick={() => setPicked(index)}
-                      className={`rounded-[10px] border-[3px] px-3 py-1.5 text-xs font-black ${
+                      className={`rounded-[10px] border px-3 py-1.5 text-xs font-semibold ${
                         index === picked
                           ? 'border-pbx-accent bg-pbx-accent-tint text-pbx-accent-strong'
                           : 'border-pbx-secondary bg-pbx-paper text-pbx-ink'

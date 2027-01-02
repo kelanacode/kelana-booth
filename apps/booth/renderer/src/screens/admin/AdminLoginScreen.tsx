@@ -29,29 +29,29 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({ onAuthentica
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-pbx-ui-bg px-4 text-white">
+    <div className="flex min-h-screen items-center justify-center bg-pbx-ui-bg px-4 text-pbx-ui-ink">
       <div className="w-full max-w-[400px]">
         <div className="mb-8 flex flex-col items-center gap-3">
           <div className="grid h-16 w-16 place-items-center rounded-2xl bg-white p-1.5 shadow-[0_0_36px_rgba(255,255,255,0.2)]">
             <KelanaMark className="h-full w-full" />
           </div>
           <div className="flex flex-col items-center text-center">
-            <h1 className="text-sm font-semibold uppercase tracking-[0.2em] text-white/70">Booth Admin</h1>
-            <p className="mt-1 text-sm text-white/50">Sign in to manage sessions and frames</p>
+            <h1 className="text-sm font-semibold uppercase tracking-[0.2em] text-pbx-ui-ink-soft">Booth Admin</h1>
+            <p className="mt-1 text-sm text-pbx-ui-ink-muted">Sign in to manage sessions and frames</p>
           </div>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl border border-white/10 bg-pbx-ui-panel p-6 shadow-[0_24px_60px_rgba(0,0,0,0.4)]"
+          className="rounded-2xl border border-pbx-ui-line bg-pbx-ui-panel p-6 shadow-[0_24px_60px_rgba(38,50,61,0.16)]"
         >
           {error && (
-            <div className="mb-4 rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-3 text-sm text-[#ff8aa8]">
+            <div className="mb-4 rounded-lg border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-4 py-3 text-sm text-pbx-ui-danger">
               {error}
             </div>
           )}
 
-          <label className="mb-1.5 block text-sm font-medium text-white/70" htmlFor="admin-email">
+          <label className="mb-1.5 block text-sm font-medium text-pbx-ui-ink-soft" htmlFor="admin-email">
             Email
           </label>
           <input
@@ -61,17 +61,17 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({ onAuthentica
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="mb-5 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-pbx-ui-brand/60 focus:outline-none"
+            className="mb-5 w-full rounded-xl border border-pbx-ui-line bg-pbx-ui-fill px-4 py-2.5 text-sm text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted focus:border-pbx-ui-brand/60 focus:outline-none"
           />
 
           <div className="mb-1.5 flex items-center justify-between">
-            <label className="block text-sm font-medium text-white/70" htmlFor="admin-password">
+            <label className="block text-sm font-medium text-pbx-ui-ink-soft" htmlFor="admin-password">
               Password
             </label>
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
-              className="text-xs text-white/40 transition hover:text-white/70"
+              className="text-xs text-pbx-ui-ink-muted transition hover:text-pbx-ui-ink-soft"
             >
               {showPassword ? 'Hide' : 'Show'}
             </button>
@@ -83,7 +83,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({ onAuthentica
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="mb-6 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-pbx-ui-brand/60 focus:outline-none"
+            className="mb-6 w-full rounded-xl border border-pbx-ui-line bg-pbx-ui-fill px-4 py-2.5 text-sm text-pbx-ui-ink placeholder:text-pbx-ui-ink-muted focus:border-pbx-ui-brand/60 focus:outline-none"
           />
 
           <button

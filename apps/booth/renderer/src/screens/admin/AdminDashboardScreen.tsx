@@ -15,9 +15,9 @@ const StatCard: React.FC<{ label: string; value: number; accent: string; pulse?:
   accent,
   pulse,
 }) => (
-  <div className="relative overflow-hidden rounded-xl border border-white/10 bg-pbx-ui-raised p-5">
+  <div className="relative overflow-hidden rounded-xl border border-pbx-ui-line bg-pbx-ui-raised p-5">
     <span className={`absolute inset-x-0 top-0 h-1 ${accent}`} />
-    <p className="text-sm text-white/50">{label}</p>
+    <p className="text-sm text-pbx-ui-ink-muted">{label}</p>
     <p className={`mt-2 text-3xl font-bold tabular-nums ${pulse ? 'animate-pulse' : 'text-white'}`}>{value}</p>
   </div>
 );
@@ -56,14 +56,14 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({ onNa
     <div className="space-y-6">
       <header className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Dashboard</h1>
-          <p className="mt-0.5 text-sm text-white/50">Session and booth health at a glance</p>
+          <h1 className="text-2xl font-bold text-pbx-ui-ink">Dashboard</h1>
+          <p className="mt-0.5 text-sm text-pbx-ui-ink-muted">Session and booth health at a glance</p>
         </div>
         <RefreshIcon onClick={() => { setRefreshing(true); load(true); }} spinning={refreshing} />
       </header>
 
       {error && (
-        <div className="rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-4 py-3 text-sm text-[#ff8aa8]">
+        <div className="rounded-lg border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-4 py-3 text-sm text-pbx-ui-danger">
           {error}
         </div>
       )}
@@ -73,13 +73,13 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({ onNa
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Total sessions" value={sessions.length} accent="bg-pbx-ui-secondary" />
         <StatCard label="Synced" value={synced} accent="bg-pbx-ui-hi" />
-        <StatCard label="Upload failed" value={failedUploads} accent="bg-[#ff5e87]" />
-        <StatCard label="Print failed" value={failedPrints} accent={failedPrints > 0 ? 'bg-[#ff5e87]' : 'bg-white/20'} />
+        <StatCard label="Upload failed" value={failedUploads} accent="bg-pbx-ui-danger" />
+        <StatCard label="Print failed" value={failedPrints} accent={failedPrints > 0 ? 'bg-pbx-ui-danger' : 'bg-pbx-ui-fill-strong'} />
       </div>
 
-      <section className="rounded-2xl border border-white/10 bg-pbx-ui-raised">
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-          <h2 className="font-semibold text-white">Recent sessions</h2>
+      <section className="rounded-2xl border border-pbx-ui-line bg-pbx-ui-raised">
+        <div className="flex items-center justify-between border-b border-pbx-ui-line px-5 py-4">
+          <h2 className="font-semibold text-pbx-ui-ink">Recent sessions</h2>
           <button
             onClick={() => onNavigate('sesi')}
             className="text-sm font-medium text-pbx-ui-hi transition hover:text-pbx-ui-hi-strong"
@@ -92,20 +92,20 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({ onNa
             <SkeletonTable rows={5} />
           </div>
         ) : recent.length === 0 ? (
-          <p className="px-5 py-10 text-center text-sm text-white/40">
+          <p className="px-5 py-10 text-center text-sm text-pbx-ui-ink-muted">
             No sessions yet. Finish a booth round and it will show up here.
           </p>
         ) : (
-          <ul className="divide-y divide-white/5">
+          <ul className="divide-y divide-pbx-ui-line">
             {recent.map((session) => (
               <li key={session.token} className="flex items-center gap-3 px-5 py-3.5">
                 <span
-                  className="min-w-0 flex-1 truncate font-mono text-xs text-white/80"
+                  className="min-w-0 flex-1 truncate font-mono text-xs text-pbx-ui-ink"
                   title={session.token}
                 >
                   {session.token}
                 </span>
-                <p className="hidden shrink-0 text-sm text-white/45 sm:block">
+                <p className="hidden shrink-0 text-sm text-pbx-ui-ink-muted sm:block">
                   {formatTimestamp(session.created_at)}
                 </p>
                 <span className="ml-auto flex shrink-0 items-center gap-2">

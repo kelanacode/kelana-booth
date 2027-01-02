@@ -117,11 +117,11 @@ export const ManualSessionModal: React.FC<ManualSessionModalProps> = ({
     <Modal open={open} title={result ? 'Sesi dibuat' : 'Buat sesi manual'} onClose={close} width="560px">
       {result ? (
         <div className="grid gap-4 text-center">
-          <p className="text-sm text-white/70">
+          <p className="text-sm text-pbx-ui-ink-soft">
             {result.uploaded} foto tersimpan. Minta tamu scan QR ini, atau kirim tautannya, untuk mengunduh foto.
           </p>
           {result.failed.length > 0 && (
-            <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-sm text-amber-300">
+            <p className="rounded-lg border border-pbx-ui-warn/30 bg-pbx-ui-warn/10 px-3 py-2 text-sm text-pbx-ui-warn">
               {result.failed.length} foto gagal diunggah ({result.failed.join(', ')}). Sesi tetap dibuat; kirim ulang dari
               daftar sesi.
             </p>
@@ -129,11 +129,11 @@ export const ManualSessionModal: React.FC<ManualSessionModalProps> = ({
           <div className="mx-auto rounded-xl bg-white p-2">
             {qr ? <img src={qr} alt="QR galeri sesi" width={240} height={240} /> : <div className="h-[240px] w-[240px]" />}
           </div>
-          <code className="break-all rounded-lg bg-black/30 px-3 py-2 text-xs text-white/80">{result.galleryUrl}</code>
+          <code className="break-all rounded-lg bg-pbx-ui-fill px-3 py-2 text-xs text-pbx-ui-ink">{result.galleryUrl}</code>
           <div className="flex flex-wrap justify-center gap-2">
             <button
               onClick={() => void copyLink()}
-              className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10"
+              className="rounded-full border border-pbx-ui-line bg-pbx-ui-fill px-4 py-2 text-sm font-medium text-pbx-ui-ink transition hover:bg-pbx-ui-fill"
             >
               {copied ? 'Tersalin' : 'Salin tautan'}
             </button>
@@ -141,7 +141,7 @@ export const ManualSessionModal: React.FC<ManualSessionModalProps> = ({
               href={result.galleryUrl}
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10"
+              className="rounded-full border border-pbx-ui-line bg-pbx-ui-fill px-4 py-2 text-sm font-medium text-pbx-ui-ink transition hover:bg-pbx-ui-fill"
             >
               Buka galeri
             </a>
@@ -159,7 +159,7 @@ export const ManualSessionModal: React.FC<ManualSessionModalProps> = ({
         </div>
       ) : (
         <div className="grid gap-4">
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-pbx-ui-ink-soft">
             Pilih foto dari galeri HP atau folder PC, lalu lanjut seperti di booth: pilih frame, atur foto, pilih filter
             dan GIF. Foto pertama masuk ke slot pertama (maksimal {MANUAL_MAX_PHOTOS} foto).
           </p>
@@ -176,7 +176,7 @@ export const ManualSessionModal: React.FC<ManualSessionModalProps> = ({
             type="button"
             disabled={busy}
             onClick={() => inputRef.current?.click()}
-            className="flex min-h-16 items-center justify-center gap-2 rounded-xl border-2 border-dashed border-white/20 bg-white/5 px-4 py-3 text-base font-semibold text-white/90 transition hover:bg-white/10 disabled:opacity-50"
+            className="flex min-h-16 items-center justify-center gap-2 rounded-xl border-2 border-dashed border-pbx-ui-line-strong bg-pbx-ui-fill px-4 py-3 text-base font-semibold text-pbx-ui-ink transition hover:bg-pbx-ui-fill disabled:opacity-50"
           >
             <IconPlus className="h-5 w-5" />
             {files.length === 0 ? 'Pilih foto' : 'Tambah foto'}
@@ -184,16 +184,16 @@ export const ManualSessionModal: React.FC<ManualSessionModalProps> = ({
 
           {files.length > 0 && (
             <>
-              <p className="text-xs text-white/50">
+              <p className="text-xs text-pbx-ui-ink-muted">
                 {files.length} file · {formatSize(totalSize)}
               </p>
               <div className="grid max-h-60 grid-cols-4 gap-2 overflow-y-auto sm:grid-cols-5">
                 {files.map((file, index) => (
-                  <div key={`${file.name}-${index}`} className="relative aspect-square overflow-hidden rounded-lg bg-black/40">
+                  <div key={`${file.name}-${index}`} className="relative aspect-square overflow-hidden rounded-lg bg-pbx-ui-fill">
                     {file.type.startsWith('image/') ? (
                       <img src={previews[index]} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      <div className="grid h-full w-full place-items-center text-xs font-bold text-white/60">VIDEO</div>
+                      <div className="grid h-full w-full place-items-center text-xs font-bold text-pbx-ui-ink-soft">VIDEO</div>
                     )}
                     {!busy && (
                       <button
@@ -211,13 +211,13 @@ export const ManualSessionModal: React.FC<ManualSessionModalProps> = ({
             </>
           )}
 
-          <label className="grid gap-1.5 text-sm text-white/70">
+          <label className="grid gap-1.5 text-sm text-pbx-ui-ink-soft">
             Event
             <select
               value={eventId}
               disabled={busy}
               onChange={(event) => setEventId(event.target.value)}
-              className="rounded-lg border border-white/10 bg-pbx-ui-raised px-3 py-2.5 text-sm text-white focus:outline-none disabled:opacity-50"
+              className="rounded-lg border border-pbx-ui-line bg-pbx-ui-raised px-3 py-2.5 text-sm text-pbx-ui-ink focus:outline-none disabled:opacity-50"
             >
               <option value="">Tanpa event</option>
               {events.map((event) => (
@@ -230,20 +230,20 @@ export const ManualSessionModal: React.FC<ManualSessionModalProps> = ({
 
           {busy && progress && (
             <div>
-              <div className="h-2 overflow-hidden rounded-full bg-white/10">
+              <div className="h-2 overflow-hidden rounded-full bg-pbx-ui-fill">
                 <div
                   className="h-full rounded-full bg-pbx-ui-hi transition-all"
                   style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }}
                 />
               </div>
-              <p className="mt-1.5 text-xs text-white/60">
+              <p className="mt-1.5 text-xs text-pbx-ui-ink-soft">
                 Mengunggah {progress.done} / {progress.total}… jangan tutup halaman ini.
               </p>
             </div>
           )}
 
           {error && (
-            <p className="rounded-lg border border-[#ff5e87]/40 bg-[#ff5e87]/10 px-3 py-2 text-sm text-[#ff8aa8]">{error}</p>
+            <p className="rounded-lg border border-pbx-ui-danger/40 bg-pbx-ui-danger/10 px-3 py-2 text-sm text-pbx-ui-danger">{error}</p>
           )}
 
           <button
@@ -274,7 +274,7 @@ export const ManualSessionModal: React.FC<ManualSessionModalProps> = ({
             type="button"
             disabled={busy || files.length === 0}
             onClick={() => void submit()}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-white/80 transition hover:bg-white/10 disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-pbx-ui-line bg-pbx-ui-fill px-5 py-2.5 text-sm font-medium text-pbx-ui-ink transition hover:bg-pbx-ui-fill disabled:opacity-50"
           >
             <IconUpload className="h-4 w-4" />
             {busy ? 'Mengunggah…' : 'Unggah saja, tanpa frame'}

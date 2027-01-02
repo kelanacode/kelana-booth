@@ -9,7 +9,7 @@ export const SkeletonText: React.FC<{ className?: string }> = ({ className }) =>
 );
 
 export const SkeletonCard: React.FC = () => (
-  <div className="overflow-hidden rounded-xl border border-white/10 bg-pbx-ui-raised shadow-lg">
+  <div className="overflow-hidden rounded-xl border border-pbx-ui-line bg-pbx-ui-raised shadow-sm">
     <Skeleton className="aspect-[4/5] w-full rounded-none" />
     <div className="space-y-2 p-3">
       <SkeletonText className="w-3/4" />
