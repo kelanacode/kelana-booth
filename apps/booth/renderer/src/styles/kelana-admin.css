@@ -81,7 +81,80 @@ html.kelana-admin .pb-shimmer {
   background-size: 200% 100%;
 }
 
+/* ---- Motion: short, so nobody waits for it ---- */
+/* Never "both": a kept transform would trap the dialogs inside a screen. */
+.pb-screen-in > * {
+  animation: pb-rise 0.28s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+.pb-modal-in {
+  animation: pb-fade 0.18s ease-out backwards;
+}
+
+.pb-modal-in > div {
+  animation: pb-pop 0.24s cubic-bezier(0.2, 1.1, 0.35, 1) backwards;
+}
+
+.pb-modal-out {
+  pointer-events: none;
+  animation: pb-fade 0.15s ease-in reverse forwards;
+}
+
+.pb-modal-out > div {
+  animation: pb-sink 0.15s ease-in forwards;
+}
+
+@keyframes pb-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes pb-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+@keyframes pb-sink {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* The highlight sits under every label of its menu, so it can pass below them. */
+.pill-nav {
+  isolation: isolate;
+}
+
+.pill-nav button {
+  position: relative;
+}
+
+.pill-nav .pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.kelana-shell button:active:not(:disabled) {
+  scale: 0.97;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .pb-modal-in,
+  .pb-modal-in > div,
+  .pb-modal-out,
+  .pb-modal-out > div,
   html.kelana-admin *,
   html.kelana-admin *::before,
   html.kelana-admin *::after {

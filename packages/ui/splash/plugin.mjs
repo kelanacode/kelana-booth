@@ -45,20 +45,25 @@ const css = `
 `.replace(/\n/g, '');
 
 /**
- * @param {{ label: string, guest?: [pattern: string, label: string], slow: string }} options
+ * @param {{ label: string, guest?: [pattern: string, label: string], only?: string, slow: string }} options
  * `guest` shows another name on addresses that match its pattern.
+ * `only` leaves the splash out on every address that does not match.
  */
-export const kelanaSplash = ({ label, guest, slow }) => {
+export const kelanaSplash = ({ label, guest, only, slow }) => {
   // Written in place, so the other name never flashes first.
   const text = guest
     ? `<script>document.currentScript.parentNode.textContent=new RegExp(${JSON.stringify(guest[0])}).test(location.pathname+location.hash)?${JSON.stringify(guest[1])}:${JSON.stringify(label)}</script>`
     : label;
+  // First inside the splash, so it is gone before anything is drawn.
+  const skip = only
+    ? `<script>new RegExp(${JSON.stringify(only)}).test(location.pathname+location.hash)||document.currentScript.parentNode.remove()</script>`
+    : '';
   return {
     name: 'kelana-splash',
     transformIndexHtml: (html) =>
       html.replace(
         '<div id="root"></div>',
-        `<div id="kelana-splash" role="status"><style>${css}</style><svg viewBox="37 27 2532 711" aria-hidden="true"><path class="ks-name" fill="#5e4d42" d="${elana}"/><g class="ks-mark"><path fill="#537796" fill-rule="evenodd" d="${mark}"/><path class="ks-shine" fill="#fff" d="${shine}"/></g>${strokes.join('')}<path class="ks-star" fill="#cfad63" d="${star}"/></svg><p>${text}</p><small>${slow}</small></div>
+        `<div id="kelana-splash" role="status">${skip}<style>${css}</style><svg viewBox="37 27 2532 711" aria-hidden="true"><path class="ks-name" fill="#5e4d42" d="${elana}"/><g class="ks-mark"><path fill="#537796" fill-rule="evenodd" d="${mark}"/><path class="ks-shine" fill="#fff" d="${shine}"/></g>${strokes.join('')}<path class="ks-star" fill="#cfad63" d="${star}"/></svg><p>${text}</p><small>${slow}</small></div>
     <div id="root"></div>`
       ),
   };

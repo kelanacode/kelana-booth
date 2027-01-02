@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { loadCatalog, loadMe, messageOf, productsFor, supabase, type Catalog, type Sale, type Staff } from './lib/data';
 import { useSplashUntil } from './lib/splash';
-import { EventSelect } from './ui';
+import { EventSelect, Pill, usePill } from './ui';
 import { LoginScreen } from './screens/LoginScreen';
 import { PaidScreen } from './screens/PaidScreen';
 import { PreorderScreen } from './screens/PreorderScreen';
@@ -38,6 +38,7 @@ const Workspace = ({ userId }: { userId: string }) => {
   const [tab, setTab] = useState<Tab>(linked.order ? 'po' : 'kasir');
   const [eventId, setEventId] = useState(() => linked.event ?? localStorage.getItem(EVENT_KEY));
   const [paid, setPaid] = useState<Sale | null>(null);
+  const menu = usePill<HTMLElement>();
 
   const refresh = useCallback(async () => {
     try {
@@ -110,9 +111,9 @@ const Workspace = ({ userId }: { userId: string }) => {
     <div className="app">
       <header className="top">
         <picture><source media="(min-width: 900px)" srcSet="/kelana-logo.svg" /><img className="logo" src="/kelana-mark.svg" alt="Kelana" /></picture>
-        <nav aria-label="Menu utama">
+        <nav ref={menu} className="pill-nav" aria-label="Menu utama">
           {tabs.map(([id, label]) => (
-            <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>{label}</button>
+            <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>{tab === id && <Pill />}{label}</button>
           ))}
         </nav>
         <div className="top-right wide-only">

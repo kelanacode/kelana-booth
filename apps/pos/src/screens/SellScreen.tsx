@@ -229,7 +229,7 @@ export const SellScreen = ({ catalog, event, eventSelect, admin, onPaid, onRefre
               <button key={p.id} className={`tile ${cart[p.id] ? 'picked' : ''}`} onClick={() => change(p.id, (cart[p.id] ?? 0) + 1)}>
                 <ProductArt product={p} />
                 <span className="tile-text"><span>{p.name}</span><b>{rupiah(p.price)}</b></span>
-                {cart[p.id] ? <span className="badge" aria-label={`${cart[p.id]} di pesanan`}>{cart[p.id]}</span> : null}
+                {cart[p.id] ? <span key={cart[p.id]} className="badge" aria-label={`${cart[p.id]} di pesanan`}>{cart[p.id]}</span> : null}
               </button>
             ))}
           </div>
@@ -270,7 +270,7 @@ export const SellScreen = ({ catalog, event, eventSelect, admin, onPaid, onRefre
         <div className="cart-foot">
           <Problem>{error}</Problem>
           {sessions > 0 && <p className="note">{sessions} voucher booth dibuat setelah lunas</p>}
-          <div className="row-between"><b>Total</b><strong className="total">{rupiah(total)}</strong></div>
+          <div className="row-between"><b>Total</b><strong key={total} className="total">{rupiah(total)}</strong></div>
           <button
             className="btn primary tall"
             disabled={empty}

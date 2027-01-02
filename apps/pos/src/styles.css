@@ -41,7 +41,7 @@ label.btn:focus-within { outline: 3px solid var(--blue-mid); outline-offset: 2px
 select { height: 44px; max-width: 100%; padding: 0 10px; border: 2px solid var(--field); border-radius: 10px; background: #fff; color: var(--ink); font-weight: 700; font-size: 15px; text-overflow: ellipsis; }
 .segmented { display: grid; gap: 4px; padding: 4px; border-radius: 14px; background: var(--cream); color: var(--ink); }
 .segmented button { min-height: 46px; padding: 0 4px; border-radius: 11px; background: none; font-weight: 700; font-size: 15px; }
-.segmented button[aria-pressed='true'] { background: var(--blue); color: #fff; }
+.segmented button[aria-pressed='true'] { color: #fff; } .segmented .pill { background: var(--blue); }
 .problem { padding: 10px 14px; border-radius: 10px; background: #f6ddd6; color: #7c2a1e; font-size: 15px; font-weight: 600; }
 .note { padding: 10px 14px; border-radius: 10px; background: #f3e4bf; color: #4b3d17; font-size: 14px; font-weight: 700; }
 .empty { padding: 48px 20px; text-align: center; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 16px; }
@@ -81,7 +81,7 @@ select { height: 44px; max-width: 100%; padding: 0 10px; border: 2px solid var(-
 @media (min-width: 900px) { .top .logo { height: 36px; } }
 .top nav { display: flex; gap: 4px; }
 .top nav button { height: 44px; padding: 0 18px; border-radius: 10px; background: none; font-weight: 700; }
-.top nav button[aria-current] { background: var(--blue-mid); }
+.top nav .pill { background: var(--blue-mid); }
 .top :focus-visible { outline-color: var(--gold); }
 .top-right { margin-left: auto; min-width: 0; align-items: center; gap: 16px; font-size: 14px; color: #d5e1eb; }
 .top-right .event-select { border: 0; max-width: 260px; color: var(--ink); }
@@ -235,6 +235,36 @@ dialog { width: min(500px, 100%); max-width: 100%; max-height: 100%; padding: 0;
 @media (max-width: 430px) {
   .top nav { gap: 0; } .top nav button { padding: 0 8px; font-size: 15px; } .top .logo { height: 25px; }
 }
+
+/* Motion: short, so a cashier never waits for it. Never "both" on a screen: a kept transform would trap what floats above it. */
+.pill-nav { isolation: isolate; } .pill-nav button { position: relative; } .pill { position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
+button, .btn, select, .tile, .switch i, .switch i::after { transition: background-color .16s, color .16s, box-shadow .16s, opacity .16s, scale .16s, margin .2s cubic-bezier(.3,1.2,.4,1); }
+:is(button, .btn):active:not(:disabled) { scale: .97; }
+.view > *, .app > :is(.recap, .products, .po, .settings) { animation: rise .26s cubic-bezier(.2,.8,.3,1) backwards; }
+.view > .pay { animation-name: from-right; }
+.tile { animation: rise .26s cubic-bezier(.2,.8,.3,1) backwards; }
+.tile:nth-child(2) { animation-delay: .02s; } .tile:nth-child(3) { animation-delay: .04s; } .tile:nth-child(4) { animation-delay: .06s; } .tile:nth-child(n + 5) { animation-delay: .08s; }
+.badge { animation: bump .24s cubic-bezier(.2,1.6,.4,1); } .total { display: inline-block; transform-origin: right; animation: tick .2s ease-out; }
+.cart-line, .time-row, .problem, .note { animation: rise .2s ease-out backwards; }
+.bars i { transform-origin: left; animation: grow .5s cubic-bezier(.2,.8,.3,1) backwards; } .split { animation: reveal .5s cubic-bezier(.2,.8,.3,1) backwards; }
+.paid h1 { animation: bump .4s cubic-bezier(.2,1.5,.4,1) backwards; } .ticket { animation: ticket .42s cubic-bezier(.2,1,.3,1) .08s backwards; } .ticket:nth-child(n + 2) { animation-delay: .16s; }
+dialog { animation: pop .24s cubic-bezier(.2,1.1,.35,1) backwards; } dialog::backdrop { animation: fade .18s ease-out backwards; }
+dialog.leaving { pointer-events: none; animation: sink .14s ease-in forwards; } dialog.leaving::backdrop { animation: fade-out .14s ease-in forwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes from-right { from { opacity: 0; transform: translateX(28px); } }
+@keyframes bump { from { opacity: 0; transform: scale(.6); } }
+@keyframes tick { from { opacity: .4; transform: translateY(5px); } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes ticket { from { opacity: 0; transform: translateY(40px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+@keyframes sink { to { opacity: 0; transform: translateY(10px) scale(.98); } }
+@keyframes fade { from { opacity: 0; } } @keyframes fade-out { to { opacity: 0; } }
+@media (max-width: 819px) {
+  .po-open aside, .cart-open .cart, .product-form { animation: from-right .24s cubic-bezier(.2,.8,.3,1) backwards; }
+  @keyframes pop { from { transform: translateY(100%); } } @keyframes sink { to { transform: translateY(100%); } }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after, *::backdrop { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
 
 @media print {
   @page { margin: 3mm; }

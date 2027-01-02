@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { IconX } from './AdminIcons';
 
 interface ModalProps {
@@ -9,7 +9,25 @@ interface ModalProps {
   width?: string;
 }
 
+/** As long as pb-modal-out in kelana-admin.css. */
+const LEAVE_MS = 150;
+
 export const Modal: React.FC<ModalProps> = ({ open, title, onClose, children, width }) => {
+  // What was last shown stays on screen, untouchable, while it fades away.
+  const [present, setPresent] = useState(open);
+  const shown = useRef({ title, children, width });
+  const box = useRef<HTMLDivElement>(null);
+  if (open) shown.current = { title, children, width };
+  useEffect(() => {
+    if (box.current) box.current.inert = !open;
+    if (open) {
+      setPresent(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setPresent(false), LEAVE_MS);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -19,18 +37,23 @@ export const Modal: React.FC<ModalProps> = ({ open, title, onClose, children, wi
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open && !present) return null;
+  const view = shown.current;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-pbx-ui-ink/60 p-4" onMouseDown={onClose}>
+    <div
+      ref={box}
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-pbx-ui-ink/60 p-4 ${open ? 'pb-modal-in' : 'pb-modal-out'}`}
+      onMouseDown={open ? onClose : undefined}
+    >
       <div
         className="max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-pbx-ui-line bg-pbx-ui-panel shadow-[0_24px_60px_rgba(38,50,61,0.16)]"
-        style={{ maxWidth: width ?? '640px' }}
+        style={{ maxWidth: view.width ?? '640px' }}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        {title && (
+        {view.title && (
           <div className="flex items-center justify-between gap-3 border-b border-pbx-ui-line px-5 py-3.5">
-            <h3 className="font-semibold text-pbx-ui-ink">{title}</h3>
+            <h3 className="font-semibold text-pbx-ui-ink">{view.title}</h3>
             <button
               className="rounded-lg p-1.5 text-pbx-ui-ink-soft transition hover:bg-pbx-ui-fill hover:text-pbx-ui-ink"
               onClick={onClose}
@@ -40,7 +63,7 @@ export const Modal: React.FC<ModalProps> = ({ open, title, onClose, children, wi
             </button>
           </div>
         )}
-        <div className="p-5">{children}</div>
+        <div className="p-5">{view.children}</div>
       </div>
     </div>
   );

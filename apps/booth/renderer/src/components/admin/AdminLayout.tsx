@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { slidePill } from '../../lib/pill';
 import {
   IconDashboard,
   IconFilm,
@@ -50,6 +51,19 @@ const NAV_GROUPS: Array<{ title: string | null; items: NavItem[] }> = [
 const PHONE_ITEMS = [...NAV_GROUPS[0].items, ...NAV_GROUPS[1].items];
 const PHONE_MORE = [...NAV_GROUPS[2].items, ...NAV_GROUPS[3].items];
 
+/** The highlight behind the active item; it slides over when another is chosen. */
+const Pill = () => <i className="pill rounded-xl bg-pbx-ui-bg" aria-hidden="true" />;
+
+const usePill = () => {
+  const box = useRef<HTMLElement>(null);
+  const last = useRef<Element | null>(null);
+  // After every render: the menu may appear later than this hook.
+  useLayoutEffect(() => {
+    last.current = slidePill(box.current, last.current);
+  });
+  return box;
+};
+
 interface AdminLayoutProps {
   active: AdminNavArea;
   userEmail: string;
@@ -75,6 +89,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     localStorage.setItem('pb-admin-collapsed', collapsed ? '1' : '0');
   }, [collapsed]);
 
+  const sideNav = usePill();
+  const phoneNav = usePill();
   const moreActive = PHONE_MORE.some((item) => item.area === active);
   const go = (area: AdminNavArea) => {
     setMoreOpen(false);
@@ -86,10 +102,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   const quiet = 'text-pbx-ui-hi-fg/80 hover:bg-white/10 hover:text-pbx-ui-hi-fg';
 
   return (
-    <div className="flex h-[100dvh] w-screen flex-col overflow-hidden bg-pbx-ui-bg text-pbx-ui-ink md:flex-row">
+    <div className="kelana-shell flex h-[100dvh] w-screen flex-col overflow-hidden bg-pbx-ui-bg text-pbx-ui-ink md:flex-row">
       {/* Side menu (tablet and up) */}
       <aside
-        className={`kelana-nav hidden shrink-0 flex-col overflow-y-auto bg-pbx-ui-hi py-4 text-pbx-ui-hi-fg md:flex ${
+        className={`kelana-nav hidden shrink-0 flex-col overflow-y-auto overflow-x-hidden whitespace-nowrap bg-pbx-ui-hi py-4 text-pbx-ui-hi-fg transition-[width] duration-200 ease-out md:flex ${
           collapsed ? 'w-[76px] px-3' : 'w-[232px] px-3'
         }`}
       >
@@ -106,7 +122,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           </button>
         </div>
 
-        <nav aria-label="Admin" className="flex-1 space-y-5">
+        <nav ref={sideNav} aria-label="Admin" className="pill-nav flex-1 space-y-5">
           {NAV_GROUPS.map((group) => (
             <div key={group.title ?? 'home'} className="space-y-1">
               {group.title && !collapsed && <p className="px-3 pb-1 text-xs text-pbx-ui-hi-fg/70">{group.title}</p>}
@@ -117,8 +133,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                   aria-current={active === area ? 'page' : undefined}
                   aria-label={collapsed ? label : undefined}
                   title={collapsed ? label : undefined}
-                  className={`${sideButton} ${active === area ? 'bg-pbx-ui-bg text-pbx-ui-hi' : quiet}`}
+                  className={`${sideButton} ${active === area ? 'text-pbx-ui-hi' : quiet}`}
                 >
+                  {active === area && <Pill />}
                   <Icon className="h-5 w-5 shrink-0" />
                   {!collapsed && <span className="truncate">{label}</span>}
                 </button>
@@ -149,19 +166,21 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         </div>
       </aside>
 
-      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 md:p-8">{children}</main>
+      {/* A new screen starts at the top and glides in. */}
+      <main key={active} className="pb-screen-in min-h-0 min-w-0 flex-1 overflow-y-auto p-4 md:p-8">{children}</main>
 
       {/* Bottom menu (phone) */}
-      <nav aria-label="Admin" className="kelana-nav flex shrink-0 bg-pbx-ui-hi px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav ref={phoneNav} aria-label="Admin" className="pill-nav kelana-nav flex shrink-0 bg-pbx-ui-hi px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
         {PHONE_ITEMS.map(({ area, label, short, Icon }) => (
           <button
             key={area}
             onClick={() => go(area)}
             aria-current={active === area ? 'page' : undefined}
-            className={`my-1.5 flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl py-2 text-xs font-semibold ${
-              active === area ? 'bg-pbx-ui-bg text-pbx-ui-hi' : 'text-pbx-ui-hi-fg/80'
+            className={`my-1.5 flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl py-2 text-xs font-semibold transition-colors ${
+              active === area ? 'text-pbx-ui-hi' : 'text-pbx-ui-hi-fg/80'
             }`}
           >
+            {active === area && <Pill />}
             <Icon className="h-5 w-5" />
             {short ?? label}
           </button>
@@ -169,10 +188,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         <button
           onClick={() => setMoreOpen(true)}
           aria-haspopup="dialog"
-          className={`my-1.5 flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl py-2 text-xs font-semibold ${
-            moreActive ? 'bg-pbx-ui-bg text-pbx-ui-hi' : 'text-pbx-ui-hi-fg/80'
+          className={`my-1.5 flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl py-2 text-xs font-semibold transition-colors ${
+            moreActive ? 'text-pbx-ui-hi' : 'text-pbx-ui-hi-fg/80'
           }`}
         >
+          {moreActive && <Pill />}
           <IconMenu className="h-5 w-5" />
           More
         </button>
