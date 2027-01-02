@@ -6,7 +6,7 @@ import { Dialog, Problem } from './ui';
 const BUCKET = '/storage/v1/object/public/frame-templates/';
 /** The gallery serves small copies; the originals are several MB each. */
 const small = (url: string) => (url.includes(BUCKET) ? `https://gallery.ruangkelana.com/frame/${url.split(BUCKET)[1]}` : url);
-const Preview = ({ frame }: { frame: PickFrame }) => (
+export const FramePreview = ({ frame }: { frame: PickFrame }) => (
   <img src={small(frame.preview_url)} onError={(e) => { if (e.currentTarget.src !== frame.preview_url) e.currentTarget.src = frame.preview_url; }} alt="" loading="lazy" />
 );
 
@@ -50,7 +50,7 @@ export const FramePicker = ({ order, label, onPicked, onStale }: { order: GuestO
         const frame = frames?.find((f) => f.id === v.frame_id);
         return (
           <button type="button" key={v.code} className="frame-row" disabled={!frames} onClick={() => { setError(''); setOpen(v); }}>
-            <span className="frame-thumb">{frame ? <Preview frame={frame} /> : '?'}</span>
+            <span className="frame-thumb">{frame ? <FramePreview frame={frame} /> : '?'}</span>
             <span className="grow"><small>{title}</small><b>{frame?.name ?? 'Belum dipilih'}</b></span>
             <em>{frame ? 'Ganti' : 'Pilih'}</em>
           </button>
@@ -63,7 +63,7 @@ export const FramePicker = ({ order, label, onPicked, onStale }: { order: GuestO
           <div className="frame-grid">
             {frames.map((f) => (
               <button type="button" key={f.id} aria-pressed={open.frame_id === f.id} disabled={Boolean(busy)} onClick={() => void choose(f)}>
-                <span className="frame-thumb"><Preview frame={f} /></span>
+                <span className="frame-thumb"><FramePreview frame={f} /></span>
                 <b>{busy === f.id ? 'Menyimpan…' : f.name}</b>
               </button>
             ))}
