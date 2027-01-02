@@ -1,10 +1,10 @@
-import { lookFilter, withSmoothSkin } from './looks';
+import { AUTO_GRADE, lookFilter, withSmoothSkin } from './looks';
 
 export interface FilterOption {
   id: string;
   name: string;
   className: string;
-  // A Kelana look (`look(...)`) or a plain CSS filter. Draw it with
+  // A Kelana look (`look(...)`), the automatic grading or a plain CSS filter. Draw it with
   // `filteredSource` (canvas) or `FilteredImage` (screen) so both always match.
   canvasFilter: string;
 }
@@ -15,6 +15,7 @@ export interface FilterOption {
  */
 export const FILTERS: FilterOption[] = [
   { id: 'original', name: 'Original', className: '', canvasFilter: 'none' },
+  { id: 'auto', name: 'Auto', className: '', canvasFilter: AUTO_GRADE },
   { id: 'look-cerah', name: 'Cerah', className: '', canvasFilter: lookFilter('cerah') },
   { id: 'look-kelana', name: 'Kelana', className: '', canvasFilter: lookFilter('kelana') },
   { id: 'look-film', name: 'Film', className: '', canvasFilter: lookFilter('film') },

@@ -1309,7 +1309,7 @@ export const OrganizeScreen: React.FC<{ token: string }> = ({ token }) => {
                 <span
                   className={`block h-12 w-12 overflow-hidden rounded-full border-[3px] bg-pbx-ink ${selected ? 'border-pbx-brand' : 'border-transparent'}`}
                 >
-                  {sample && <FilteredImage src={sample} alt="" filter={option.canvasFilter} maxSide={240} className="h-full w-full object-cover" />}
+                  {sample && <FilteredImage src={sample} alt="" filter={option.canvasFilter} maxSide={240} searchFaces={false} className="h-full w-full object-cover" />}
                 </span>
                 <span className={`text-[0.65rem] ${selected ? 'font-black text-pbx-brand-strong' : 'font-bold text-pbx-ink/70'}`}>{option.name}</span>
               </button>

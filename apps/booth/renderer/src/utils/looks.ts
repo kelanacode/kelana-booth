@@ -56,9 +56,17 @@ const SMOOTH = ' smooth-skin';
 /** Adds (or not) the skin smoothing to a filter; it combines with every look. */
 export const withSmoothSkin = (filter: string, smooth: boolean): string => (smooth ? filter + SMOOTH : filter);
 
-export const splitSmoothSkin = (filter: string | undefined): { filter: string; smooth: boolean } => {
-  const value = filter || 'none';
-  return value.endsWith(SMOOTH) ? { filter: value.slice(0, -SMOOTH.length), smooth: true } : { filter: value, smooth: false };
+/** The automatic grading, on its own or before a look: `auto-grade look(film)`. */
+export const AUTO_GRADE = 'auto-grade';
+
+/** Takes the per-photo corrections (see `photoFixes`) off a filter string. */
+export const splitFilter = (filter: string | undefined): { filter: string; smooth: boolean; auto: boolean } => {
+  let value = filter || 'none';
+  const smooth = value.endsWith(SMOOTH);
+  if (smooth) value = value.slice(0, -SMOOTH.length);
+  const auto = value.startsWith(AUTO_GRADE);
+  if (auto) value = value.slice(AUTO_GRADE.length).trim() || 'none';
+  return { filter: value, smooth, auto };
 };
 
 /**
