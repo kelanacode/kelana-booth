@@ -52,3 +52,6 @@ docs/last-rodeo-start-screens-v2.jpg
 
 # Wrangler local state
 .wrangler/
+
+# Python packages downloaded by mistake
+*.whl
