@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { messageOf, type PosEvent } from '../lib/data';
-import { localPhone, rupiah, voucherCode, wibClock, wibDate, wibDay } from '../lib/format';
-import { confirmOrder, guestChat, loadOrders, loadPoSettings, orderItems, rejectOrder, savePoSettings, type OrderStatus, type PoSettings, type StaffOrder } from '../lib/preorder';
+import { dayAndClock, localPhone, rupiah, voucherCode, wibClock, wibDate, wibDay } from '../lib/format';
+import { confirmOrder, guestChat, loadOrders, loadPoSettings, loadProof, orderItems, rejectOrder, savePoSettings, type OrderStatus, type PoSettings, type StaffOrder } from '../lib/preorder';
 import { Dialog, Problem } from '../ui';
 
 type Filter = 'check' | 'today' | 'tomorrow' | 'all';
 const STATUS: Record<OrderStatus, string> = { unpaid: 'Belum bayar', claimed: 'Perlu dicek', paid: 'Lunas', rejected: 'Ditolak', expired: 'Waktu habis', cancelled: 'Dibatalkan' };
 type Setup = Awaited<ReturnType<typeof loadPoSettings>>;
 
-export const PreorderScreen = ({ event, eventSelect, admin, paymentReady, hasSessions, onOpen }: { event?: PosEvent; eventSelect: ReactNode; admin: boolean; paymentReady: boolean; hasSessions: boolean; onOpen: (tab: 'akun' | 'produk') => void }) => {
+export const PreorderScreen = ({ event, openOrder, eventSelect, admin, paymentReady, hasSessions, onOpen }: { event?: PosEvent; openOrder: string | null; eventSelect: ReactNode; admin: boolean; paymentReady: boolean; hasSessions: boolean; onOpen: (tab: 'akun' | 'produk') => void }) => {
   const [orders, setOrders] = useState<StaffOrder[] | null>(null);
   const [setup, setSetup] = useState<Setup | null>(null);
   const [filter, setFilter] = useState<Filter>('check');
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(openOrder);
   const [dialog, setDialog] = useState<'setup' | 'link' | null>(null);
   const [error, setError] = useState('');
   const eventId = event?.id;
@@ -90,6 +90,27 @@ export const PreorderScreen = ({ event, eventSelect, admin, paymentReady, hasSes
   );
 };
 
+const Proof = ({ orderId, stamp }: { orderId: string; stamp: string }) => {
+  const [proof, setProof] = useState<Awaited<ReturnType<typeof loadProof>> | undefined>(undefined);
+  const [error, setError] = useState('');
+  const [large, setLarge] = useState(false);
+  // stamp changes when the guest sends the order in again
+  useEffect(() => {
+    let gone = false;
+    loadProof(orderId).then((p) => !gone && (setProof(p), setError('')), (e) => !gone && setError(messageOf(e)));
+    return () => { gone = true; };
+  }, [orderId, stamp]);
+  if (error) return <Problem>{error}</Problem>;
+  if (proof === undefined) return <p className="muted">Memuat bukti bayar…</p>;
+  if (!proof) return <p className="muted">Tamu belum mengirim bukti bayar.</p>;
+  return (
+    <>
+      <button className="proof-open" onClick={() => setLarge(true)}><img className="proof" src={proof.image} alt="Bukti bayar dari tamu" /><span>Bukti bayar, {dayAndClock(proof.sent_at)}<small>Ketuk untuk memperbesar</small></span></button>
+      {large && <Dialog title="Bukti bayar" onClose={() => setLarge(false)}><img className="proof full" src={proof.image} alt="Bukti bayar dari tamu" /></Dialog>}
+    </>
+  );
+};
+
 const Detail = ({ order: o, eventName, onClose, onChanged }: { order: StaffOrder; eventName: string; onClose: () => void; onChanged: () => Promise<void> }) => {
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -126,6 +147,7 @@ const Detail = ({ order: o, eventName, onClose, onChanged }: { order: StaffOrder
           <li><span>Email voucher</span><b>{o.email_sent_at ? 'Terkirim' : 'Sedang dikirim'}</b></li>
         </ul>
       )}
+      {o.status !== 'cancelled' && <Proof orderId={o.id} stamp={`${o.status}${o.claimed_at ?? ''}`} />}
       <div className="po-actions">
         {undecided && <p className="note">Cek notifikasi QRIS: uang harus sudah masuk, bukan hanya ada fotonya.</p>}
         {(o.status === 'expired' || o.status === 'rejected') && <p className="muted">Jam ini mungkin sudah dipesan orang lain.</p>}

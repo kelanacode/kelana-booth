@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { messageOf, PosError } from '../lib/data';
 import { rupiah, voucherCode, wibClock, wibDate, wibDay } from '../lib/format';
-import { claimOrder, createOrder, loadOrder, loadPayment, loadPoEvent, orderItems, proofLink, type GuestOrder, type PoEvent } from '../lib/preorder';
+import { createOrder, helpLink, loadOrder, loadPayment, loadPoEvent, orderItems, sendProof, type GuestOrder, type PoEvent } from '../lib/preorder';
 import { countdown, useSecondsUntil } from '../lib/countdown';
+import { shrinkImage } from '../lib/image';
 import { useSplashUntil } from '../lib/splash';
 import { voucherQr } from '../lib/voucher';
 import { Problem } from '../ui';
@@ -171,6 +172,7 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
   const [payment, setPayment] = useState<{ qris: string | null; whatsapp: string | null } | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [proof, setProof] = useState('');
   const load = useCallback(async () => {
     try {
       setOrder(await loadOrder(id));
@@ -203,20 +205,31 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
   if (order === null) return <Shell title="Pesanan tidak ditemukan" subtitle="Cek lagi link-nya, atau hubungi Kelana." />;
 
   const when = `${wibDay(order.slot_at)} jam ${wibClock(order.slot_at)}`;
-  const claim = async () => {
+  const send = async (file?: File) => {
+    if (!file) return;
     setBusy(true);
+    setError('');
     try {
-      setOrder(await claimOrder(id));
-      setError('');
+      const image = await shrinkImage(file, 1280, 'image/jpeg', 400_000).catch(() => {
+        throw new PosError('bad_image');
+      });
+      setOrder(await sendProof(id, image));
+      setProof(image);
       window.scrollTo(0, 0);
     } catch (e) {
-      setError(e instanceof PosError && e.code === 'slot_full' ? 'Jam ini sudah diambil orang lain. Kalau kamu sudah bayar, hubungi Kelana lewat WhatsApp.' : messageOf(e));
+      setError(e instanceof PosError && e.code === 'slot_full' ? 'Jam ini sudah diambil orang lain. Kalau kamu sudah bayar, hubungi Kelana lewat WhatsApp di bawah.' : messageOf(e));
     } finally {
       setBusy(false);
     }
   };
   const chat = (label: string, main = false) => payment?.whatsapp && (
-    <a className={`btn tall ${main ? 'primary' : 'soft'}`} href={proofLink(payment.whatsapp, order, rupiah(order.total))} target="_blank" rel="noreferrer">{label}</a>
+    <a className={`btn tall ${main ? 'primary' : 'soft'}`} href={helpLink(payment.whatsapp, order, rupiah(order.total))} target="_blank" rel="noreferrer">{label}</a>
+  );
+  const upload = (label: string, main = true) => (
+    <label className={`btn tall ${main ? 'primary' : 'soft'}`} aria-disabled={busy}>
+      {busy ? 'Mengirim bukti…' : label}
+      <input type="file" accept="image/*" disabled={busy} onChange={(e) => { void send(e.target.files?.[0]); e.target.value = ''; }} />
+    </label>
   );
   const summary = (
     <ul className="plain">
@@ -231,28 +244,28 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
   if (status === 'unpaid') {
     return (
       <Shell title="Bayar pakai QRIS" subtitle={`Jam ${wibClock(order.slot_at)} disimpan untukmu sampai ${wibClock(order.expires_at)}`}
-        footer={<><PayCountdown until={order.expires_at} onEnd={load} /><Problem>{error}</Problem><button className="btn primary tall" disabled={busy || !payment?.qris} onClick={() => void claim()}>Saya sudah bayar</button></>}>
+        footer={<><PayCountdown until={order.expires_at} onEnd={load} /><Problem>{error}</Problem>{upload('Upload bukti bayar')}</>}>
         <div className="card">
           <p><span className="muted">Nominal yang harus dibayar</span><strong className="guest-amount">{rupiah(order.total)}</strong></p>
           {payment?.qris ? <><img className="guest-qris" src={payment.qris} alt="QRIS Kelana" /><a className="btn soft" style={{ alignSelf: 'stretch' }} href={payment.qris} download="qris-kelana">Simpan gambar QRIS</a></> : <p className="muted">Memuat QRIS…</p>}
         </div>
-        <p>Isi nominalnya persis {rupiah(order.total)}. Setelah berhasil, simpan bukti bayarnya lalu tekan tombol di bawah.</p>
+        <p>Isi nominalnya persis {rupiah(order.total)}. Setelah berhasil, screenshot buktinya lalu upload lewat tombol di bawah.</p>
         {summary}
       </Shell>
     );
   }
   if (status === 'claimed') {
     return (
-      <Shell title="Kirim bukti bayarmu" subtitle="Kasir akan mengecek uang yang masuk" footer={chat('Kirim bukti lewat WhatsApp', true)}>
+      <Shell title="Bukti bayar terkirim" subtitle="Kasir sedang mengecek uang yang masuk" footer={<><Problem>{error}</Problem>{upload('Ganti foto bukti', false)}{error && chat('Hubungi lewat WhatsApp')}</>}>
         <div className="card">
           <ul className="guest-steps">
             <li className="done"><i>1</i><span><b>Pesanan diterima</b><small>{when}</small></span></li>
-            <li className="done"><i>2</i><span><b>Kirim bukti bayar {rupiah(order.total)}</b><small>Lewat tombol WhatsApp di bawah</small></span></li>
+            <li className="done"><i>2</i><span><b>Bukti bayar {rupiah(order.total)} terkirim</b><small>Salah foto? Ganti lewat tombol di bawah</small></span></li>
             <li><i>3</i><span><b>Kasir mengecek uang masuk</b><small>Voucher muncul di halaman ini dan dikirim ke email</small></span></li>
           </ul>
         </div>
+        {proof && <img className="proof" src={proof} alt="Bukti bayar yang kamu kirim" />}
         <p className="note">Link halaman ini juga dikirim ke {order.email}.</p>
-        <Problem>{error}</Problem>
         {summary}
       </Shell>
     );
@@ -270,14 +283,14 @@ const OrderPage = ({ id, go }: { id: string; go: (path: string) => void }) => {
   }
   if (status === 'expired') {
     return (
-      <Shell title="Waktu bayar habis" subtitle={`Jam ${wibClock(order.slot_at)} dibuka lagi untuk orang lain`} footer={<><Problem>{error}</Problem>{error && chat('Hubungi lewat WhatsApp', true)}<button className="btn primary tall" onClick={() => go(`/po/${order.event_key}`)}>Pesan lagi</button><button className="btn soft tall" disabled={busy} onClick={() => void claim()}>Saya sudah terlanjur bayar</button></>}>
+      <Shell title="Waktu bayar habis" subtitle={`Jam ${wibClock(order.slot_at)} dibuka lagi untuk orang lain`} footer={<><Problem>{error}</Problem>{error && chat('Hubungi lewat WhatsApp', true)}<button className="btn primary tall" onClick={() => go(`/po/${order.event_key}`)}>Pesan lagi</button>{upload('Sudah terlanjur bayar? Upload bukti', false)}</>}>
         {summary}
       </Shell>
     );
   }
   return (
-    <Shell title={status === 'rejected' ? 'Pembayaran belum ditemukan' : 'Pesanan dibatalkan'} subtitle={status === 'rejected' ? 'Kasir belum menemukan uang masuk untuk pesanan ini' : order.event} footer={<>{chat('Hubungi lewat WhatsApp', true)}{again}</>}>
-      {status === 'rejected' && <p>Kalau kamu sudah bayar, kirim buktinya lewat WhatsApp supaya dicek lagi.</p>}
+    <Shell title={status === 'rejected' ? 'Pembayaran belum ditemukan' : 'Pesanan dibatalkan'} subtitle={status === 'rejected' ? 'Kasir belum menemukan uang masuk untuk pesanan ini' : order.event} footer={status === 'rejected' ? <><Problem>{error}</Problem>{upload('Upload bukti lagi')}{chat('Hubungi lewat WhatsApp')}</> : <>{chat('Hubungi lewat WhatsApp', true)}{again}</>}>
+      {status === 'rejected' && <p>Kalau kamu sudah bayar, upload lagi bukti yang jelas supaya dicek ulang.</p>}
       {summary}
     </Shell>
   );

@@ -2,7 +2,7 @@ import { DEFAULT_BOOTH_APPEARANCE, type BoothTheme } from '@photo-booth/types';
 import { renderGallery } from './gallery';
 import { qrSvgDataUrl } from './qr';
 import { EMAIL_HEADER_PNG_BASE64 } from './emailAssets';
-import { sendOrderMail, type OrderMail } from './preorderEmail';
+import { sendCheckMail, sendOrderMail, type CheckMail, type OrderMail } from './preorderEmail';
 import { renderQueuePage } from './queue';
 import {
   buildDisplayQr,
@@ -920,5 +920,10 @@ async function mailOrders(env: Env): Promise<void> {
   for (const mail of mails) {
     const sent = await sendOrderMail(env, 'https://gallery.ruangkelana.com', mail);
     if (!sent) await srpc(env, 'po_email_failed', { p_ids: [mail.id], p_mail: mail.mail });
+  }
+  const checks = await srpc(env, 'po_check_due', {});
+  for (const order of checks.ok && Array.isArray(checks.data) ? (checks.data as CheckMail[]) : []) {
+    const sent = await sendCheckMail(env, 'https://gallery.ruangkelana.com', order);
+    if (!sent) await srpc(env, 'po_check_failed', { p_id: order.id });
   }
 }

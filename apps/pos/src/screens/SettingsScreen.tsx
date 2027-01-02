@@ -83,7 +83,7 @@ const WhatsappCard = ({ whatsapp, onChanged }: { whatsapp: string | null; onChan
   return (
     <form className="card" onSubmit={(e) => { e.preventDefault(); void save(); }}>
       <h2>WhatsApp untuk PO</h2>
-      <p className="muted">Tamu mengirim bukti bayar PO ke nomor ini.</p>
+      <p className="muted">Dipakai tamu untuk bertanya kalau PO-nya bermasalah. Bukti bayar di-upload di halaman PO, bukan ke sini.</p>
       <label className="field">Nomor WhatsApp<input inputMode="tel" autoComplete="off" placeholder="0812 3456 7890" value={value} onChange={(e) => { setValue(e.target.value); setState('idle'); }} /></label>
       <Problem>{error}</Problem>
       <button className="btn primary" style={{ width: 'fit-content' }} disabled={state === 'busy'}>{state === 'busy' ? 'Menyimpan…' : state === 'saved' ? 'Tersimpan' : 'Simpan nomor'}</button>

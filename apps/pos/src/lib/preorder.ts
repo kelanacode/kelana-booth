@@ -71,7 +71,13 @@ export const createOrder = (o: NewOrder) =>
     p_email: o.email,
     p_expected_total: o.total,
   });
-export const claimOrder = (id: string) => call<GuestOrder>('po_claim', { p_id: id });
+export const sendProof = (id: string, image: string) => call<GuestOrder>('po_send_proof', { p_id: id, p_image: image });
+/** The picture a guest sent, for staff. Null when there is none. */
+export const loadProof = async (orderId: string) => {
+  const { data, error, status } = await supabase.from('pos_order_proofs').select('image,sent_at').eq('order_id', orderId).maybeSingle();
+  if (error) fail(error, status);
+  return data as { image: string; sent_at: string } | null;
+};
 export const confirmOrder = (id: string) => call<GuestOrder>('po_confirm', { p_id: id });
 export const rejectOrder = (id: string) => call<GuestOrder>('po_reject', { p_id: id });
 
@@ -89,6 +95,7 @@ export interface StaffOrder {
   total: number;
   status: OrderStatus;
   expires_at: string;
+  claimed_at: string | null;
   decided_by: string | null;
   sale: { voided_at: string | null; vouchers: OrderVoucher[] } | null;
 }
@@ -98,7 +105,7 @@ export const loadOrders = async (eventId: string): Promise<StaffOrder[]> => {
     const rows = unwrap(
       await supabase
         .from('pos_orders')
-        .select('id,code,name,phone,email,email_sent_at,slot_at,sessions,items,total,status,expires_at,decided_by,sale:pos_sales(voided_at,vouchers(code,redeemed_at,revoked_at))')
+        .select('id,code,name,phone,email,email_sent_at,slot_at,sessions,items,total,status,expires_at,claimed_at,decided_by,sale:pos_sales(voided_at,vouchers(code,redeemed_at,revoked_at))')
         .eq('event_id', eventId)
         .order('slot_at')
         .order('id')
@@ -138,9 +145,10 @@ export const savePoSettings = async (eventId: string, settings: PoSettings) => {
 };
 
 export const orderItems = (items: OrderItem[]) => items.map((i) => `${i.qty} ${i.name}`).join(', ');
-export const proofLink = (whatsapp: string, o: GuestOrder, total: string) =>
+/** Opens a chat with Kelana about this order. */
+export const helpLink = (whatsapp: string, o: GuestOrder, total: string) =>
   `https://wa.me/${whatsapp}?text=${encodeURIComponent(
-    `Halo Kelana, ini bukti bayar PO saya.\nKode: ${o.code}\nNama: ${o.name}\nEvent: ${o.event}\nJam: ${wibDay(o.slot_at)}, ${wibClock(o.slot_at)}\nTotal: ${total}\nLink pesanan: ${window.location.origin}/pesanan/${o.id}`,
+    `Halo Kelana, saya mau tanya soal PO saya.\nKode: ${o.code}\nNama: ${o.name}\nEvent: ${o.event}\nJam: ${wibDay(o.slot_at)}, ${wibClock(o.slot_at)}\nTotal: ${total}\nLink pesanan: ${window.location.origin}/pesanan/${o.id}`,
   )}`;
 /** Opens the guest's chat, with their vouchers once the order is paid. */
 export const guestChat = (o: StaffOrder, eventName: string) => {

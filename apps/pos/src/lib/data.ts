@@ -121,6 +121,8 @@ export const MESSAGES: Record<string, string> = {
   bad_phone: 'Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.',
   bad_email: 'Alamat email belum benar. Contoh: nama@gmail.com.',
   no_session: 'Pilih 1 sampai 30 sesi foto.',
+  bad_image: 'Gambar itu tidak bisa dibaca. Coba screenshot atau foto lain.',
+  too_many_uploads: 'Bukti sudah terlalu sering diganti. Hubungi Kelana lewat WhatsApp.',
   slot_full: 'Jam itu baru saja penuh. Pilih jam lain.',
   too_many_orders: 'Masih ada beberapa pesananmu yang belum selesai. Selesaikan dulu pembayarannya.',
   invalid_credentials: 'Email atau password salah.',

@@ -12,6 +12,11 @@ import { SettingsScreen } from './screens/SettingsScreen';
 
 type Tab = 'kasir' | 'po' | 'rekap' | 'produk' | 'akun';
 const EVENT_KEY = 'kelana-pos.event';
+// The email to admins opens one pre-order: /?event=<id>&po=<id>. Read once, and
+// kept until after signing in.
+const params = new URLSearchParams(window.location.search);
+const linked = { event: params.get('event'), order: params.get('po') };
+if (linked.order) window.history.replaceState(null, '', '/');
 
 export const App = () => {
   const [userId, setUserId] = useState<string | null | undefined>(undefined);
@@ -30,8 +35,8 @@ const Workspace = ({ userId }: { userId: string }) => {
   const [me, setMe] = useState<Staff | null | undefined>(undefined);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState<Tab>('kasir');
-  const [eventId, setEventId] = useState(() => localStorage.getItem(EVENT_KEY));
+  const [tab, setTab] = useState<Tab>(linked.order ? 'po' : 'kasir');
+  const [eventId, setEventId] = useState(() => linked.event ?? localStorage.getItem(EVENT_KEY));
   const [paid, setPaid] = useState<Sale | null>(null);
 
   const refresh = useCallback(async () => {
@@ -132,7 +137,7 @@ const Workspace = ({ userId }: { userId: string }) => {
           />
         )}
       </div>
-      {tab === 'po' && <PreorderScreen key={event?.id} event={event} eventSelect={select} admin={admin} paymentReady={Boolean(catalog.qris && catalog.whatsapp)} hasSessions={productsFor(catalog, event?.id ?? null).some((p) => p.category === 'sesi' && p.is_active)} onOpen={setTab} />}
+      {tab === 'po' && <PreorderScreen key={event?.id} event={event} openOrder={event?.id === linked.event ? linked.order : null} eventSelect={select} admin={admin} paymentReady={Boolean(catalog.qris && catalog.whatsapp)} hasSessions={productsFor(catalog, event?.id ?? null).some((p) => p.category === 'sesi' && p.is_active)} onOpen={setTab} />}
       {tab === 'rekap' && <RecapScreen event={event} eventSelect={select} admin={admin} />}
       {tab === 'produk' && admin && <ProductsScreen catalog={catalog} eventId={event?.id} onChanged={refresh} />}
       {tab === 'akun' && <SettingsScreen me={me} qris={catalog.qris} whatsapp={catalog.whatsapp} onChanged={refresh} />}

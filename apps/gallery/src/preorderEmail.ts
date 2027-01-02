@@ -1,22 +1,34 @@
 /**
  * Emails to guests who pre-order in the POS (apps/pos): the link to follow a new
- * order, and the vouchers once it is paid. The database hands out each mail once.
+ * order, and the vouchers once it is paid. Also tells the admins when an order waits
+ * for a check. The database hands out each mail once.
  */
 import qrcode from 'qrcode-generator';
-import { renderOrderEmail, renderVoucherEmail } from './emailTemplate';
+import { renderCheckEmail, renderOrderEmail, renderVoucherEmail } from './emailTemplate';
 
-export interface OrderMail {
-  mail: 'link' | 'voucher';
+interface Order {
   id: string;
   code: string;
   name: string;
-  email: string;
   event: string;
   slot_at: string;
   expires_at: string;
   total: number;
   items: { name: string; qty: number }[];
+}
+export interface OrderMail extends Order {
+  mail: 'link' | 'voucher';
+  email: string;
   vouchers: { code: string; redeemed_at: string | null; revoked_at: string | null }[];
+}
+export interface CheckMail extends Order {
+  to: string[];
+  event_id: string;
+  claimed_at: string;
+}
+interface MailEnv {
+  RESEND_API_KEY?: string;
+  ORDER_EMAIL_FROM?: string;
 }
 
 /** Mail clients show neither SVG nor data: pictures, so each QR travels as an attached GIF. */
@@ -27,53 +39,61 @@ const qrGif = (text: string): string => {
   return qr.createDataURL(10, 20).split(',')[1];
 };
 
-export async function sendOrderMail(
-  env: { RESEND_API_KEY?: string; ORDER_EMAIL_FROM?: string },
-  origin: string,
-  order: OrderMail,
-): Promise<boolean> {
-  if (!env.RESEND_API_KEY) return false;
-  const vouchers = order.vouchers.filter((v) => !v.revoked_at).map((v, i) => ({ raw: v.code, code: `${v.code.slice(0, 4)}-${v.code.slice(4)}`, cid: `voucher-${i + 1}` }));
+const WIB = { timeZone: 'Asia/Jakarta' } as const;
+const clock = (date: Date) => date.toLocaleTimeString('id-ID', { ...WIB, hour: '2-digit', minute: '2-digit' });
+const oneLine = (value: string) => value.replace(/\s+/g, ' ');
+
+/** What every order email shows. */
+const details = (order: Order, origin: string) => {
   const at = new Date(order.slot_at);
-  const wib = { timeZone: 'Asia/Jakarta' } as const;
-  const clock = (date: Date) => date.toLocaleTimeString('id-ID', { ...wib, hour: '2-digit', minute: '2-digit' });
-  const event = order.event.replace(/\s+/g, ' ');
-  const isLink = order.mail === 'link';
-  const subject = isLink ? `Pesanan ${order.code} di ${event}` : `Voucher foto kamu di ${event}`;
-  const shared = {
-    subject,
+  return {
     event: order.event,
-    when: `${at.toLocaleDateString('id-ID', { ...wib, weekday: 'long', day: 'numeric', month: 'long' })}, ${clock(at)}`,
+    when: `${at.toLocaleDateString('id-ID', { ...WIB, weekday: 'long', day: 'numeric', month: 'long' })}, ${clock(at)}`,
     items: order.items.map((i) => `${i.qty} ${i.name}`).join(', '),
     total: `Rp${String(order.total).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`,
     orderCode: order.code,
-    link: `https://pos.ruangkelana.com/pesanan/${order.id}`,
     headerUrl: `${origin}/assets/email-header.png`,
   };
-  const { html, text } = isLink
-    ? renderOrderEmail({ ...shared, holdUntil: clock(new Date(order.expires_at)) })
-    : renderVoucherEmail({ ...shared, name: order.name, vouchers });
+};
+
+/** The key keeps a retry after a timeout from mailing twice. */
+const send = async (env: MailEnv, key: string, mail: { to: string[]; subject: string; html: string; text: string; attachments?: unknown[] }): Promise<boolean> => {
+  if (!env.RESEND_API_KEY) return false;
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: {
-        authorization: `Bearer ${env.RESEND_API_KEY}`,
-        'content-type': 'application/json',
-        // A retry after a timeout must not mail the guest twice.
-        'idempotency-key': `po-${order.mail}/${order.id}`,
-      },
-      body: JSON.stringify({
-        from: env.ORDER_EMAIL_FROM || 'Kelana Photobooth <pesanan@send.ruangkelana.com>',
-        to: [order.email],
-        subject,
-        html,
-        text,
-        attachments: isLink ? undefined : vouchers.map((v) => ({ filename: `${v.cid}.gif`, content: qrGif(v.raw), content_type: 'image/gif', content_id: v.cid })),
-      }),
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'idempotency-key': key },
+      body: JSON.stringify({ from: env.ORDER_EMAIL_FROM || 'Kelana Photobooth <pesanan@send.ruangkelana.com>', ...mail }),
       signal: AbortSignal.timeout(10000),
     });
     return response.ok;
   } catch {
     return false;
   }
+};
+
+export async function sendOrderMail(env: MailEnv, origin: string, order: OrderMail): Promise<boolean> {
+  const event = oneLine(order.event);
+  const shared = { ...details(order, origin), link: `https://pos.ruangkelana.com/pesanan/${order.id}` };
+  const key = `po-${order.mail}/${order.id}`;
+  if (order.mail === 'link') {
+    const subject = `Pesanan ${order.code} di ${event}`;
+    return send(env, key, { to: [order.email], subject, ...renderOrderEmail({ ...shared, subject, holdUntil: clock(new Date(order.expires_at)) }) });
+  }
+  const subject = `Voucher foto kamu di ${event}`;
+  const vouchers = order.vouchers.filter((v) => !v.revoked_at).map((v, i) => ({ raw: v.code, code: `${v.code.slice(0, 4)}-${v.code.slice(4)}`, cid: `voucher-${i + 1}` }));
+  return send(env, key, {
+    to: [order.email],
+    subject,
+    ...renderVoucherEmail({ ...shared, subject, name: order.name, vouchers }),
+    attachments: vouchers.map((v) => ({ filename: `${v.cid}.gif`, content: qrGif(v.raw), content_type: 'image/gif', content_id: v.cid })),
+  });
+}
+
+/** One message to all admins, opening the order in the POS. */
+export async function sendCheckMail(env: MailEnv, origin: string, order: CheckMail): Promise<boolean> {
+  const shared = details(order, origin);
+  const subject = `Cek PO ${order.code}: ${oneLine(order.name)}, ${shared.total}`;
+  const link = `https://pos.ruangkelana.com/?event=${order.event_id}&po=${order.id}`;
+  return send(env, `po-check/${order.id}/${Date.parse(order.claimed_at)}`, { to: order.to.slice(0, 50), subject, ...renderCheckEmail({ ...shared, subject, link, name: order.name }) });
 }

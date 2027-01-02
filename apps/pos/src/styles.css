@@ -183,6 +183,9 @@ select { height: 44px; max-width: 100%; padding: 0 10px; border: 2px solid var(-
 .slots button[aria-pressed='true'] { background: var(--blue); color: #fff; } .slots [aria-pressed='true'] small { color: #d5e1eb; } .slots button:disabled { background: #ede4d3; color: #6b6555; }
 .guest .field small { margin-top: 6px; }
 .guest-amount { display: block; font-size: 38px; line-height: 1.15; color: var(--blue); } .guest-qris { width: 100%; max-height: 60vh; object-fit: contain; }
+.guest label.btn { position: relative; } label.btn[aria-disabled='true'] { opacity: 0.6; }
+.proof { display: block; width: 100%; max-height: 360px; object-fit: contain; border-radius: 12px; background: #ece6d9; } .proof.full { max-height: 70vh; }
+.proof-open { display: flex; align-items: center; gap: 12px; padding: 0; background: none; text-align: left; font-weight: 700; border-radius: 12px; } .proof-open .proof { flex: none; width: 88px; height: 112px; object-fit: cover; object-position: top; } .proof-open small { display: block; font-weight: 400; color: var(--muted); }
 .countdown { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
 .countdown b { font-size: 26px; line-height: 1.1; color: var(--blue); font-variant-numeric: tabular-nums; text-align: right; } .countdown.late b { color: var(--danger); } .card.countdown { flex-direction: column; align-items: flex-start; gap: 4px; } .card.countdown b { font-size: 32px; text-align: left; }
 .guest-steps { display: flex; flex-direction: column; gap: 16px; } .guest-steps li { display: flex; gap: 12px; } .guest-steps i { flex: none; width: 28px; height: 28px; border-radius: 14px; background: #ece6d9; font-style: normal; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; } .guest-steps .done i { background: var(--blue); color: #fff; } .guest-steps small { color: var(--muted); }

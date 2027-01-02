@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 let offset = 0;
 const synced = fetch('/', { method: 'HEAD', cache: 'no-store' }).then((res) => {
   const server = Date.parse(res.headers.get('date') ?? '');
-  if (server) offset = server - Date.now();
+  // The header drops the part of a second, so count it in: never show too much time.
+  if (server) offset = server + 1000 - Date.now();
 }).catch(() => undefined);
 
 /** Whole seconds until a moment, never below zero. Ticks every second. */

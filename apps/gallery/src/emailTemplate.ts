@@ -322,11 +322,18 @@ export type OrderEmailInput = Omit<VoucherEmailInput, 'vouchers' | 'name'> & {
   holdUntil: string;
 };
 
-/**
- * "We have your order" email with the link to follow it. Sent before any
- * payment, to an address nobody has checked, so it repeats nothing the sender typed.
- */
-export function renderOrderEmail(input: OrderEmailInput): { html: string; text: string } {
+interface Notice {
+  headline: string;
+  preheader: string;
+  /** Plain text; *stars* make a part bold. */
+  intro: string;
+  rows: [label: string, value: string][];
+  button: string;
+  foot: string[];
+}
+
+/** One message, the order's details and one button. */
+function renderNotice(input: Pick<OrderEmailInput, 'subject' | 'link' | 'headerUrl'>, notice: Notice): { html: string; text: string } {
   const link = escapeHtml(input.link);
   const header = escapeHtml(input.headerUrl);
 
@@ -339,7 +346,7 @@ export function renderOrderEmail(input: OrderEmailInput): { html: string; text: 
 <title>${escapeHtml(input.subject)}</title>
 </head>
 <body style="margin:0;padding:0;background:${YELLOW};">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${YELLOW};">Pantau status pesananmu lewat link ini.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${YELLOW};">${escapeHtml(notice.preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${YELLOW};">
 <tr><td align="center" style="padding:0;">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:${CREAM};">
@@ -348,23 +355,23 @@ export function renderOrderEmail(input: OrderEmailInput): { html: string; text: 
     </td></tr>
 
     <tr><td style="padding:34px 28px 8px 28px;background:${CREAM};">
-      <div style="font-family:${SANS};font-weight:900;font-size:36px;line-height:1.05;color:${NAVY};letter-spacing:-0.5px;margin:0;">PESANANMU SUDAH MASUK</div>
+      <div style="font-family:${SANS};font-weight:900;font-size:36px;line-height:1.05;color:${NAVY};letter-spacing:-0.5px;margin:0;">${escapeHtml(notice.headline.toUpperCase())}</div>
     </td></tr>
     <tr><td style="padding:14px 28px 6px 28px;background:${CREAM};font-family:${SANS};font-size:16px;line-height:1.55;color:${INK};">
-      Pantau status pesananmu lewat tombol di bawah. Kalau belum bayar, selesaikan sebelum jam <b>${escapeHtml(input.holdUntil)} WIB</b> supaya jamnya tidak diambil orang lain.
+      ${escapeHtml(notice.intro).replace(/\*([^*]+)\*/g, '<b>$1</b>')}
     </td></tr>
     <tr><td style="padding:10px 28px 12px 28px;background:${CREAM};">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${detailRow('Event', input.event)}${detailRow('Datang', input.when)}${detailRow('Pesanan', input.items)}${detailRow('Total', input.total)}${detailRow('Kode PO', input.orderCode)}</table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${notice.rows.map(([label, value]) => detailRow(label, value)).join('')}</table>
     </td></tr>
     <tr><td align="center" style="padding:16px 28px 12px 28px;background:${CREAM};">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
         <td align="center" bgcolor="${NAVY}" style="background:${NAVY};border-radius:14px;">
-          <a href="${link}" style="display:inline-block;padding:15px 30px;font-family:${SANS};font-weight:800;font-size:16px;color:${YELLOW};text-decoration:none;border-radius:14px;">Lihat pesananku</a>
+          <a href="${link}" style="display:inline-block;padding:15px 30px;font-family:${SANS};font-weight:800;font-size:16px;color:${YELLOW};text-decoration:none;border-radius:14px;">${escapeHtml(notice.button)}</a>
         </td>
       </tr></table>
     </td></tr>
     <tr><td align="center" style="padding:6px 28px 34px 28px;background:${CREAM};font-family:${SANS};font-size:14px;line-height:1.5;color:${INK};">
-      Voucher foto muncul di halaman itu dan dikirim ke email ini setelah lunas.<br/>Merasa tidak memesan? Abaikan saja email ini.
+      ${notice.foot.map(escapeHtml).join('<br/>')}
     </td></tr>
 
     <tr><td style="background:${YELLOW};padding:16px 22px;">
@@ -381,20 +388,50 @@ export function renderOrderEmail(input: OrderEmailInput): { html: string; text: 
   const text = [
     `KELANA PHOTOBOOTH`,
     ``,
-    `Pesananmu sudah masuk.`,
-    `Event: ${input.event}`,
-    `Datang: ${input.when}`,
-    `Pesanan: ${input.items}`,
-    `Total: ${input.total}`,
-    `Kode PO: ${input.orderCode}`,
+    notice.headline,
+    notice.intro.replace(/\*/g, ''),
     ``,
-    `Kalau belum bayar, selesaikan sebelum jam ${input.holdUntil} WIB.`,
-    `Pantau pesananmu: ${input.link}`,
+    ...notice.rows.map(([label, value]) => `${label}: ${value}`),
     ``,
-    `Merasa tidak memesan? Abaikan saja email ini.`,
+    `${notice.button}: ${input.link}`,
+    ``,
+    ...notice.foot,
     ``,
     `@kelanacirebon_ · WA 0852-8756-0280`,
   ].join('\n');
 
   return { html, text };
 }
+
+const orderRows = (input: Omit<OrderEmailInput, 'holdUntil'>): Notice['rows'] => [
+  ['Event', input.event],
+  ['Datang', input.when],
+  ['Pesanan', input.items],
+  ['Total', input.total],
+  ['Kode PO', input.orderCode],
+];
+
+/**
+ * "We have your order" email with the link to follow it. Sent before any
+ * payment, to an address nobody has checked, so it repeats nothing the sender typed.
+ */
+export const renderOrderEmail = (input: OrderEmailInput) =>
+  renderNotice(input, {
+    headline: 'Pesananmu sudah masuk',
+    preheader: 'Pantau status pesananmu lewat link ini.',
+    intro: `Pantau status pesananmu lewat tombol di bawah. Kalau belum bayar, selesaikan sebelum jam *${input.holdUntil} WIB* supaya jamnya tidak diambil orang lain.`,
+    rows: orderRows(input),
+    button: 'Lihat pesananku',
+    foot: ['Voucher foto muncul di halaman itu dan dikirim ke email ini setelah lunas.', 'Merasa tidak memesan? Abaikan saja email ini.'],
+  });
+
+/** To the admins: a guest sent proof of payment, and someone has to check the money. */
+export const renderCheckEmail = (input: Omit<OrderEmailInput, 'holdUntil'> & { name: string }) =>
+  renderNotice(input, {
+    headline: 'Ada PO yang perlu dicek',
+    preheader: 'Tamu sudah mengirim bukti bayar.',
+    intro: 'Tamu sudah mengirim bukti bayar. Pastikan uangnya benar-benar masuk di notifikasi QRIS, lalu konfirmasi di POS. Voucher tamu baru keluar setelah dikonfirmasi.',
+    rows: [['Nama', input.name.replace(/\s+/g, ' ')], ...orderRows(input)],
+    button: 'Cek di POS',
+    foot: ['Email ini dikirim ke semua admin Kelana yang aktif.'],
+  });
