@@ -9,6 +9,7 @@ import { shrinkImage } from '../lib/image';
 import { useSplashUntil } from '../lib/splash';
 import { voucherTitle, voucherQr } from '../lib/voucher';
 import { SleepingCamera } from '../SleepingCamera';
+import { WhatYouGet } from '../WhatYouGet';
 import { Problem } from '../ui';
 
 const LAST = 'kelana-po.last';
@@ -138,6 +139,7 @@ const OrderForm = ({ eventKey, go }: { eventKey: string; go: (path: string) => v
               </li>
             ))}
           </ul>
+          <WhatYouGet products={event.products} cart={qty} />
         </section>
         <section>
           <div className="row-between">

@@ -250,6 +250,13 @@ dialog.leaving { pointer-events: none; animation: sink .14s ease-in forwards; } 
   .po-open aside, .cart-open .cart, .product-form { animation: from-right .24s cubic-bezier(.2,.8,.3,1) backwards; }
   @keyframes pop { from { transform: translateY(100%); } } @keyframes sink { to { transform: translateY(100%); } }
 }
+.get { margin-top: 10px; padding: 16px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 2px var(--gold); } .get h3 { margin: 0 0 14px; font-size: 17px; font-weight: 800; color: var(--blue); } .get.empty { box-shadow: none; background: #ece6d9; }
+.get small { display: block; margin-top: 2px; font-size: 14px; font-weight: 500; color: var(--muted); } .get li { font-weight: 700; }
+.get-strips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .get-strips span { width: 46px; } .get-strips .sheet { width: 100px; } .get-strips svg { display: block; width: 100%; height: auto; }
+.get-strips span { animation: print .38s cubic-bezier(.2,.8,.3,1) backwards; } .get-strips b { display: block; margin-top: 6px; font-size: 18px; text-align: center; color: var(--blue); }
+.get-prints > ul { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px 24px; } .get-prints li { position: relative; padding-left: 22px; } .get .dot { position: absolute; left: 0; top: 4px; width: 14px; height: 14px; border-radius: 4px; background: var(--blue); } .get .dot.gold { background: var(--gold); }
+.get-more-items { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; } .get-more-items li { display: flex; align-items: center; gap: 12px; } .get-more-items svg { flex: none; width: 52px; height: 60px; object-fit: contain; }
+@keyframes print { from { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(-14px); } }
 .guest.centered header { text-align: center; } .guest.centered header img { margin-inline: auto; } .closed { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; } .guest .closed h2 { margin-top: 8px; font-size: 22px; } .closed p { max-width: 40ch; text-wrap: pretty; }
 .sleeper { width: 100%; max-width: 340px; height: auto; }
 .sleeper .breathe { transform-origin: 200px 280px; animation: breathe 3.6s ease-in-out infinite alternate; }
