@@ -7,6 +7,7 @@ import AccessSetupPanel from './setup/AccessSetupPanel';
 import EventSetupPanel from './setup/EventSetupPanel';
 import { needsEventChoice, useBoothEvent } from '../lib/boothEvent';
 import RemoteSetupPanel from './setup/RemoteSetupPanel';
+import StaffStartPanel from './setup/StaffStartPanel';
 import OfflineSetupPanel from './setup/OfflineSetupPanel';
 import { PageHeader } from '../components/admin/PageHeader';
 import { KelanaLogo, KelanaMark } from '../components/brand/KelanaLogo';
@@ -32,7 +33,7 @@ const TAB_DESCRIPTIONS: Record<SetupTab, string> = {
   flow: 'How customers capture: retake, timed session or auto sequence.',
   output: 'Which results are produced and uploaded to the gallery.',
   access: 'Who can start a session: open to everyone, or only with a voucher QR.',
-  remote: 'Control the booth flow from a phone over the local network.',
+  remote: 'Start sessions from the POS, or control the booth flow from a phone over the local network.',
   offline: 'Frames and GIF frames read from an event folder on this PC.',
 };
 
@@ -86,7 +87,12 @@ export const BoothSetUpScreen: React.FC = () => {
         {tab === 'flow' && <FlowSetupPanel />}
         {tab === 'output' && <OutputSetupPanel />}
         {tab === 'access' && <AccessSetupPanel />}
-        {tab === 'remote' && <RemoteSetupPanel />}
+        {tab === 'remote' && (
+          <>
+            <StaffStartPanel />
+            <RemoteSetupPanel />
+          </>
+        )}
         {tab === 'offline' && <OfflineSetupPanel />}
         </section>
       </main>

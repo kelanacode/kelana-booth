@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { BoothsDialog, StartAtBooth } from '../Booths';
 import { FramePreview } from '../FramePicker';
 import { messageOf, type PosEvent } from '../lib/data';
 import { dayAndClock, voucherCode, wibDate, wibDay, wibRange } from '../lib/format';
@@ -17,9 +18,10 @@ interface Props {
   eventSelect: ReactNode;
   /** Events this account can switch to. */
   choices: PosEvent[];
+  admin: boolean;
   onEvent: (id: string) => void;
 }
-export const ScanScreen = ({ event, eventSelect, choices, onEvent }: Props) => {
+export const ScanScreen = ({ event, eventSelect, choices, admin, onEvent }: Props) => {
   const video = useRef<HTMLVideoElement>(null);
   const [attempt, setAttempt] = useState(0);
   const [cameraError, setCameraError] = useState('');
@@ -29,6 +31,8 @@ export const ScanScreen = ({ event, eventSelect, choices, onEvent }: Props) => {
   const [result, setResult] = useState<VoucherCheck | null>(null);
   const [error, setError] = useState('');
   const [hint, setHint] = useState('');
+  const [started, setStarted] = useState('');
+  const [setup, setSetup] = useState(false);
   const eventId = event?.id;
   // The camera stays on behind a result, so the next guest is read at once.
   const resting = useRef(false);
@@ -39,6 +43,7 @@ export const ScanScreen = ({ event, eventSelect, choices, onEvent }: Props) => {
     setCode(found);
     setResult(null);
     setError('');
+    setStarted('');
     setHint('');
     navigator.vibrate?.(60);
     try {
@@ -124,7 +129,7 @@ export const ScanScreen = ({ event, eventSelect, choices, onEvent }: Props) => {
   return (
     <main className="scan">
       <div className="narrow-only">{eventSelect}</div>
-      <div><small className="muted">Scan voucher untuk</small><h1>{event.name}</h1></div>
+      <div className="row-between"><div><small className="muted">Scan voucher untuk</small><h1>{event.name}</h1></div>{admin && <button className="btn white" onClick={() => setSetup(true)}>Atur booth</button>}</div>
       <div className="scan-view" hidden={Boolean(code)}>
         <video ref={video} playsInline muted />
         {cameraError ? (
@@ -134,11 +139,13 @@ export const ScanScreen = ({ event, eventSelect, choices, onEvent }: Props) => {
       {code ? (
         <>
           {result ? (
-            <Result result={result} code={code} switchable={choices.some((e) => e.id === result.event_id)} onSwitch={onEvent} />
+            <Result result={result} code={code} started={started} switchable={choices.some((e) => e.id === result.event_id)} onSwitch={onEvent}>
+              {result.status === 'ok' && !started && <StartAtBooth key={code} eventId={event.id} code={code} admin={admin} onStarted={setStarted} onSetup={() => setSetup(true)} />}
+            </Result>
           ) : error ? (
             <><Problem>{error}</Problem><button className="btn white tall" onClick={() => void look(code, event.id)}>Cek lagi {voucherCode(code)}</button></>
           ) : <p className="empty" role="status">Mengecek {voucherCode(code)}…</p>}
-          <button className="btn primary tall scan-next" onClick={next}>Scan berikutnya</button>
+          <button className={`btn tall scan-next ${result?.status === 'ok' && !started ? 'white' : 'primary'}`} onClick={next}>Scan berikutnya</button>
         </>
       ) : (
         <>
@@ -149,6 +156,7 @@ export const ScanScreen = ({ event, eventSelect, choices, onEvent }: Props) => {
           </form>
         </>
       )}
+      {setup && <BoothsDialog eventId={event.id} onClose={() => setSetup(false)} />}
     </main>
   );
 };
@@ -161,21 +169,22 @@ const HEAD: Record<VoucherCheck['status'], [string, string]> = {
   unknown: ['bad', 'Voucher tidak ditemukan'],
   other_event: ['bad', 'Bukan untuk event ini'],
 };
-const Result = ({ result: r, code, switchable, onSwitch }: { result: VoucherCheck; code: string; switchable: boolean; onSwitch: (id: string) => void }) => {
+const Result = ({ result: r, code, started, switchable, onSwitch, children }: { result: VoucherCheck; code: string; /** The booth that took it. */ started: string; children: ReactNode; switchable: boolean; onSwitch: (id: string) => void }) => {
   const when = r.order && arrival(r.order, wibDate(r.order.slot_at) === wibDate(new Date()));
-  const warn = r.status === 'ok' && when && !when.fine;
+  const warn = !started && r.status === 'ok' && when && !when.fine;
   const [tone, title] = HEAD[r.status];
   return (
     <section className="scan-result" aria-live="assertive">
       <header className={warn ? 'warn' : tone}>
-        <h2>{title}</h2>
+        <h2>{started ? 'Sesi dimulai' : title}</h2>
         <p>
-          {r.status === 'used' && r.redeemed_at ? `Dipakai ${dayAndClock(r.redeemed_at)}`
+          {started ? `Arahkan tamu ke ${started}.` : r.status === 'used' && r.redeemed_at ? `Dipakai ${dayAndClock(r.redeemed_at)}`
             : r.status === 'unknown' ? 'Cek lagi kodenya, atau minta tamu membuka halaman pesanannya.'
             : r.status === 'other_event' ? (r.event ? `Voucher ini untuk ${r.event}.` : 'Minta tamu mengecek event di vouchernya.')
             : r.status === 'ok' ? when?.text ?? 'Bisa langsung ke booth' : 'Tidak bisa dipakai di booth.'}
         </p>
       </header>
+      {children}
       {r.event_id && switchable && <button className="btn soft tall" onClick={() => onSwitch(r.event_id!)}>Pindah ke {r.event}</button>}
       {r.code && (
         <div className="scan-body">

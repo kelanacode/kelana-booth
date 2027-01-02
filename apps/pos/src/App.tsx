@@ -141,7 +141,7 @@ const Workspace = ({ userId }: { userId: string }) => {
           />
         )}
       </div>
-      {tab === 'scan' && <ScanScreen event={event && choices.includes(event) ? event : undefined} eventSelect={select} choices={choices} onEvent={chooseEvent} />}
+      {tab === 'scan' && <ScanScreen event={event && choices.includes(event) ? event : undefined} eventSelect={select} choices={choices} admin={admin} onEvent={chooseEvent} />}
       {tab === 'po' && <PreorderScreen key={event?.id} event={event} openOrder={event?.id === linked.event ? linked.order : null} eventSelect={select} admin={admin} paymentReady={Boolean(catalog.qris && catalog.whatsapp)} hasSessions={productsFor(catalog, event?.id ?? null).some((p) => p.category === 'sesi' && p.is_active)} onOpen={setTab} />}
       {tab === 'laci' && <DrawerScreen event={event} eventSelect={select} admin={admin} />}
       {tab === 'produk' && admin && <ProductsScreen catalog={catalog} eventId={event?.id} onChanged={refresh} />}

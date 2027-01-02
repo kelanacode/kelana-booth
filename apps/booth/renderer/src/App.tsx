@@ -8,6 +8,7 @@ import { BoothHomeButton } from './components/booth/BoothHomeButton';
 import { useBoothConfig } from './store/boothConfigStore';
 import { useSplashUntil } from './lib/splash';
 import { useRemoteBridge } from './lib/remoteControl';
+import { useStaffStart, useStaffStartBridge } from './lib/staffStart';
 import { resetSessionAndReturn } from './lib/manualSession';
 import {
   ContextBumperScreen,
@@ -86,6 +87,8 @@ function App() {
   const appearance = useBoothAppearance((state) => state.appearance);
   const appearanceReady = useBoothAppearance((state) => state.ready);
   useSplashUntil(appearanceReady);
+  useStaffStartBridge(!isFrameFitterRoute && !isBoothSetupRoute && !isAdminRoute && !organizeToken && !galleryKey);
+  const staffStarting = useStaffStart((state) => state.starting);
   // Booth setup → Flow: off hides the home button (staff use Ctrl + R instead).
   const showHomeButton = useBoothConfig((state) => state.flow.showHomeButton !== false);
 
@@ -188,6 +191,15 @@ function App() {
       <main className="mx-auto w-full max-w-[1200px]">{renderScreen()}</main>
       {currentScreen !== 'CONTEXT_BUMPER' && (
         <BoothHomeButton theme={appearance.theme} onReset={resetSessionAndReturn} showButton={showHomeButton} />
+      )}
+      {staffStarting && (
+        <div
+          role="status"
+          className="fixed inset-0 z-[210] flex items-center justify-center p-6 text-center text-3xl font-black"
+          style={{ backgroundColor: appearance.theme.card, color: appearance.theme.cardForeground }}
+        >
+          Menyiapkan sesi fotomu…
+        </div>
       )}
     </div>
   );

@@ -10,6 +10,7 @@ import {
   redeemVoucher,
   type RedeemFailure,
 } from '../lib/vouchers';
+import { useStaffStart, voucherGate } from '../lib/staffStart';
 import { createVideoQrScanner, decodeQrFromFile } from '../lib/qrDecode';
 import { usePhotoBoothCamera } from '../hooks/usePhotoBoothCamera';
 
@@ -67,6 +68,7 @@ export const UnlockScreen: React.FC = () => {
   useEffect(() => {
     touch();
     return () => {
+      voucherGate.busy = false;
       if (idleTimerRef.current != null) window.clearTimeout(idleTimerRef.current);
       if (messageTimerRef.current != null) window.clearTimeout(messageTimerRef.current);
     };
@@ -93,7 +95,7 @@ export const UnlockScreen: React.FC = () => {
 
   const submit = useCallback(
     async (raw: string) => {
-      if (busyRef.current) return;
+      if (busyRef.current || useStaffStart.getState().starting) return;
       touch();
       const now = Date.now();
       if (now < pausedUntilRef.current) {
@@ -105,6 +107,7 @@ export const UnlockScreen: React.FC = () => {
       if (parsed && last && last.code === parsed && now - last.at < SAME_CODE_COOLDOWN_MS) return;
 
       busyRef.current = true;
+      voucherGate.busy = true;
       setStatus('checking');
       setMessage(null);
       const result = await redeemVoucher(raw);
@@ -114,6 +117,7 @@ export const UnlockScreen: React.FC = () => {
         return;
       }
       busyRef.current = false;
+      voucherGate.busy = false;
       setStatus('error');
       lastFailedRef.current = { code: parsed ?? raw, at: Date.now() };
       // Network trouble is not the guest's fault: do not count it.

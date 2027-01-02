@@ -136,6 +136,12 @@ export const MESSAGES: Record<string, string> = {
   invalid_credentials: 'Username, email, atau password salah.',
   queue_in_use: 'Event lain yang aktif sedang memakai antrean tamu. Pindah ke event ini, atau matikan dulu antrean salah satunya di admin booth.',
   not_allowed: 'Hanya admin yang bisa mengaktifkan event.',
+  voucher_not_ok: 'Voucher ini sudah tidak bisa dipakai. Cek lagi vouchernya.',
+  booth_offline: 'Booth tidak tersambung. Cek internet di PC booth, atau scan di booth.',
+  booth_busy: 'Booth sedang dipakai. Tunggu sesinya selesai.',
+  booth_other_event: 'Booth itu sedang memakai event lain. Ganti di Booth Setup → Event.',
+  bad_booth_name: 'Isi nama booth dulu.',
+  too_many_booths: 'Sudah ada 50 booth. Hapus yang tidak dipakai.',
   too_many: 'Terlalu banyak percobaan. Tunggu 15 menit, atau masuk pakai email.',
 };
 
